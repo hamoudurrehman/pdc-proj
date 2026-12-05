@@ -27,7 +27,10 @@ def machine_report():
     """CPU/memory/OS/compiler facts for the report's experimental-setup table."""
     sections = [("uname -a", ["uname", "-a"]), ("lscpu", ["lscpu"]), ("free -h", ["free", "-h"]),
                 ("g++ --version", ["g++", "--version"]), ("/etc/os-release", ["cat", "/etc/os-release"]),
-                ("nproc", ["nproc"])]
+                ("nproc", ["nproc"]),
+                ("power (AC online: 1 = charger, 0 = battery)",
+                 ["sh", "-c", "cat /sys/class/power_supply/A*/online 2>/dev/null || echo unknown"]),
+                ("cpufreq governor", ["sh", "-c", "cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo unknown"])]
     text = [f"python {platform.python_version()}"]
     for title, command in sections:
         try:
@@ -52,7 +55,7 @@ def main():
     parser.add_argument("--e4-kernels", default="bids", help="C3 inner kernels: bids and/or balanced")
     parser.add_argument("--e4-delta", type=int, help="Single Delta for E4 (default: W/8, Orionet's scale)")
     parser.add_argument("--experiments", default=",".join(EXPERIMENTS))
-    parser.add_argument("--timeout", type=int, default=3600)
+    parser.add_argument("--timeout", type=int, default=7200, help="Seconds per single ppsp configuration")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
@@ -120,11 +123,15 @@ def main():
         if args.plan:
             print(shlex.join(command))
             continue
-        print(f"Running experiment {index + 1}/{len(commands)}", flush=True)
-        process = subprocess.run(command, text=True, capture_output=True, timeout=args.timeout)
-        (args.output / f"command-{index + 1:02d}.log").write_text(process.stdout + process.stderr)
+        command_log = args.output / f"command-{index + 1:02d}.log"
+        print(f"Running experiment {index + 1}/{len(commands)} (progress: {command_log})", flush=True)
+        # No overall time limit: a full sweep on a large graph takes hours. Each
+        # single ppsp configuration is still limited by --timeout in benchmark.py.
+        with command_log.open("w") as stream:
+            process = subprocess.run(command, text=True, stdout=stream, stderr=subprocess.STDOUT)
         if process.returncode:
-            raise RuntimeError(f"Experiment failed: {shlex.join(command)}\n{process.stderr}")
+            tail = "".join(command_log.read_text().splitlines(True)[-20:])
+            raise RuntimeError(f"Experiment failed: {shlex.join(command)}\n{tail}")
         execution["completed"] += 1
         log.write_text(json.dumps(execution, indent=2) + "\n")
     execution["complete"] = not args.plan

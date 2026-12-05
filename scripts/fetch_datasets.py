@@ -103,6 +103,7 @@ def main():
     parser.add_argument("--road-file", type=pathlib.Path, help="Local DIMACS .gr road graph used for roadca")
     parser.add_argument("--pairs", type=int, default=20, help="Queries per distance percentile")
     parser.add_argument("--seed", type=int, default=20261205)
+    parser.add_argument("--keep-raw", action="store_true", help="Keep decompressed SNAP text after preparing")
     args = parser.parse_args()
     binary = args.binary.resolve()
     if not binary.exists():
@@ -114,14 +115,19 @@ def main():
     for name in [d.strip() for d in args.datasets.split(",") if d.strip()]:
         folder = root / name
         folder.mkdir(parents=True, exist_ok=True)
-        graph, fmt = raw_graph(name, folder, args)
-        for kind, extra in [("weighted", ["--random-weights", PAPER_MAX_WEIGHT]), ("unit", ["--unit"])]:
-            output = folder / kind
-            if (output / "manifest.json").exists():
-                print(f"Already prepared: {output}", flush=True)
-                continue
-            run([binary, "prepare", "--graph", graph, "--format", fmt, "--output", output,
-                 "--pairs", args.pairs, "--seed", args.seed, *extra])
+        kinds = [("weighted", ["--random-weights", PAPER_MAX_WEIGHT]), ("unit", ["--unit"])]
+        missing = [(kind, extra) for kind, extra in kinds if not (folder / kind / "manifest.json").exists()]
+        if missing:
+            graph, fmt = raw_graph(name, folder, args)
+            for kind, extra in missing:
+                run([binary, "prepare", "--graph", graph, "--format", fmt, "--output", folder / kind,
+                     "--pairs", args.pairs, "--seed", args.seed, *extra])
+            # The decompressed SNAP text is only an input to prepare; the .gz stays,
+            # so it can be re-created. Saves 1-2 GB per social graph.
+            if fmt == "snap" and not args.keep_raw:
+                graph.unlink(missing_ok=True)
+        else:
+            print(f"Already prepared: {folder}", flush=True)
         print(f"READY {name}: --prepared {folder / 'weighted'} --unit-prepared {folder / 'unit'}", flush=True)
 
 
