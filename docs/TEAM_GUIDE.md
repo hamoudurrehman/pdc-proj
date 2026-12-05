@@ -6,7 +6,7 @@ The code is finished and tested. What remains is **experiment runs on each lapto
 |---|---|---|---|
 | Abbas Raza | M2 (i5-8350U) | `scripts/run_machine.sh m2` | README.md; report §1–3, §5, C2 and the Orionet comparison; **all slides** |
 | Hamoud Ur Rehman | M3 (i5-13450HX, WSL 2) | `scripts/run_machine.sh m3` | Report §4, §6, §7 (E1, E2, E4, E5), §8, C1 and C3 |
-| Abdul Hadi | M1 (i7-8650U, 31 GB) | Full E1–E5 (including E4) on RMAT-18, LiveJournal, Orkut and roadNet-CA, plus the Orionet comparison | Reviews everything; fixes any code problem |
+| Abdul Hadi | M1 (i7-8650U, 31 GB) | E1–E5 on RMAT-18 and LiveJournal, E1–E3 on roadNet-CA, plus the Orionet comparison on LiveJournal | Reviews everything; fixes any code problem |
 
 ## Rules
 
@@ -78,16 +78,13 @@ Every `results/<machine>/<dataset>/` folder contains:
 
 ### Abdul's runs (for reference; the report uses them)
 
-```bash
-make && make native && make orionet
-python3 scripts/fetch_datasets.py --datasets rmat18,lj,orkut,roadca
-scripts/run_machine.sh m1 rmat18,lj,roadca E1,E2,E3,E4,E5
-for g in lj orkut roadca; do
-  python3 scripts/run_orionet_comparison.py --dataset ~/pdc-data/$g --output results/orionet/$g
-  python3 scripts/plot_results.py orionet results/orionet/$g
-done
-python3 scripts/plot_results.py machines results/m1/rmat18 results/m2/rmat18 results/m3/rmat18 --output results/plots
-```
+`scripts/run_main_machine.sh` runs the proposal's commitments on M1 unattended and pushes each result as it finishes:
+1. The Orionet like-for-like comparison on LiveJournal (p50 and batch64) → `results/orionet/lj/`
+2. RMAT-18 E1–E5 → `results/m1/rmat18/`
+3. LiveJournal E1–E5 (C1, C2, C3, as the proposal says) → `results/m1/lj/`
+4. roadNet-CA E1–E3 (the road "contrast case for C1 and C2") → `results/m1/roadca/`
+5. The rest of the LiveJournal comparison (p01, p99, unit weights)
+6. The cross-machine E1 figure, once `results/m2` and `results/m3` exist → `results/plots/`
 
 ## 2. README.md (Abbas)
 
@@ -152,7 +149,7 @@ The course guide (§10 and §12) says: only our own measurements, no copied numb
 
 - **Use only numbers from `results/`.** Never put the paper's timings in our tables. You may *quote* the paper's claims in §2 if you cite them.
 - **Orionet comparison:** use only the like-for-like figure and CSV in `results/orionet/<graph>/plots/`. These compare the same algorithm on the same graph, queries and machine. Do **not** use the "12–28× faster" figures in `results/direct-orionet/`. That was an early pilot on tiny synthetic graphs (8,192 vertices, weights ≤ 100, uniform random queries), and it compared our C3 batch mode against Orionet's one-at-a-time mode. On a graph that small, Orionet's per-round overhead dominates. If you mention it at all, call it a pilot and say why it is not a fair comparison.
-- **State what differs from the paper:** 4–16 threads instead of 96 cores; graphs up to ~117M edges instead of billions; roadNet-CA (SNAP) instead of their OpenStreetMap roads, because the DIMACS site is offline; the median of 5 runs instead of their mean of 5 and geometric mean.
+- **State what differs from the paper:** 4–16 threads instead of 96 cores; graphs up to ~43M edges (LiveJournal) instead of billions; roadNet-CA (SNAP) instead of their OpenStreetMap roads, because the DIMACS site is offline; the median of 5 runs instead of their mean of 5 and geometric mean.
 - **Report negative results and explain them with E5.** For example, the pilot showed C2 slower than one-way MS-BFS and Orionet's BiDS faster than ours at 8 hyper-threads.
 - **Efficiency:** E = S / P. Note that thread counts above the physical core count use hyper-threads.
 - **AI disclosure (§8):** the proposal was drafted with Claude; the code was written with OpenAI Codex assistance (see the source headers); the experiment scripts and fixes were made with Claude Code. Every member remains responsible for all of it.
@@ -164,7 +161,6 @@ The course guide (§10 and §12) says: only our own measurements, no copied numb
 - The original Orionet code is now also **run** as a comparison baseline, through adapters in `adapters/`, unmodified and with attribution. The proposal said it would be a reading reference only.
 - The DIMACS road graph is replaced by **roadNet-CA** (SNAP); RMAT runs on the laptops use **scale 18**. The proposal's risk table allowed a smaller scale.
 - The machines are M1 = i7-8650U (4 cores / 8 threads, 31 GB), M2 = i5-8350U, M3 = i5-13450HX. M1 differs from the proposal's table.
-- **Orkut** (also used in the paper) was added on M1, which has enough memory for it.
 
 ## Code map (for reading; do not edit)
 

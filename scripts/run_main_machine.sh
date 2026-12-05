@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Main-machine (M1) experiment plan, most important first. Unattended:
+# Main-machine (M1) experiment plan: the proposal's E1-E5 commitments (Section
+# 5.2/5.5) plus the like-for-like Orionet comparison on the paper's own graph.
+# Unattended:
 #
 #   setsid nohup scripts/run_main_machine.sh >> ~/pdc-data/m1-run.log 2>&1 < /dev/null &
 #   tail -f ~/pdc-data/m1-run.log            # watch progress
@@ -9,9 +11,12 @@
 #   they arrive (results/m1/... and results/orionet/...).
 # - Blocks system sleep while running. machine.txt records whether the laptop
 #   was on battery (throttled timings) so the report can state it.
-# - Big graphs (LiveJournal, roadNet-CA, Orkut) sweep two Delta values, W/64
-#   and W/8 (Orionet's default scale), to keep the plan to about a day; RMAT-18
-#   keeps the full sweep so it matches the other two machines.
+# - The big graphs (LiveJournal, roadNet-CA) sweep two Delta values, W/64 and
+#   W/8 (Orionet's default scale); RMAT-18 keeps the full sweep so it matches
+#   the other two machines. LiveJournal's E4 uses one work cap.
+# Proposal graph uses: RMAT for C1, C2 and scaling; soc-LiveJournal1 for C1, C2
+# and C3; a road graph as the contrast case for C1 and C2 (roadNet-CA, since
+# the DIMACS road graphs are no longer downloadable).
 set -uo pipefail   # no -e: one failed step must not stop the others
 cd "$(dirname "$0")/.."
 
@@ -46,7 +51,7 @@ fetch() {  # fetch DATASET
     python3 scripts/fetch_datasets.py --binary build/ppsp --root "$DATA" --datasets "$1"
 }
 
-experiments() {  # experiments DATASET EXPERIMENTS DELTAS
+experiments() {  # experiments DATASET EXPERIMENTS DELTAS [extra run_experiments options]
     local out="results/$MACHINE/$1"
     if grep -q '"complete": true' "$out/execution.json" 2>/dev/null; then
         log "Skip $out (complete)"; return
@@ -55,7 +60,7 @@ experiments() {  # experiments DATASET EXPERIMENTS DELTAS
     log "E-run $1 ($2, deltas $3) -> $out"
     if python3 scripts/run_experiments.py --binary build/ppsp-native --prepared "$DATA/$1/weighted" \
             --unit-prepared "$DATA/$1/unit" --output "$out" --threads "$THREADS" \
-            --experiments "$2" --deltas "$3"; then
+            --experiments "$2" --deltas "$3" "${@:4}"; then
         python3 scripts/plot_results.py experiments "$out" || log "Plotting $out failed"
         publish "$out" "Add $MACHINE $2 results on $1"
     else
@@ -82,18 +87,15 @@ make && make native && make orionet && make test || { log "Build or tests failed
 
 # 1. Fair comparison on the paper's own graph: headline single-query and batch numbers.
 orionet lj p50,batch64 "$BIG_DELTAS"
-# 2. Synthetic graph, full E1-E5 (E4 only here), matching the other machines.
+# 2. RMAT (proposal: C1, C2, scaling), full E1-E5, matching the other machines' E1.
 experiments rmat18 E1,E2,E3,E4,E5 auto
-# 3. The rest of the LiveJournal comparison.
-orionet lj p01,p99,unit-batch64 "$BIG_DELTAS"
-# 4. E1-E3 and E5 on LiveJournal (paper graph).
-experiments lj E1,E2,E3,E5 "$BIG_DELTAS"
-# 5. High-diameter road network: comparison and scaling.
-orionet roadca p01,p50,p99,batch64,unit-batch64 "$BIG_DELTAS"
+# 3. soc-LiveJournal1 (proposal: C1, C2, C3): E1-E5 including E4 for C3.
+experiments lj E1,E2,E3,E4,E5 "$BIG_DELTAS" --caps 20000
+# 4. Road graph (proposal: contrast case for C1 and C2): E1-E3.
 experiments roadca E1,E2,E3 "$BIG_DELTAS"
-# 6. Largest graph (117M edges), comparison only.
-orionet orkut p50,batch64 "$BIG_DELTAS"
-# 7. Cross-machine E1 figure, once the teammates' results are in.
+# 5. The rest of the LiveJournal Orionet comparison (1st/99th percentile, unit weights).
+orionet lj p01,p99,unit-batch64 "$BIG_DELTAS"
+# 6. Cross-machine E1 figure, once the teammates' results are in.
 git pull -q --rebase --autostash
 if [[ -d results/m2/rmat18 && -d results/m3/rmat18 ]]; then
     python3 scripts/plot_results.py machines "results/$MACHINE/rmat18" results/m2/rmat18 results/m3/rmat18 \

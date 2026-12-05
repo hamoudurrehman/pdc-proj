@@ -90,8 +90,10 @@ def raw_graph(name, folder, args):
     if not text.exists():
         download(SNAP[name], compressed)
         print(f"Decompressing {compressed.name}", flush=True)
-        with gzip.open(compressed, "rb") as source, text.open("wb") as out:
+        partial = text.with_suffix(text.suffix + ".part")  # an interruption never leaves a truncated graph
+        with gzip.open(compressed, "rb") as source, partial.open("wb") as out:
             shutil.copyfileobj(source, out, 1 << 22)
+        partial.rename(text)
     return text, "snap"
 
 
