@@ -1,0 +1,24 @@
+Original reference: Orionet, by Xiaojun Dong, Andy Li, Yan Gu, Yihan Sun.
+Paper: Parallel Point-to-Point Shortest Paths and Batch Queries. SPAA 2025.
+https://arxiv.org/abs/2506.16488
+Repository: https://github.com/ucrparlay/Orionet
+Pinned revision: c4acb32098df6b7c81247655947b8228e8f924b0
+
+Dependency: ParlayLib, Guy Blelloch and contributors.
+https://github.com/cmuparlay/parlaylib
+Pinned submodule revision: c655b8f3c127bd3c93918d1548db0ca5989cffa0
+ParlayLib license: MIT; retained in Orionet/parlaylib/LICENSE.
+Orionet supplies no license file at its pinned repository root. This checkout is
+an attributed external reference, not original student code or a new license grant.
+
+Our adapters in ../adapters/ call the unchanged original search kernels. They
+convert the shared CSR, reset single-query state, handle identity queries,
+reject unsafe uint32 ranges, and partition Multi-BiDS at 31 distinct endpoints.
+The original demo drivers are not used for measurements: they select their own
+queries, and the single-query driver does not reset state between query calls.
+Class-name preprocessing prevents collisions between the upstream single/multi
+headers. No upstream search algorithm, hash bag or scheduler is replaced.
+
+Independent implementation: ../src/ (C1/C2/C3, OpenMP, uint64 distances).
+Integration, adapters, scripts and tests were developed with OpenAI Codex
+assistance. The upstream Orionet/ParlayLib code remains the authors' work.

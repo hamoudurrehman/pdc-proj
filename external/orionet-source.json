@@ -1,0 +1,23 @@
+{
+  "orionet_repository": "https://github.com/ucrparlay/Orionet",
+  "orionet_commit": "c4acb32098df6b7c81247655947b8228e8f924b0",
+  "parlay_repository": "https://github.com/cmuparlay/parlaylib",
+  "parlay_commit": "c655b8f3c127bd3c93918d1548db0ca5989cffa0",
+  "original_kernel_files_changed": false,
+  "orionet_license": "No license file supplied at the pinned Orionet root; preserve author attribution",
+  "parlay_license": "MIT; see external/Orionet/parlaylib/LICENSE",
+  "adapter_notes": [
+    "Original single-query API reset() called for each query, included in timing",
+    "Identity queries return 0 in the adapter",
+    "Conservative uint32 range checks",
+    "Original Multi-BiDS partitioned at no more than 31 distinct endpoints",
+    "All algorithms share our graph loader, CLI, query order and independent verifier"
+  ],
+  "kernel_sha256": {
+    "ppsp.h": "b67e69c8b0916088f7ccfd1570bc5d37cd2e465dfc53d6081e728aa21ae6c9d0",
+    "multi_ppsp.h": "2009d263c14cf0b1383d2b21993f28e825a5a85adfc2d0d5240b7064e8ae05c0",
+    "graph.h": "241a66c0429b687f2fdb5c94e5090eca1b497c4c8ae56fc2943f440c1a3b9eef",
+    "hashbag.h": "fcf33b3c8c8bbba117bb8278a330309959c57733809929e6793665fc357e5608",
+    "utils.h": "8913b5e4119785ee572646d786ce8ebe9ce6012b9b73c729652df7b7e2a147e6"
+  }
+}
