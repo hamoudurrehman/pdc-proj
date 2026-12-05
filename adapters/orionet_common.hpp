@@ -22,19 +22,35 @@ struct UpstreamOutputRedirect {
         if (original_stdout != -1) { dup2(original_stdout, STDOUT_FILENO); close(original_stdout); }
     }
 };
-inline void check_orionet_graph(const pdc::Graph& g, const Options& opt) {
+// Returns true when the static range bound holds. Otherwise the run is allowed
+// only in runtime-verified mode (main.cpp then requires --verify or --expected).
+inline bool check_orionet_graph(const pdc::Graph& g, const Options& opt) {
     if (opt.profile) throw std::runtime_error("Per-round profiling is not instrumented inside the original Orionet kernels");
     if (g.n < 2 || g.neighbor.size() < g.n)
         throw std::runtime_error("Original Orionet needs at least two vertices and arcs/vertices >= 1 (upstream density divisor)");
     const auto maximum = *std::max_element(g.weight.begin(), g.weight.end());
     // Original EdgeTy is uint32_t; it doubles distances when pruning and adds
-    // tentative paths. Conservative bound avoids overflow without changing its
-    // weights or the source. Our independent implementation remains uint64_t.
-    if (maximum > (std::uint64_t(DIST_MAX) - 1) / (4 * std::uint64_t(g.n) + 4))
-        throw std::runtime_error("Graph exceeds the conservative uint32 distance bound for original Orionet");
+    // tentative paths. Our independent implementation remains uint64_t.
+    const std::uint64_t limit = std::uint64_t(DIST_MAX) - 1;
+    // Static bound: a stored label is the length of a path of < n edges.
+    const bool static_ok = maximum <= limit / (4 * std::uint64_t(g.n) + 4);
+    if (!static_ok) {
+        // No tighter static bound holds: upstream Delta*-stepping raises its
+        // threshold by delta every round even when hop-limited rounds leave the
+        // frontier behind, so labels on heavy non-shortest paths can exceed the
+        // largest true distance. Paper-scale weights (2^18) on million-vertex
+        // graphs are admitted only when every answer is checked against the
+        // uint64 oracle; an overflow that changes an answer then fails the run.
+        if (!opt.upstream_runtime_verified)
+            throw std::runtime_error("Graph exceeds the static uint32 distance bound for original Orionet; "
+                                     "use --upstream-range runtime-verified with --verify or --expected");
+        if (maximum > limit / 16)
+            throw std::runtime_error("Edge weights exceed the uint32 range of original Orionet");
+    }
     if (g.n >= std::uint64_t(std::numeric_limits<NodeId>::max()) / opt.upstream_source_limit)
         throw std::runtime_error("Graph/source product exceeds Orionet's uint32 vertex-label space");
     if (opt.delta > DIST_MAX / 4) throw std::runtime_error("Delta exceeds original Orionet's uint32 threshold bound");
+    return static_ok;
 }
 
 inline ::Graph make_orionet_graph(const pdc::Graph& g) {

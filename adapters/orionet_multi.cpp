@@ -28,8 +28,8 @@ struct QueryPartition {
 }
 BatchResult run_orionet_multi(const pdc::Graph& g, const std::vector<Query>& queries,
                              const Options& opt) {
-    check_orionet_graph(g, opt);
     BatchResult out;
+    out.upstream_static_range = check_orionet_graph(g, opt);
     UpstreamOutputRedirect diagnostics;
     out.distances.assign(queries.size(), INF);
     std::vector<QueryPartition> partitions;

@@ -1,7 +1,7 @@
 #pragma once
 
 // Independent C++17/OpenMP implementation for CS-3006, written with AI assistance
-// (OpenAI Codex). Algorithm reference: Dong, Li, Gu, Sun, SPAA 2025,
+// (OpenAI Codex; later fixes and experiment scripts with Claude Code). Algorithm reference: Dong, Li, Gu, Sun, SPAA 2025,
 // https://arxiv.org/abs/2506.16488 (Algorithms 1/2, Table 2, Theorem 3.3).
 // Optional original Orionet reference checkout: external/Orionet. The code in
 // src/ remains separate; adapters/orionet_* call the unmodified upstream kernels.
@@ -80,6 +80,9 @@ struct Options {
     std::string upstream_step = "delta";
     std::size_t upstream_rho = 1 << 20;
     std::size_t upstream_source_limit = 31;
+    // Admit Orionet inputs beyond the static uint32 bound; main.cpp requires
+    // every answer to be verified in this mode.
+    bool upstream_runtime_verified = false;
 };
 void check_options(const Options& opt);
 
@@ -133,6 +136,7 @@ struct BatchResult {
     bool used_avx2 = false;
     std::vector<RoundProfile> profile;
     std::size_t upstream_partitions = 0;
+    bool upstream_static_range = true; // false: admitted by runtime verification
 };
 bool avx2_available();
 BatchResult bit_batch_search(const Graph& g, const std::vector<Query>& queries,

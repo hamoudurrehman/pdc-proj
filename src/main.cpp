@@ -27,12 +27,18 @@ Required: --graph FILE and either --queries FILE or --source S --target T
   --upstream-step NAME Original Orionet delta (default), rho, bellman-ford
   --upstream-rho N     Original rho-stepping rank parameter (default: 1048576)
   --upstream-source-limit N  Multi-BiDS partition limit, 2..31 (default: 31)
+  --upstream-range MODE static (default) refuses inputs whose labels could
+                      overflow Orionet's uint32 distances; runtime-verified
+                      admits them but requires --verify or --expected, so any
+                      overflow that changes an answer fails the run
   --simd MODE         auto (runtime AVX2 if supported), scalar, avx2 (required)
   --format NAME       edge (default), dimacs or snap (unweighted u v pairs)
   --unit              Explicitly replace weights with 1; computes hop distances
   --warmup N          Untimed warm-up batches (default: 1)
   --repeat N          Timed batches (default: 5); reports median
   --verify            Compare to Dijkstra (BFS for bfs/msbfs/bitbfs), outside timing
+  --expected FILE     Compare to distances in FILE instead (one per line, INF for
+                      unreachable), e.g. saved from an earlier --verify run
   --json              JSON results, raw times, median, counters and configuration
   --profile FILE      Diagnostic per-round CSV; additional timers perturb runtime
                       Atomic times sum worker durations, NOT wall-time fractions
@@ -58,7 +64,7 @@ Timing includes reset, scheduling and scratch growth; initial workspace allocati
 graph loading, verification and printing are excluded. Batch allocation can be
 O(threads * vertices). Timings are measured locally; no speedup is guaranteed.
 References: arxiv.org/abs/2506.16488, github.com/ucrparlay/Orionet.
-Independent implementation with OpenAI Codex assistance; see source comments.
+Independent implementation with AI assistance (OpenAI Codex, Claude Code); see source comments.
 Original Orionet modes use ParlayLib and uint32 distances (guarded range).
 Single-query mode calls its public reset() before each nontrivial query.
 Multi-BiDS partitions batches at <=31 distinct endpoints because upstream's
@@ -81,7 +87,7 @@ int main(int argc, char** argv) {
         if (argc > 1 && std::string(argv[1]) == "prepare") return pdc::prepare_main(argc - 1, argv + 1);
         pdc::Options opt;
         opt.threads = omp_get_num_procs();
-        std::string graph_path, query_path, algorithm = "bids", format = "edge", profile_path;
+        std::string graph_path, query_path, algorithm = "bids", format = "edge", profile_path, expected_path;
         std::uint64_t source = 0, target = 0;
         bool has_source = false, has_target = false, unit = false, verify = false, json = false;
         int repeat = 5, warmup = 1;
@@ -95,6 +101,7 @@ int main(int argc, char** argv) {
             const std::string value = argv[++i];
             if (key == "--graph") graph_path = value;
             else if (key == "--queries") query_path = value;
+            else if (key == "--expected") expected_path = value;
             else if (key == "--algorithm") algorithm = value;
             else if (key == "--format") format = value;
             else if (key == "--source") { source = integer(value); has_source = true; }
@@ -112,6 +119,10 @@ int main(int argc, char** argv) {
             else if (key == "--upstream-step") opt.upstream_step = value;
             else if (key == "--upstream-rho") opt.upstream_rho = integer(value);
             else if (key == "--upstream-source-limit") opt.upstream_source_limit = integer(value);
+            else if (key == "--upstream-range") {
+                if (value != "static" && value != "runtime-verified") throw std::runtime_error("Invalid --upstream-range");
+                opt.upstream_runtime_verified = value == "runtime-verified";
+            }
             else if (key == "--profile") { profile_path = value; opt.profile = true; }
             else if (key == "--repeat" || key == "--warmup") {
                 auto v = integer(value);
@@ -138,7 +149,19 @@ int main(int argc, char** argv) {
         }
         std::vector<pdc::Distance> expected;
         const bool bfs_oracle = algorithm == "bfs" || algorithm == "msbfs" || algorithm == "bitbfs";
-        if (verify) {
+        const bool expected_file = !expected_path.empty();
+        if (expected_file) {
+            // Saved oracle output: lets a benchmark sweep check every run of every
+            // configuration without recomputing Dijkstra for each one.
+            std::ifstream in(expected_path);
+            if (!in) throw std::runtime_error("Cannot read expected distances: " + expected_path);
+            std::string token;
+            while (in >> token) expected.push_back(token == "INF" ? pdc::INF : integer(token));
+            if (expected.size() != queries.size())
+                throw std::runtime_error("Expected-distance file has " + std::to_string(expected.size()) +
+                                         " values for " + std::to_string(queries.size()) + " queries");
+            verify = true;
+        } else if (verify) {
             if (bfs_oracle) {
                 auto ws = pdc::make_bfs_workspace(graph.n);
                 for (auto q : queries) expected.push_back(pdc::bfs_search(graph, q, ws).distance);
@@ -147,6 +170,8 @@ int main(int argc, char** argv) {
                 for (auto q : queries) expected.push_back(pdc::sequential_search(graph, q, ws, false).distance);
             }
         }
+        if (opt.upstream_runtime_verified && !verify)
+            throw std::runtime_error("--upstream-range runtime-verified requires --verify or --expected");
         std::ofstream profile;
         if (opt.profile) {
             profile.open(profile_path);
@@ -189,7 +214,7 @@ int main(int argc, char** argv) {
                       << "\",\"schedule\":\"" << opt.schedule
                       << "\",\"unit_weight\":" << (graph.unit_weight ? "true" : "false")
                       << ",\"verified\":" << (verify ? "true" : "false")
-                      << ",\"verification_oracle\":\"" << (bfs_oracle ? "bfs" : "dijkstra") << '"'
+                      << ",\"verification_oracle\":\"" << (expected_file ? "expected-file" : bfs_oracle ? "bfs" : "dijkstra") << '"'
                       << ",\"profiled\":" << (opt.profile ? "true" : "false")
                       << ",\"compiler\":" << std::quoted(__VERSION__) << ",\"openmp\":" << _OPENMP
                       << ",\"implementation\":\"" << (upstream ? "original-orionet-with-adapter" : "independent-openmp") << '"'
@@ -199,6 +224,7 @@ int main(int argc, char** argv) {
                       << ",\"upstream_rho\":" << opt.upstream_rho
                       << ",\"upstream_source_limit\":" << opt.upstream_source_limit
                       << ",\"upstream_partitions\":" << result.upstream_partitions
+                      << ",\"upstream_range_guard\":\"" << (!upstream ? "none" : result.upstream_static_range ? "static" : "runtime-verified") << '"'
 #ifdef PDC_WITH_ORIONET
                       << ",\"orionet_commit\":" << std::quoted(PDC_ORIONET_COMMIT)
 #endif

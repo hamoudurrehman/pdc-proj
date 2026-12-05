@@ -21,4 +21,4 @@ headers. No upstream search algorithm, hash bag or scheduler is replaced.
 
 Independent implementation: ../src/ (C1/C2/C3, OpenMP, uint64 distances).
 Integration, adapters, scripts and tests were developed with OpenAI Codex
-assistance. The upstream Orionet/ParlayLib code remains the authors' work.
+assistance; later fixes and experiment scripts with Claude Code. The upstream Orionet/ParlayLib code remains the authors' work.

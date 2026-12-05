@@ -23,8 +23,8 @@
 namespace pdc {
 BatchResult run_orionet_single(const pdc::Graph& g, const std::vector<Query>& queries,
                               const Options& opt, bool bidirectional) {
-    check_orionet_graph(g, opt);
     BatchResult out;
+    out.upstream_static_range = check_orionet_graph(g, opt);
     out.distances.resize(queries.size());
     parlay::execute_with_scheduler(opt.threads, [&] {
         auto original = make_orionet_graph(g);
