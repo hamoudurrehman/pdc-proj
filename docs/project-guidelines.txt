@@ -1,0 +1,304 @@
+PARALLEL AND DISTRIBUTED COMPUTING
+
+Research-Based Semester Project
+Fall 2026 | CS-3006 | Parallel and Distributed Graph Algorithms
+Project window: 13 November – 04 December 2026
+
+Group size: 2-3 students
+
+KEY RULE PROJECT REQUIREMENT
+Team formation Each group must consist of two to three students, and all members must belong
+to the same section. Individual projects are not permitted. However, in Sections
+B and C only, students who remain without a group and have no other available
+members in their respective section may form groups across these two sections.
+Paper selection Each group is required to select a paper from the approved list. Paper selection
+will be on a first-come, first-select basis, no more than two groups can select the
+same paper. You are required to submit your selected paper within the timeline
+mentioned in Section 6.
+
+Implementation The selected papers are related to graph-based problems. You are not required to
+implement the complete paper. Instead, you must study the paper, understand its
+core contributions, and implement its main approach as your baseline
+implementation. In your proposal, you must also clearly explain your proposed
+contribution and how you intend to extend the work by applying the parallel
+computing concepts learned in this course. If your proposed approach has already
+been implemented in a more recent paper, you must identify and discuss that
+paper, which will serve as your baseline for comparison. Your project must
+include a correct sequential/reference baseline, one scoped and meaningful
+parallel implementation using the concepts learned in the course, and a clear
+explanation of your contribution.
+
+Code repositories If an existing code repository for the selected paper is available, you must
+identify and acknowledge it in your proposal. You may study and use the existing
+code as a reference, but simply cloning, modifying the packaging, or reproducing
+the repository does not count as your project contribution. You must clearly
+explain the additional improvements, optimizations, or adaptations you propose
+to implement using the parallel computing concepts learned in this course. Each
+group must demonstrate its own implementation and meaningful contribution
+beyond the existing work.
+Final deadline Friday, 04 December 2026
+Resource Link / Description
+
+Approved Research Papers Directory https://drive.google.com/drive/folders/10ivq47-8sXP6wTZQ-
+hMwyGHJ8kby4N8T
+
+Paper List (Excel Sheet) https://docs.google.com/spreadsheets/d/1l4kbWtThBEnYwKYq9cKQx7hZAD3Z
+
+bUeF
+
+Paper Selection Portal Paper Selection Page
+
+1. Project Overview
+The objective of this project is to explore graph-based problems by applying parallel computing concepts learned in this
+course. Each group must study its selected research paper, understand its core methodology, establish a working baseline, and
+propose a meaningful improvement or optimization. The focus is on demonstrating your own implementation, applying
+parallelization techniques using the concepts learnt in this course, and evaluating the correctness and performance of your
+proposed approach against the baseline.
+
+2. Learning Objectives
+● Explain the selected graph problem, the paper's core contribution, and the algorithm used.
+● Identify parallelization opportunities and apply relevant course concepts, including decomposition, work distribution,
+synchronization, OpenMP, MPI, and SIMD.
+● Develop a correct sequential/reference baseline and implement a meaningful parallel version with proposed
+improvements or optimizations.
+● Validate the implementation against the sequential baseline using small, hand-checkable graph examples.
+● Evaluate performance through execution time, speedup, efficiency, scalability, and bottleneck analysis based on your
+own experiments.
+● Clearly document implementation decisions, proposed contributions, limitations, external code/repositories used, and
+individual group members' contributions.
+
+3. Approved Theme and Technical Scope
+The project domain is fixed to parallel and distributed graph algorithms. Suitable problem families include:
+● Graph traversal: BFS, frontier expansion, push/pull traversal, direction-optimizing traversal.
+● Centrality and ranking: PageRank or a simplified iterative ranking kernel.
+● Connectivity: connected components, hooking, pointer jumping, or label propagation.
+● Shortest paths: SSSP using relaxation or frontier-based processing.
+● Graph motifs: triangle counting or local clustering coefficient.
+● Graph representation and execution: CSR/COO, sparse matrix-vector multiplication, graph partitioning, load balancing,
+or a focused GraphBLAS-inspired operation.
+The implementation must connect to material taught in CS-3006. Recommended languages and tools are C/C++, GCC/G++,
+Linux or Unix, OpenMP, MPI, OpenCL and standard timing utilities.
+
+4. Group Formation Rules
+● Each group must consist of maximum three students, and all members must belong to the same section. Individual
+projects are not permitted.
+● Exception for Sections B and C only: Students who remain without a group and have no other available members in
+their respective section may form a group across Sections B and C.
+● Students from other sections are not allowed to form cross-section groups.
+● All group members must be registered through a single group-selection form submission. Each group must nominate
+one contact person.
+● Every member is expected to contribute to paper reading, implementation, testing, documentation, and presentation. No
+member should be a passive participant.
+● Every member must be able to explain the selected paper, core algorithm, code structure, parallelization strategy,
+proposed contribution, and experimental results during the project defense.
+
+● Cross-section membership (Sections B and C only) does not require separate submissions. Each group must submit one
+form response and one final project package.
+● The group must accurately provide each member's name, roll number, section, and institutional email address.
+
+5. Paper Selection, Approval, and Allocation
+The approved paper catalogue is the only source for project-paper selection.
+5.1 Selection procedure
+1. Review several papers from the catalogue; do not select a paper based on its title alone.
+2. Shortlist and select preferred paper. Each preference must identify the exact catalogue title or paper ID.
+3. Read the abstract, introduction, algorithm/method section, and conclusion.
+4. Submit the project-selection Google Webform by Tuesday, 17 November 2026.
+5. One paper should normally be allocated to one group, max two groups.
+6. Reuse by multiple groups requires explicit instructor approval and must involve clearly distinct scopes.
+5.2 What makes a suitable selection?
+● The paper addresses a graph problem relevant to parallel/distributed computing.
+● The central algorithm or technique can be explained by the group in its own words.
+● The group can implement a small kernel in the available time and environment.
+● The paper's central idea can be mapped to OpenCL, OpenMP, MPI, or a feasible SIMD optimization.
+● The group can define a correctness check and meaningful performance experiment.
+
+6. Schedule and Milestones
+Date Activity / milestone Expected evidence
+13 Nov 2026 Project announcement and catalogue
+
+release
+
+Read this guide and inspect the approved paper list.
+
+17 Nov 2026 Group formation, paper selection.
+Milestone 1: Project selection form
+submission
+
+One form response per group; member details, ranked paper preferences
+23 Nov 2026 Milestone 2: Proposal Submission Submit the proposal; explain the paper and selected technique; justify the scope
+
+and its complexity.
+
+04 Dec 2026 Final submission: Implementation,
+validation, experiments, report
+preparation.
+
+Complete parallel implementation; run tests and measurements; prepare report,
+README, slides, and demo.
+Check compilation, correctness, citations, ZIP structure, and demonstration.
+Submit one ZIP package per group through Google Classroom, including code,
+README, report, slides, and presentation as instructed in Milestone 2 feedback
+
+Demo In dead week
+
+7. Required Implementation and Minimum Technical
+Expectations
+Choose one graph problem and a manageable core algorithm or technique. Implement a correct sequential/reference baseline
+and at least one meaningful parallel version using a suitable course concept. Select an appropriate graph input representation
+
+that fits the algorithm and explain your choice. Validate the parallel results against the baseline, including a small hand-
+checkable graph, and evaluate performance using your own experiments. Discuss speedup and efficiency where meaningful,
+
+along with relevant bottlenecks and limitations.
+
+8. Managing Papers with Existing Code Repositories
+If a code repository for the selected paper is available, use it as a reference and reproduce as baseline implementation on your
+machine rather than simply cloning or copying it. Adapt the existing implementation, apply meaningful improvements or
+optimizations from a parallel computing perspective, and validate your changes. If no repository is available, independently
+implement the paper’s core concept as a baseline, identify potential improvements, and implement meaningful parallel
+optimizations using concepts learned in this course.
+
+9. Final Submission Package – Due 04 December 2026
+Deliverable Requirements
+Source code Commented C/C++ source files; include test graph(s), scripts, and configuration files needed to reproduce the
+
+work.
+
+README.md Dependencies, compiler/version, compile command, exact run commands, input format, expected output, and
+
+reproduction steps.
+
+Technical report Maximum 5–6 pages excluding references/appendices. Suggested structure below.
+Presentation slides 5–7 slides covering paper, scope, algorithm, implementation, correctness, results, and limitations.
+Demonstration Demonstrating compilation/execution, correctness, and performance evidence. Be prepared for a live defense
+
+if scheduled.
+
+9.1 Suggested report structure
+7. Title, group members, sections, and base-paper citation.
+8. Problem and paper summary: what problem is solved and what the paper contributes.
+9. Selected core technique and project scope: what was implemented and what was deliberately excluded.
+10. Baseline and parallel design: pseudocode, data structures, decomposition, synchronization/communication.
+11. Correctness validation: test graph(s), expected output, your proposed optimization comparison with baseline.
+12. Experimental setup mention: CPU, RAM, OS, compiler, flags, graph sizes, thread/process counts.
+13. Results and discussion: timing table/plots, speedup and efficiency where meaningful, bottlenecks and limitations.
+14. Conclusion and references, including code repositories, datasets, libraries, and AI assistance disclosure.
+
+10. Experimental Method and Performance Metrics
+● Report graph size (vertices and edges), directed/undirected assumption, edge-weight assumptions, and graph storage
+format.
+● Report CPU/system configuration, OS, compiler and optimization flags, thread count or MPI process count etc
+● Measure the algorithm kernel separately from graph loading, memory allocation, and output printing where feasible.
+● Use the same input and comparable conditions for sequential and parallel runs. Repeat measurements and report the
+median or clearly state the chosen statistic.
+● Speedup: S = T_serial / T_parallel.
+● Parallel efficiency: E = S / P, where P is the number of threads/processes, when this comparison is meaningful.
+● Do not copy timing results from the paper or any existing repository. All reported measurements must come from the
+group's own runs.
+A project is not penalized simply because speedup is modest or negative on small graphs. Marks depend on valid
+measurement, correct interpretation, and explanation of overheads and bottlenecks.
+
+11. Evaluation Rubric (100 Marks: 30% Milestone 2 + 70% Final
+Submission)
+Milestone 2 assesses the group’s understanding of the selected paper, the justification and complexity of its chosen scope,
+and proposed approach. Groups should be prepared to explain and justify their proposal.
+11.1 Milestone 2 Evaluation – 30 Marks
+
+Criterion Marks Detailed assessment indicators
+Understanding of the paper in detail 10 Clearly explains the graph problem, research objective, core contribution, algorithm
+
+workflow/methodology, and critically review the paper.
+
+Scope, challenge, and complexity
+justification
+
+10 Defines a focused but technically meaningful implementation scope; explains the
+difficulty, computational challenges, and why the selected task is appropriate.
+
+Proposal, implementation plan, and
+attribution
+
+5 States the intended parallelization strategy, expected contribution, evaluation plan,
+
+risks, and acknowledges papers, and proposed methodology
+
+Presentation 5 Present and defend within 5 minutes
+TOTAL 30
+
+11.2 Final Submission Evaluation – 70 Marks
+Criterion Marks What is assessed
+Baseline/reference implementation 10 Compiles, produces correct output, and is clearly structured.
+Improved/Optimized Parallel
+implementation
+
+20 Meaningful and correct use of OpenMP/MPI/SIMD/OpenCL; work distribution and
+
+synchronization are understood.
+
+Correctness and validation 10 Parallel output agrees with baseline; small test cases and validation evidence are
+
+clear.
+
+Performance evaluation and analysis 10 Sound timing, speedup/efficiency where appropriate, and thoughtful bottleneck
+
+discussion.
+
+Report, README, slides, and viva 10 Reproducibility, clarity, attribution, individual understanding, and ability to
+
+demonstrate.
+
+Demo + Presentation 10
+TOTAL 70
+Evaluation principle: Marks will be awarded based on the complexity, technical depth, quality of reasoning, and
+demonstrated contribution of the selected task, not merely on whether the task has been completed. Groups are encouraged to
+select challenging, technically demanding work and justify its difficulty. A well-designed and rigorously evaluated solution
+to a difficult task may earn more credit than a fully completed but comparatively trivial task. However, complexity must be
+supported by a clear scope, sound implementation, and credible evidence.
+
+12. Academic Integrity, Repository Use, and AI Disclosure
+● Students may read papers, use documentation, and consult available open-source code. Any external code, libraries,
+datasets, and borrowed ideas must be acknowledged.
+● Repository code must not be presented as original student work. Clearly separate the reference implementation from the
+group's modifications and original contribution.
+● Do not copy published performance tables or fabricate experimental results. Preserve raw measurements or scripts where
+practical.
+● AI tools may be used only in accordance with course/institution policy. Disclose where and how they were used,
+including representative prompts where required. Students remain responsible for every submitted line of code and
+claim.
+● The instructor may ask any member to explain or modify code during the checkpoint or defense. Inability to explain
+submitted work may affect individual assessment.
+
+13. Submission Folder Structure and Naming
+GROUP-ID/
+src/
+data/
+README.md
+report.pdf
+presentation.pdf
+demo-links
+
+Submit one ZIP file per group using a consistent name, for example: PDC_SECTION_GroupXX.zip. Upload through Google
+Classroom by 04th December 2026. Do not include executables, object files, editor backups, or unrelated files. Test that the
+ZIP opens and that the source code compiles.
+
+14. Google Form – Project Selection
+One group member (the nominated contact person) submits one response on behalf of the entire group. The form should
+collect:
+● Group contact person's name, roll number, institutional email, and section.
+● Details for Member 2 and Member 3 (Member 3 may be left blank for a two-person group).
+● Confirmation that the group has 2 or 3 members and that all members agree to the registration.
+● Select paper preferences using exact titles/IDs from the approved catalogue.
+● Confirmation of cross-section membership where applicable and agreement with the group and academic-integrity rules.
+
+15. Final Advice to Students
+Select a research paper that you can understand and translate into a clearly defined, implementable idea. You are not expected
+to reproduce the entire paper, particularly if its approach is large or advanced. Instead, isolate a manageable computational
+kernel, develop a correct sequential baseline, implement a meaningful parallelization strategy, and evaluate its correctness
+and performance.
+Marks will be awarded based on the complexity, technical depth, reasoning, and demonstrated contribution of the selected
+task, not merely its completion. Groups are encouraged to undertake challenging tasks with a clearly defined scope. Higher
+complexity can earn greater credit when supported by a sound implementation, rigorous evaluation, and credible results. A
+well-executed, technically challenging solution is preferable to an ambitious but incomplete or comparatively trivial
+implementation.
+
+— Best of luck! —

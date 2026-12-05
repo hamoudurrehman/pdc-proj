@@ -1,0 +1,8 @@
+# Build output (rebuild with `make`)
+/build/
+*.o
+*.d
+__pycache__/
+
+# Upstream Orionet checkout: re-create with `python3 scripts/fetch_orionet.py`
+/external/Orionet/
