@@ -2,8 +2,10 @@
 """Compare the integrated kernels on identical inputs; keep every measured run.
 
 Example: python3 scripts/benchmark.py --graph /tmp/pdc.graph --queries /tmp/pdc.queries \
-    --threads 1,2,4,8 --deltas 8,64,512 --output results/tuning.csv
-No Python packages required. Performance is workload/hardware dependent.
+    --threads 1,2,4,8 --deltas auto --output results/tuning.csv
+--deltas auto scales the sweep to the graph's largest weight (see pdc_common.py).
+The first case is verified against Dijkstra/BFS; every run of every later case
+is checked against those saved distances. No Python packages required.
 """
 import argparse
 import csv
@@ -15,6 +17,8 @@ import pathlib
 import platform
 import subprocess
 import time
+
+from pdc_common import ExpectedCache, parse_deltas
 
 
 def integers(text):
@@ -31,7 +35,7 @@ def main():
     parser.add_argument("--unit", action="store_true")
     parser.add_argument("--algorithms", default="bidijkstra,bids,balanced,inter,adaptive")
     parser.add_argument("--threads", type=integers, default=[1, 2, 4, 8])
-    parser.add_argument("--deltas", type=integers, default=[64])
+    parser.add_argument("--deltas", default="auto", help="Comma-separated list, or auto (scaled to max weight)")
     parser.add_argument("--thresholds", type=integers, default=[2048])
     parser.add_argument("--caps", type=integers, default=[20000])
     parser.add_argument("--schedules", default="dynamic")
@@ -44,6 +48,7 @@ def main():
     args = parser.parse_args()
     if args.repeat < 1 or args.warmup < 0:
         parser.error("Invalid repetition counts")
+    args.deltas = parse_deltas(args.deltas, args.graph, args.unit)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
     env.setdefault("OMP_DYNAMIC", "FALSE")
@@ -59,6 +64,7 @@ def main():
     expected = None
     fields = ["algorithm", "batch_kernel", "threads", "delta", "threshold", "work_cap", "schedule", "simd", "avx2",
               "run", "seconds", "edges_scanned", "vertices_expanded", "rounds", "parallel_rounds", "deferred_queries"]
+    oracle = ExpectedCache()
     with args.output.open("w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
@@ -81,7 +87,7 @@ def main():
                            "--format", args.format, "--algorithm", algorithm, "--threads", str(threads),
                            "--delta", str(delta), "--threshold", str(threshold), "--work-cap", str(cap),
                            "--schedule", schedule, "--batch-kernel", batch_kernel, "--simd", simd, "--repeat", str(args.repeat),
-                           "--warmup", str(args.warmup), "--verify", "--json"]
+                           "--warmup", str(args.warmup), *oracle.flags(), "--json"]
                 if args.unit:
                     command.append("--unit")
                 process = subprocess.run(command, text=True, capture_output=True, env=env, timeout=args.timeout)
@@ -90,6 +96,7 @@ def main():
                 result = json.loads(process.stdout)
                 if expected is None:
                     expected = result["distances"]
+                    oracle.record(expected)
                 if result["distances"] != expected:
                     raise RuntimeError("Cross-algorithm correctness mismatch")
                 if baseline is None:
@@ -110,6 +117,7 @@ def main():
                 speedup = baseline / result["median_seconds"] if result["median_seconds"] else 0
                 print(f"{algorithm:11} kernel={batch_kernel:8} p={threads:<2} delta={delta:<5} threshold={threshold:<6} cap={cap:<7} "
                       f"{result['median_seconds']:.6f}s speedup_vs_{baseline_name}={speedup:.2f}x", flush=True)
+    oracle.close()
     # Separate algorithmic gains from scaling the SAME algorithm on more workers.
     def key(record):
         return tuple(record[k] for k in ["algorithm", "batch_kernel", "delta", "threshold", "work_cap", "schedule", "simd"])
@@ -127,7 +135,7 @@ def main():
     metadata = dict(platform=platform.platform(), processor=platform.processor(), logical_cpus=os.cpu_count(),
                     omp_environment={k: env[k] for k in ["OMP_DYNAMIC", "OMP_PROC_BIND", "OMP_PLACES"]},
                     timestamp_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                    graph=str(args.graph.resolve()), queries=str(args.queries.resolve()),
+                    deltas=args.deltas, graph=str(args.graph.resolve()), queries=str(args.queries.resolve()),
                     graph_sha256=digest(args.graph), queries_sha256=digest(args.queries),
                     binary_sha256=digest(args.binary), baseline_algorithm=baseline_name,
                     timing_scope="search plus resets/scheduling/scratch growth; excludes initial workspace allocation and I/O",

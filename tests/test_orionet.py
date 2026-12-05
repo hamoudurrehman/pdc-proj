@@ -33,6 +33,7 @@ for step in ["delta", "rho", "bellman-ford"]:
             assert result["distances"] == expected, result
             assert result["implementation"] == "original-orionet-with-adapter" and result["distance_bits"] == 32
             assert result["verified"] and len(result["orionet_commit"]) == 40
+            assert result["upstream_range_guard"] == "static"
             checks += len(expected)
 print("PASS original ET/BiDS/Multi-BiDS; delta/rho/Bellman-Ford; repeats, resets, identity and disconnected queries", flush=True)
 
@@ -83,6 +84,25 @@ with tempfile.TemporaryDirectory(prefix="pdc-orionet-") as temp:
     graph.write_text("3 2\n0 1 1000000000\n1 2 1000000000\n")
     queries.write_text("0 2\n")
     execute(graph, queries, "orionet-bids", success=False)
+    # Paper-scale weights (2^18) on a graph beyond the static n*max_weight bound:
+    # refused by default; admitted only in runtime-verified mode, which itself
+    # requires every answer to be checked (--verify here, --expected in sweeps).
+    leaves, weight = 5000, 1 << 18
+    graph.write_text(f"{leaves + 1} {leaves}\n" + "".join(f"0 {v} {weight}\n" for v in range(1, leaves + 1)))
+    queries.write_text("1 2\n3 4000\n0 5000\n7 7\n")
+    execute(graph, queries, "orionet-bids", success=False)
+    for algorithm in ["orionet-et", "orionet-bids", "orionet-multi"]:
+        result = execute(graph, queries, algorithm, threads=2,
+                         extra=["--delta", 1 << 15, "--upstream-range", "runtime-verified"])
+        assert result["distances"] == [2 * weight, 2 * weight, weight, 0], result
+        assert result["verified"] and result["upstream_range_guard"] == "runtime-verified", result
+        checks += 4
+    unverified = [binary, "--graph", str(graph), "--queries", str(queries), "--algorithm", "orionet-bids",
+                  "--upstream-range", "runtime-verified", "--repeat", "1", "--warmup", "0"]
+    assert subprocess.run(unverified, capture_output=True, text=True, timeout=60).returncode != 0
+    graph.write_text("3 2\n0 1 400000000\n1 2 400000000\n")  # single weights beyond uint32/16
+    queries.write_text("0 2\n")
+    execute(graph, queries, "orionet-bids", extra=["--upstream-range", "runtime-verified"], success=False)
     execute("data/hand.graph", "data/hand.queries", "orionet-bids", extra=["--profile", root / "invalid.csv"], success=False)
     for option, value in [("--upstream-step", "invalid"), ("--upstream-source-limit", 32),
                           ("--upstream-source-limit", 1), ("--upstream-rho", 0)]:
@@ -94,7 +114,8 @@ with tempfile.TemporaryDirectory(prefix="pdc-orionet-") as temp:
         "--repeat", "1", "--warmup", "0", "--output", str(comparison)], check=True,
         capture_output=True, text=True, timeout=60)
     report = json.loads(comparison.read_text())
-    assert report["complete"] and len(report["records"]) == 8 and len(report["summaries"]) == 2
+    assert report["complete"] and len(report["records"]) == 8 and len(report["best_any"]) == 2
+    assert {c["comparison"] for c in report["like_for_like"]} == {"c1-balanced-vs-bids", "batch"}
     assert len({r["distance_sha256"] for r in report["records"]}) == 1
     assert comparison.with_suffix(".csv").exists()
     subprocess.run([sys.executable, "scripts/compare_orionet.py", "--binary", binary,
