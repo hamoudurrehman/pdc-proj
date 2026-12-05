@@ -74,13 +74,17 @@ int prepare_main(int argc, char** argv) {
     {
         auto out = output(dir / "vertex-map.csv");
         out << "original_id,component_id\n";
+        // original_id is the ID as written in the input file: DIMACS is one-based.
+        const std::size_t first_id = format == "dimacs" ? 1 : 0;
         for (std::size_t v = 0; v < mapping.size(); ++v) {
-            out << v << ',';
+            out << v + first_id << ',';
             if (mapping[v] == std::numeric_limits<Vertex>::max()) out << -1; else out << mapping[v];
             out << '\n';
         }
     }
-    std::mt19937_64 rng(seed);
+    // Separate stream from randomize_weights(seed): reusing the same seed would
+    // make each sampled endpoint a function of an assigned edge weight.
+    std::mt19937_64 rng(seed ^ 0x9E3779B97F4A7C15ULL);
     std::uniform_int_distribution<Vertex> vertex(0, static_cast<Vertex>(graph.n - 1));
     const int percentiles[] = {1, 50, 99};
     const char* names[] = {"p01.queries", "p50.queries", "p99.queries"};
