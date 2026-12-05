@@ -1,0 +1,170 @@
+{
+  "complete": true,
+  "original_orionet_commit": "c4acb32098df6b7c81247655947b8228e8f924b0",
+  "original_parlay_commit": "c655b8f3c127bd3c93918d1548db0ca5989cffa0",
+  "kernel_source_unchanged": true,
+  "total_timing_configurations": 123,
+  "trials_per_configuration": 5,
+  "scope": "Local synthetic weighted RMAT/grid and unit-weight RMAT batches; best measured configurations, same logical workers and CPU affinity",
+  "limitations": [
+    "Original single-query reset is included in time",
+    "Original Multi-BiDS partitions at <=31 distinct endpoints (5 partitions for the 64-pair RMAT batch)",
+    "Original uint32 and independent uint64 distance representations differ",
+    "Initial workspace allocation, graph conversion and input/output are excluded; reset/scheduling/partitioning included",
+    "These are not full-size LiveJournal/road datasets or three-machine results"
+  ],
+  "reports": [
+    {
+      "workload": "rmat-weighted",
+      "cpu_model": "Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz",
+      "configurations": 72,
+      "summaries": [
+        {
+          "threads": 1,
+          "original_algorithm": "orionet-bids",
+          "original_step": "delta",
+          "original_delta": 32768,
+          "original_seconds": 0.386291132,
+          "original_partitions": 0,
+          "our_algorithm": "adaptive",
+          "our_delta": 8,
+          "our_seconds": 0.0298188810002,
+          "speedup_vs_best_original": 12.954581763058414
+        },
+        {
+          "threads": 4,
+          "original_algorithm": "orionet-bids",
+          "original_step": "delta",
+          "original_delta": 8,
+          "original_seconds": 0.192470614,
+          "original_partitions": 0,
+          "our_algorithm": "adaptive",
+          "our_delta": 8,
+          "our_seconds": 0.00803669700053,
+          "speedup_vs_best_original": 23.948969830181113
+        },
+        {
+          "threads": 8,
+          "original_algorithm": "orionet-bids",
+          "original_step": "delta",
+          "original_delta": 8,
+          "original_seconds": 0.212987501,
+          "original_partitions": 0,
+          "our_algorithm": "adaptive",
+          "our_delta": 8,
+          "our_seconds": 0.00765013900036,
+          "speedup_vs_best_original": 27.84099752827723
+        }
+      ],
+      "vertices": 8192,
+      "undirected_edges": 32768,
+      "queries": 64
+    },
+    {
+      "workload": "grid-weighted",
+      "cpu_model": "Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz",
+      "configurations": 30,
+      "summaries": [
+        {
+          "threads": 1,
+          "original_algorithm": "orionet-bids",
+          "original_step": "delta",
+          "original_delta": 32768,
+          "original_seconds": 0.0360530789994,
+          "original_partitions": 0,
+          "our_algorithm": "balanced",
+          "our_delta": 64,
+          "our_seconds": 0.0210286540005,
+          "speedup_vs_best_original": 1.7144739267925928
+        },
+        {
+          "threads": 4,
+          "original_algorithm": "orionet-bids",
+          "original_step": "delta",
+          "original_delta": 64,
+          "original_seconds": 0.0202915909995,
+          "original_partitions": 0,
+          "our_algorithm": "adaptive",
+          "our_delta": 64,
+          "our_seconds": 0.00652100099978,
+          "speedup_vs_best_original": 3.1117294722366364
+        }
+      ],
+      "vertices": 4096,
+      "undirected_edges": 8064,
+      "queries": 32
+    },
+    {
+      "workload": "rmat-unit",
+      "cpu_model": "Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz",
+      "configurations": 21,
+      "summaries": [
+        {
+          "threads": 1,
+          "original_algorithm": "orionet-bids",
+          "original_step": "delta",
+          "original_delta": 1,
+          "original_seconds": 0.161222111,
+          "original_partitions": 0,
+          "our_algorithm": "msbfs",
+          "our_delta": 1,
+          "our_seconds": 0.0130286040003,
+          "speedup_vs_best_original": 12.374473197303997
+        },
+        {
+          "threads": 4,
+          "original_algorithm": "orionet-bids",
+          "original_step": "delta",
+          "original_delta": 1,
+          "original_seconds": 0.0761285489998,
+          "original_partitions": 0,
+          "our_algorithm": "msbfs",
+          "our_delta": 1,
+          "our_seconds": 0.0107560849992,
+          "speedup_vs_best_original": 7.077719170633383
+        }
+      ],
+      "vertices": 8192,
+      "undirected_edges": 32768,
+      "queries": 64,
+      "c2": [
+        {
+          "threads": 1,
+          "original_algorithm": "orionet-bids",
+          "original_seconds": 0.161222111,
+          "c2_seconds": 0.0149964209995,
+          "speedup_vs_original": 10.750705852108004,
+          "simd": "auto"
+        },
+        {
+          "threads": 4,
+          "original_algorithm": "orionet-bids",
+          "original_seconds": 0.0761285489998,
+          "c2_seconds": 0.0146478460001,
+          "speedup_vs_original": 5.197252142006427,
+          "simd": "auto"
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "weighted": {
+      "queries": 1000,
+      "distance_comparisons": 27000,
+      "all_passed": true
+    },
+    "unit": {
+      "queries": 1000,
+      "distance_comparisons": 16000,
+      "all_passed": true
+    },
+    "original_adapter_suite": {
+      "passed": true,
+      "distance_comparisons": 11432
+    },
+    "independent_core_suite": {
+      "passed": true,
+      "distance_comparisons": 184873
+    }
+  }
+}

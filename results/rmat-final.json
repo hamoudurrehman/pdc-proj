@@ -1,0 +1,1529 @@
+{
+  "platform": "Linux-6.17.0-29-generic-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "logical_cpus": 8,
+  "omp_environment": {
+    "OMP_DYNAMIC": "FALSE",
+    "OMP_PROC_BIND": "spread",
+    "OMP_PLACES": "cores"
+  },
+  "timestamp_utc": "2026-12-05T01:01:58Z",
+  "graph": "/tmp/pdc-tune.graph",
+  "queries": "/tmp/pdc-tune.queries",
+  "records": [
+    {
+      "algorithm": "bidijkstra",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 1,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.241808954,
+      "seconds": [
+        0.27321722,
+        0.241808954,
+        0.237298487,
+        0.321361452,
+        0.240521919
+      ],
+      "stats": [
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "bidijkstra",
+        "--threads",
+        "1",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "bids",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 1,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.235166999,
+      "seconds": [
+        0.231414037,
+        0.239601771,
+        0.235166999,
+        0.229461866,
+        0.237311798
+      ],
+      "stats": [
+        {
+          "edges_scanned": 4940624,
+          "vertices_expanded": 291815,
+          "rounds": 1033,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4940624,
+          "vertices_expanded": 291815,
+          "rounds": 1033,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4940624,
+          "vertices_expanded": 291815,
+          "rounds": 1033,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4940624,
+          "vertices_expanded": 291815,
+          "rounds": 1033,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4940624,
+          "vertices_expanded": 291815,
+          "rounds": 1033,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "bids",
+        "--threads",
+        "1",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "bids",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 2,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.197155585,
+      "seconds": [
+        0.193119325,
+        0.191857397,
+        0.198825664,
+        0.1979271,
+        0.197155585
+      ],
+      "stats": [
+        {
+          "edges_scanned": 4936882,
+          "vertices_expanded": 290173,
+          "rounds": 1030,
+          "parallel_rounds": 343,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4935617,
+          "vertices_expanded": 290222,
+          "rounds": 1031,
+          "parallel_rounds": 339,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4921985,
+          "vertices_expanded": 289143,
+          "rounds": 1033,
+          "parallel_rounds": 342,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4922693,
+          "vertices_expanded": 289657,
+          "rounds": 1030,
+          "parallel_rounds": 340,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4927632,
+          "vertices_expanded": 289605,
+          "rounds": 1028,
+          "parallel_rounds": 343,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "bids",
+        "--threads",
+        "2",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "bids",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 4,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.158439824,
+      "seconds": [
+        0.157321046,
+        0.159403942,
+        0.158439824,
+        0.178102961,
+        0.151149989
+      ],
+      "stats": [
+        {
+          "edges_scanned": 4916516,
+          "vertices_expanded": 288280,
+          "rounds": 1028,
+          "parallel_rounds": 341,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4922702,
+          "vertices_expanded": 289225,
+          "rounds": 1023,
+          "parallel_rounds": 341,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4898855,
+          "vertices_expanded": 287431,
+          "rounds": 1025,
+          "parallel_rounds": 337,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4891973,
+          "vertices_expanded": 286976,
+          "rounds": 1024,
+          "parallel_rounds": 335,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4922058,
+          "vertices_expanded": 288678,
+          "rounds": 1024,
+          "parallel_rounds": 338,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "bids",
+        "--threads",
+        "4",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "bids",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 8,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.355100079,
+      "seconds": [
+        0.308307545,
+        0.30660313,
+        0.390075692,
+        0.355100079,
+        0.47626858
+      ],
+      "stats": [
+        {
+          "edges_scanned": 4884910,
+          "vertices_expanded": 286756,
+          "rounds": 1027,
+          "parallel_rounds": 334,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4907493,
+          "vertices_expanded": 288218,
+          "rounds": 1026,
+          "parallel_rounds": 342,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4872543,
+          "vertices_expanded": 285690,
+          "rounds": 1021,
+          "parallel_rounds": 333,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4896804,
+          "vertices_expanded": 287421,
+          "rounds": 1024,
+          "parallel_rounds": 337,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 4903558,
+          "vertices_expanded": 287024,
+          "rounds": 1025,
+          "parallel_rounds": 337,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "bids",
+        "--threads",
+        "8",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "balanced",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 1,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.0270970370002,
+      "seconds": [
+        0.0270970370002,
+        0.0271764280001,
+        0.027194537,
+        0.0265914689999,
+        0.0266327020004
+      ],
+      "stats": [
+        {
+          "edges_scanned": 226390,
+          "vertices_expanded": 3848,
+          "rounds": 1065,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226390,
+          "vertices_expanded": 3848,
+          "rounds": 1065,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226390,
+          "vertices_expanded": 3848,
+          "rounds": 1065,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226390,
+          "vertices_expanded": 3848,
+          "rounds": 1065,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226390,
+          "vertices_expanded": 3848,
+          "rounds": 1065,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "balanced",
+        "--threads",
+        "1",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "balanced",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 2,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.0304893980001,
+      "seconds": [
+        0.0304893980001,
+        0.0317360480003,
+        0.0316260190002,
+        0.0272986250002,
+        0.0272386310003
+      ],
+      "stats": [
+        {
+          "edges_scanned": 226832,
+          "vertices_expanded": 3862,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226587,
+          "vertices_expanded": 3854,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226747,
+          "vertices_expanded": 3857,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226669,
+          "vertices_expanded": 3856,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226632,
+          "vertices_expanded": 3854,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "balanced",
+        "--threads",
+        "2",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "balanced",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 4,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.0270580200004,
+      "seconds": [
+        0.0270580200004,
+        0.0272772910002,
+        0.0265777580003,
+        0.026668731,
+        0.0293736149997
+      ],
+      "stats": [
+        {
+          "edges_scanned": 226549,
+          "vertices_expanded": 3852,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 227009,
+          "vertices_expanded": 3859,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226245,
+          "vertices_expanded": 3848,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226346,
+          "vertices_expanded": 3848,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 226395,
+          "vertices_expanded": 3849,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "balanced",
+        "--threads",
+        "4",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "balanced",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 8,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.0491998379998,
+      "seconds": [
+        0.0491998379998,
+        0.0500872520001,
+        0.049121516,
+        0.047288489,
+        0.079080126
+      ],
+      "stats": [
+        {
+          "edges_scanned": 227364,
+          "vertices_expanded": 3870,
+          "rounds": 1065,
+          "parallel_rounds": 20,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 227359,
+          "vertices_expanded": 3871,
+          "rounds": 1065,
+          "parallel_rounds": 20,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 227685,
+          "vertices_expanded": 3879,
+          "rounds": 1065,
+          "parallel_rounds": 20,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 227393,
+          "vertices_expanded": 3876,
+          "rounds": 1065,
+          "parallel_rounds": 21,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 227373,
+          "vertices_expanded": 3875,
+          "rounds": 1065,
+          "parallel_rounds": 20,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "balanced",
+        "--threads",
+        "8",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "inter",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 1,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.244894418,
+      "seconds": [
+        0.352083752,
+        0.269938019,
+        0.240959622,
+        0.244894418,
+        0.2398319
+      ],
+      "stats": [
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "inter",
+        "--threads",
+        "1",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "inter",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 2,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.148232493,
+      "seconds": [
+        0.141087629,
+        0.151555007,
+        0.153521947,
+        0.147174895,
+        0.148232493
+      ],
+      "stats": [
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "inter",
+        "--threads",
+        "2",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "inter",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 4,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.081728656,
+      "seconds": [
+        0.081441195,
+        0.0829955259996,
+        0.0832131550001,
+        0.081728656,
+        0.079302697
+      ],
+      "stats": [
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "inter",
+        "--threads",
+        "4",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "inter",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 8,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.0563461410002,
+      "seconds": [
+        0.0540736550001,
+        0.0604363070001,
+        0.0599704340002,
+        0.0563461410002,
+        0.0538010740001
+      ],
+      "stats": [
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        },
+        {
+          "edges_scanned": 2442791,
+          "vertices_expanded": 164136,
+          "rounds": 0,
+          "parallel_rounds": 0,
+          "deferred_queries": 0
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "inter",
+        "--threads",
+        "8",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "adaptive",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 1,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.280760034,
+      "seconds": [
+        0.266332907,
+        0.280760034,
+        0.264481537,
+        0.285994553,
+        0.282180247
+      ],
+      "stats": [
+        {
+          "edges_scanned": 5331871,
+          "vertices_expanded": 289796,
+          "rounds": 842,
+          "parallel_rounds": 0,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5331871,
+          "vertices_expanded": 289796,
+          "rounds": 842,
+          "parallel_rounds": 0,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5331871,
+          "vertices_expanded": 289796,
+          "rounds": 842,
+          "parallel_rounds": 0,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5331871,
+          "vertices_expanded": 289796,
+          "rounds": 842,
+          "parallel_rounds": 0,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5331871,
+          "vertices_expanded": 289796,
+          "rounds": 842,
+          "parallel_rounds": 0,
+          "deferred_queries": 47
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "adaptive",
+        "--threads",
+        "1",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "adaptive",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 2,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.230554097,
+      "seconds": [
+        0.246242537,
+        0.231613305,
+        0.230554097,
+        0.227708308,
+        0.22562812
+      ],
+      "stats": [
+        {
+          "edges_scanned": 5302582,
+          "vertices_expanded": 286713,
+          "rounds": 837,
+          "parallel_rounds": 279,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5314707,
+          "vertices_expanded": 287423,
+          "rounds": 836,
+          "parallel_rounds": 278,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5300264,
+          "vertices_expanded": 286305,
+          "rounds": 840,
+          "parallel_rounds": 278,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5324837,
+          "vertices_expanded": 288192,
+          "rounds": 840,
+          "parallel_rounds": 279,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5321092,
+          "vertices_expanded": 287886,
+          "rounds": 835,
+          "parallel_rounds": 280,
+          "deferred_queries": 47
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "adaptive",
+        "--threads",
+        "2",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "adaptive",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 4,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.168837905,
+      "seconds": [
+        0.158494885,
+        0.166399065,
+        0.168837905,
+        0.177867892,
+        0.172309004
+      ],
+      "stats": [
+        {
+          "edges_scanned": 5291329,
+          "vertices_expanded": 285923,
+          "rounds": 830,
+          "parallel_rounds": 278,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5295787,
+          "vertices_expanded": 286203,
+          "rounds": 831,
+          "parallel_rounds": 279,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5296650,
+          "vertices_expanded": 286512,
+          "rounds": 835,
+          "parallel_rounds": 280,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5298283,
+          "vertices_expanded": 286108,
+          "rounds": 830,
+          "parallel_rounds": 278,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5281084,
+          "vertices_expanded": 285319,
+          "rounds": 833,
+          "parallel_rounds": 275,
+          "deferred_queries": 47
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "adaptive",
+        "--threads",
+        "4",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    },
+    {
+      "algorithm": "adaptive",
+      "vertices": 8192,
+      "arcs": 65536,
+      "queries": 64,
+      "threads": 8,
+      "delta": 8,
+      "threshold": 2048,
+      "work_cap": 20000,
+      "edge_grain": 1024,
+      "schedule": "dynamic",
+      "unit_weight": false,
+      "verified": true,
+      "avx2": false,
+      "median_seconds": 0.284670798,
+      "seconds": [
+        0.272880356,
+        0.50244391,
+        0.28435163,
+        0.284670798,
+        0.319886045
+      ],
+      "stats": [
+        {
+          "edges_scanned": 5294609,
+          "vertices_expanded": 285878,
+          "rounds": 831,
+          "parallel_rounds": 278,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5266229,
+          "vertices_expanded": 283905,
+          "rounds": 835,
+          "parallel_rounds": 280,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5313893,
+          "vertices_expanded": 286974,
+          "rounds": 838,
+          "parallel_rounds": 281,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5278460,
+          "vertices_expanded": 284637,
+          "rounds": 830,
+          "parallel_rounds": 273,
+          "deferred_queries": 47
+        },
+        {
+          "edges_scanned": 5265337,
+          "vertices_expanded": 284101,
+          "rounds": 833,
+          "parallel_rounds": 276,
+          "deferred_queries": 47
+        }
+      ],
+      "command": [
+        "/home/abdulhadi/pdc project/build/ppsp",
+        "--graph",
+        "/tmp/pdc-tune.graph",
+        "--queries",
+        "/tmp/pdc-tune.queries",
+        "--format",
+        "edge",
+        "--algorithm",
+        "adaptive",
+        "--threads",
+        "8",
+        "--delta",
+        "8",
+        "--threshold",
+        "2048",
+        "--work-cap",
+        "20000",
+        "--schedule",
+        "dynamic",
+        "--simd",
+        "scalar",
+        "--repeat",
+        "5",
+        "--warmup",
+        "1",
+        "--verify",
+        "--json"
+      ]
+    }
+  ],
+  "cpu_model": "Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz"
+}

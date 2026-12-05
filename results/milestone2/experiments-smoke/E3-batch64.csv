@@ -1,0 +1,10 @@
+algorithm,batch_kernel,threads,delta,threshold,work_cap,schedule,simd,avx2,run,seconds,edges_scanned,vertices_expanded,rounds,parallel_rounds,deferred_queries
+bfs,bids,1,8,2048,20000,dynamic,scalar,False,0,0.000709437000296,59928,6334,0,0,0
+msbfs,bids,1,8,2048,20000,dynamic,scalar,False,0,0.000139937000313,5747,716,6,0,0
+msbfs,bids,1,8,2048,20000,dynamic,auto,True,0,0.000132206000671,5747,716,6,0,0
+msbfs,bids,2,8,2048,20000,dynamic,scalar,False,0,0.000189577999663,5747,716,6,0,0
+msbfs,bids,2,8,2048,20000,dynamic,auto,True,0,0.000134507999974,5747,716,6,0,0
+bitbfs,bids,1,8,2048,20000,dynamic,scalar,False,0,0.000161244000083,3260,287,12,0,0
+bitbfs,bids,1,8,2048,20000,dynamic,auto,True,0,0.000105645999611,3260,287,12,0,0
+bitbfs,bids,2,8,2048,20000,dynamic,scalar,False,0,0.000114163000035,3260,287,12,0,0
+bitbfs,bids,2,8,2048,20000,dynamic,auto,True,0,0.00010428800033,3260,287,12,0,0

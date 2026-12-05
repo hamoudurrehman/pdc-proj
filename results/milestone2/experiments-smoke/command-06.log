@@ -1,0 +1,10 @@
+bfs         kernel=bids     p=1  delta=8     threshold=2048   cap=20000   0.003330s speedup_vs_bfs=1.00x
+msbfs       kernel=bids     p=1  delta=8     threshold=2048   cap=20000   0.000666s speedup_vs_bfs=5.00x
+msbfs       kernel=bids     p=1  delta=8     threshold=2048   cap=20000   0.000555s speedup_vs_bfs=6.00x
+msbfs       kernel=bids     p=2  delta=8     threshold=2048   cap=20000   0.000669s speedup_vs_bfs=4.98x
+msbfs       kernel=bids     p=2  delta=8     threshold=2048   cap=20000   0.000411s speedup_vs_bfs=8.11x
+bitbfs      kernel=bids     p=1  delta=8     threshold=2048   cap=20000   0.000494s speedup_vs_bfs=6.73x
+bitbfs      kernel=bids     p=1  delta=8     threshold=2048   cap=20000   0.000440s speedup_vs_bfs=7.56x
+bitbfs      kernel=bids     p=2  delta=8     threshold=2048   cap=20000   0.000477s speedup_vs_bfs=6.99x
+bitbfs      kernel=bids     p=2  delta=8     threshold=2048   cap=20000   0.000438s speedup_vs_bfs=7.60x
+Fastest measured: msbfs, kernel=bids, threads=2, median=0.000411s; raw runs: /home/abdulhadi/pdc project/results/milestone2/experiments-smoke/E3-batch256.csv

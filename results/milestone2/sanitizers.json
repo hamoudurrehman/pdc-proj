@@ -1,0 +1,23 @@
+{
+  "asan_ubsan": {
+    "passed": true,
+    "compiler": "GCC 13.3.0",
+    "distance_checks": 50281,
+    "leak_detection": false,
+    "reason_leaks_disabled": "LeakSanitizer is incompatible with ptrace in the managed runner"
+  },
+  "thread_sanitizer": {
+    "passed": true,
+    "compiler": "Clang 18.1.3",
+    "openmp_runtime": "LLVM libomp 18 with Archer",
+    "runner": "setarch x86_64 -R",
+    "options": "halt_on_error=1:ignore_noninstrumented_modules=1",
+    "project_warning_suppressions": false,
+    "synchronized_control_passed": true,
+    "intentional_race_control_detected": true,
+    "scope": "4-thread concurrent frontier, packed masks, inter/adaptive scheduling, profiling; 3 repetitions"
+  },
+  "core_distance_checks": 184873,
+  "additional_1000_pair_validation_checks": 114000,
+  "full_scale_or_three_laptop_experiments_claimed": false
+}

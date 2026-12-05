@@ -1,0 +1,14 @@
+algorithm,batch_kernel,threads,delta,threshold,work_cap,schedule,simd,avx2,run,seconds,edges_scanned,vertices_expanded,rounds,parallel_rounds,deferred_queries
+bidijkstra,bids,1,8,2048,64,dynamic,scalar,False,0,0.0205025189998,169910,14302,0,0,0
+adaptive,bids,1,8,2048,64,static,scalar,False,0,0.0609784239996,208695,18644,17138,0,190
+adaptive,balanced,1,8,2048,64,static,scalar,False,0,0.0203379350005,80071,5793,5715,0,164
+adaptive,bids,1,8,2048,64,dynamic,scalar,False,0,0.059769128,208695,18644,17138,0,190
+adaptive,balanced,1,8,2048,64,dynamic,scalar,False,0,0.0194388540003,80071,5793,5715,0,164
+adaptive,bids,1,8,2048,64,guided,scalar,False,0,0.0594546950006,208695,18644,17138,0,190
+adaptive,balanced,1,8,2048,64,guided,scalar,False,0,0.0277040649999,80071,5793,5715,0,164
+adaptive,bids,2,8,2048,64,static,scalar,False,0,0.0610749670004,208695,18644,17138,0,190
+adaptive,balanced,2,8,2048,64,static,scalar,False,0,0.0207223830002,80071,5793,5715,0,164
+adaptive,bids,2,8,2048,64,dynamic,scalar,False,0,0.0606026229998,208695,18644,17138,0,190
+adaptive,balanced,2,8,2048,64,dynamic,scalar,False,0,0.0187142019995,80071,5793,5715,0,164
+adaptive,bids,2,8,2048,64,guided,scalar,False,0,0.0616082920005,208695,18644,17138,0,190
+adaptive,balanced,2,8,2048,64,guided,scalar,False,0,0.0195873789999,80071,5793,5715,0,164

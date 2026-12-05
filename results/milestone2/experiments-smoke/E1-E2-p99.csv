@@ -1,0 +1,8 @@
+algorithm,batch_kernel,threads,delta,threshold,work_cap,schedule,simd,avx2,run,seconds,edges_scanned,vertices_expanded,rounds,parallel_rounds,deferred_queries
+bidijkstra,bids,1,8,2048,20000,dynamic,scalar,False,0,0.002124912,26374,2488,0,0,0
+et,bids,1,8,2048,20000,dynamic,scalar,False,0,0.017156809,31940,3960,3938,0,0
+et,bids,2,8,2048,20000,dynamic,scalar,False,0,0.0168723299994,31940,3960,3938,0,0
+bids,bids,1,8,2048,20000,dynamic,scalar,False,0,0.0102903650004,28289,2840,2798,0,0
+bids,bids,2,8,2048,20000,dynamic,scalar,False,0,0.0102831880004,28289,2840,2798,0,0
+balanced,bids,1,8,2048,20000,dynamic,scalar,False,0,0.00185815900022,8536,592,579,0,0
+balanced,bids,2,8,2048,20000,dynamic,scalar,False,0,0.00179369899979,8536,592,579,0,0

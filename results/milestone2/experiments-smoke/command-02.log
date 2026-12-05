@@ -1,0 +1,8 @@
+bidijkstra  kernel=bids     p=1  delta=8     threshold=2048   cap=20000   0.001384s speedup_vs_bidijkstra=1.00x
+et          kernel=bids     p=1  delta=8     threshold=2048   cap=20000   0.008591s speedup_vs_bidijkstra=0.16x
+et          kernel=bids     p=2  delta=8     threshold=2048   cap=20000   0.006709s speedup_vs_bidijkstra=0.21x
+bids        kernel=bids     p=1  delta=8     threshold=2048   cap=20000   0.002446s speedup_vs_bidijkstra=0.57x
+bids        kernel=bids     p=2  delta=8     threshold=2048   cap=20000   0.002612s speedup_vs_bidijkstra=0.53x
+balanced    kernel=bids     p=1  delta=8     threshold=2048   cap=20000   0.001383s speedup_vs_bidijkstra=1.00x
+balanced    kernel=bids     p=2  delta=8     threshold=2048   cap=20000   0.001462s speedup_vs_bidijkstra=0.95x
+Fastest measured: balanced, kernel=bids, threads=1, median=0.001383s; raw runs: /home/abdulhadi/pdc project/results/milestone2/experiments-smoke/E1-E2-p50.csv

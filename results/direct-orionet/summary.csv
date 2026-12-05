@@ -1,0 +1,8 @@
+workload,vertices,undirected_edges,queries,threads,original_algorithm,original_delta,original_partitions,original_ms,our_algorithm,our_delta,our_ms,speedup_vs_best_original
+rmat-weighted,8192,32768,64,1,orionet-bids,32768,0,386.291132,adaptive,8,29.8188810002,12.954581763058414
+rmat-weighted,8192,32768,64,4,orionet-bids,8,0,192.470614,adaptive,8,8.036697000530001,23.948969830181113
+rmat-weighted,8192,32768,64,8,orionet-bids,8,0,212.987501,adaptive,8,7.650139000359999,27.84099752827723
+grid-weighted,4096,8064,32,1,orionet-bids,32768,0,36.0530789994,balanced,64,21.0286540005,1.7144739267925928
+grid-weighted,4096,8064,32,4,orionet-bids,64,0,20.2915909995,adaptive,64,6.52100099978,3.1117294722366364
+rmat-unit,8192,32768,64,1,orionet-bids,1,0,161.222111,msbfs,1,13.0286040003,12.374473197303997
+rmat-unit,8192,32768,64,4,orionet-bids,1,0,76.1285489998,msbfs,1,10.756084999199999,7.077719170633383

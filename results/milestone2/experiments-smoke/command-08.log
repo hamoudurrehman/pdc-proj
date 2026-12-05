@@ -1,0 +1,14 @@
+bidijkstra  kernel=bids     p=1  delta=8     threshold=2048   cap=64      0.020503s speedup_vs_bidijkstra=1.00x
+adaptive    kernel=bids     p=1  delta=8     threshold=2048   cap=64      0.060978s speedup_vs_bidijkstra=0.34x
+adaptive    kernel=balanced p=1  delta=8     threshold=2048   cap=64      0.020338s speedup_vs_bidijkstra=1.01x
+adaptive    kernel=bids     p=1  delta=8     threshold=2048   cap=64      0.059769s speedup_vs_bidijkstra=0.34x
+adaptive    kernel=balanced p=1  delta=8     threshold=2048   cap=64      0.019439s speedup_vs_bidijkstra=1.05x
+adaptive    kernel=bids     p=1  delta=8     threshold=2048   cap=64      0.059455s speedup_vs_bidijkstra=0.34x
+adaptive    kernel=balanced p=1  delta=8     threshold=2048   cap=64      0.027704s speedup_vs_bidijkstra=0.74x
+adaptive    kernel=bids     p=2  delta=8     threshold=2048   cap=64      0.061075s speedup_vs_bidijkstra=0.34x
+adaptive    kernel=balanced p=2  delta=8     threshold=2048   cap=64      0.020722s speedup_vs_bidijkstra=0.99x
+adaptive    kernel=bids     p=2  delta=8     threshold=2048   cap=64      0.060603s speedup_vs_bidijkstra=0.34x
+adaptive    kernel=balanced p=2  delta=8     threshold=2048   cap=64      0.018714s speedup_vs_bidijkstra=1.10x
+adaptive    kernel=bids     p=2  delta=8     threshold=2048   cap=64      0.061608s speedup_vs_bidijkstra=0.33x
+adaptive    kernel=balanced p=2  delta=8     threshold=2048   cap=64      0.019587s speedup_vs_bidijkstra=1.05x
+Fastest measured: adaptive, kernel=balanced, threads=2, median=0.018714s; raw runs: /home/abdulhadi/pdc project/results/milestone2/experiments-smoke/E4-adaptive.csv

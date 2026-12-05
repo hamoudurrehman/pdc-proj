@@ -1,0 +1,32 @@
+{
+  "complete": true,
+  "graph_validation": [
+    {
+      "graph": "rmat-weighted",
+      "queries": 1000,
+      "distance_comparisons": 39000,
+      "passed": true
+    },
+    {
+      "graph": "rmat-unit",
+      "queries": 1000,
+      "distance_comparisons": 18000,
+      "passed": true
+    },
+    {
+      "graph": "grid-weighted",
+      "queries": 1000,
+      "distance_comparisons": 39000,
+      "passed": true
+    },
+    {
+      "graph": "grid-unit",
+      "queries": 1000,
+      "distance_comparisons": 18000,
+      "passed": true
+    }
+  ],
+  "workflow_smoke": true,
+  "distance_comparisons": 114000,
+  "native_cli_and_workflow_checks": true
+}

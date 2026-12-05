@@ -1,0 +1,1 @@
+{"schema":1,"seed":20261205,"input_format":"edge","original_vertices":200,"vertices":200,"undirected_edges":800,"unit_weight":false,"random_weight_max":0,"pairs_per_percentile":20,"validation_queries":1000,"percentile_method":"exact source-distance nearest rank; exclude source; ties by ID"}
