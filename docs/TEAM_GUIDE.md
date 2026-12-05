@@ -4,13 +4,13 @@ The code is finished and tested. What remains is **experiment runs on each lapto
 
 | Who | Machine | Runs | Writing |
 |---|---|---|---|
-| Abbas Raza | M2 (i5-8350U) | `scripts/run_machine.sh m2` | README.md; report §1–3, §5 and C2; slides 1, 2, 5 and the C2 half of slide 4 |
-| Hamoud Ur Rehman | M3 (i5-13450HX, WSL 2) | `scripts/run_machine.sh m3` | Report §4, §6–8, C1, C3 and the Orionet comparison; slides 3, 6, 7 and the C3 half of slide 4 |
+| Abbas Raza | M2 (i5-8350U) | `scripts/run_machine.sh m2` | README.md; report §1–3, §5, C2 and the Orionet comparison; **all slides** |
+| Hamoud Ur Rehman | M3 (i5-13450HX, WSL 2) | `scripts/run_machine.sh m3` | Report §4, §6, §7 (E1, E2, E4, E5), §8, C1 and C3 |
 | Abdul Hadi | M1 (i7-8650U, 31 GB) | Full E1–E5 (including E4) on RMAT-18, LiveJournal, Orkut and roadNet-CA, plus the Orionet comparison | Reviews everything; fixes any code problem |
 
 ## Rules
 
-1. **Do not change code.** That means anything in `src/`, `adapters/`, `scripts/`, `tests/`, `data/` and the `Makefile`. If a command fails, do not try to fix it. Copy the **full** terminal output and send it to Abdul; he will fix it and push. Change code only if Abdul agrees that it's needed.
+1. **Do not change code.** That means anything in `src/`, `adapters/`, `scripts/`, `tests/`, `data/` and the `Makefile`. If a command fails, do not try to fix it. Copy the **full** terminal output and send it to Abdul, who will fix it and push. Change code only if Abdul agrees that it's needed.
 2. **Commit only your own files:** `results/<your machine>/`, `README.md` (Abbas), and the report and slide files under `docs/`.
 3. **Never commit graphs.** They live in `~/pdc-data`, outside the repository, and they are hundreds of MB.
 4. **Commit as yourself** so the history shows your work (step 0 below).
@@ -125,8 +125,9 @@ Use `docs/proposal/Milestone2-Proposal-Paper34.pdf` as the starting point. Most 
 | 4 | C2 design (bit layout, meeting test, AVX2 pass) | Abbas | proposal §3 C2; `src/batch.cpp` |
 | 5 | Correctness validation: hand graph, oracle checks, stress tests, sanitizers | Abbas | `make test` output; `results/milestone2/acceptance.json` and `sanitizers.json` |
 | 6 | Experimental setup: CPU, RAM, OS, compiler, flags, graph sizes, thread counts | Hamoud | each `results/*/*/machine.txt`; graph sizes in each `manifest.json` |
-| 7 | Results and discussion: E1, E2, E4, E5, Orionet | Hamoud | `results/*/*/plots/`, `results/orionet/` |
+| 7 | Results and discussion: E1, E2, E4, E5 | Hamoud | `results/*/*/plots/` |
 | 7 | Results: E3 (C2) | Abbas | `results/*/*/plots/E3-*` |
+| 7 | Comparison with the original Orionet code: setup, like-for-like results, what differs from the paper | Abbas | `results/orionet/*/plots/`, `results/direct-orionet/NOTE.md`, "Rules for results" below |
 | 8 | Conclusion, references, AI disclosure, member contributions | Hamoud | proposal §6 |
 
 Write in Google Docs or Word, export to `report.pdf` and commit it to `docs/report/`.
@@ -137,13 +138,13 @@ Write in Google Docs or Word, export to `report.pdf` and commit it to `docs/repo
 |---|---|---|
 | 1 | Paper and problem (PPSP, why parallel BiDS is hard) | Abbas |
 | 2 | Our scope: baseline + C1, C2, C3; what we excluded | Abbas |
-| 3 | Algorithm: the μ/2 pruning rule and C1's radius-sum rule | Hamoud |
-| 4 | Implementation: OpenMP design; C2 bit-parallel (Abbas) and C3 adaptive (Hamoud) | both |
+| 3 | Algorithm: the μ/2 pruning rule and C1's radius-sum rule | Abbas |
+| 4 | Implementation: OpenMP design, C2 bit-parallel, C3 adaptive | Abbas |
 | 5 | Correctness evidence | Abbas |
-| 6 | Results: thread scaling on 3 machines, C1 work saved, Orionet like-for-like | Hamoud |
-| 7 | Limitations and honest negatives | Hamoud |
+| 6 | Results: thread scaling on 3 machines, C1 work saved, Orionet like-for-like | Abbas |
+| 7 | Limitations and honest negatives | Abbas |
 
-Start from `docs/proposal/Milestone2-Proposal-Paper34-slides.pptx`, export to `presentation.pdf` and commit both to `docs/slides/`.
+Abbas builds the whole deck. Hamoud's report sections (§4 design, §7 results) are the source for slides 3, 4 and 6, so Hamoud sends Abbas the figures and key numbers as soon as they are ready. Start from `docs/proposal/Milestone2-Proposal-Paper34-slides.pptx`, export to `presentation.pdf` and commit both to `docs/slides/`.
 
 ## 5. Rules for results (marks depend on these)
 
