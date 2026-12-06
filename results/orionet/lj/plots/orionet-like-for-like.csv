@@ -1,6 +1,6 @@
 workload,comparison,threads,uses_smt,our_algorithm,our_delta,our_seconds,original_algorithm,original_delta,original_seconds,ratio_original_over_ours
-batch32,batch,1,False,inter,4096,0.475326651998,orionet-multi,32768,163.188065355,343.3177261764119
-batch32,batch,4,False,inter,4096,0.170068879997,orionet-multi,32768,56.913815494,334.6515570338557
+batch32,batch,1,False,inter,4096,0.475326651998,orionet-bids,4096,77.344750193,162.71915296120494
+batch32,batch,4,False,inter,4096,0.170068879997,orionet-bids,4096,25.760547306,151.4712586244727
 p50,bids,1,False,bids,4096,41.760346152,orionet-bids,4096,23.451087103,0.5615635229086068
 p50,bids,4,False,bids,4096,17.588118649,orionet-bids,4096,8.570123293,0.4872677666117103
 p50,c1-balanced-vs-bids,1,False,balanced,4096,0.355132222998,orionet-bids,4096,23.451087103,66.03480502283811

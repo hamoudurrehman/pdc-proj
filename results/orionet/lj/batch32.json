@@ -8,7 +8,7 @@
   "queries": "/home/abdulhadi/pdc-data/lj/weighted/batch32.queries",
   "queries_sha256": "704636cd875a6f3ed8e00a82a0c1d962364859151163def8a71d5f30f9d133d8",
   "unit": false,
-  "timestamp_utc": "2026-12-06T04:56:19Z",
+  "timestamp_utc": "2026-12-06T06:07:15Z",
   "timing_scope": "search + resets + query partitioning + scheduling; initial workspaces/CSR conversion/I/O excluded",
   "deltas": [
     4096,
@@ -1770,10 +1770,10 @@
       "our_algorithm": "inter",
       "our_delta": 4096,
       "our_seconds": 0.475326651998,
-      "original_algorithm": "orionet-multi",
-      "original_delta": 32768,
-      "original_seconds": 163.188065355,
-      "ratio_original_over_ours": 343.3177261764119
+      "original_algorithm": "orionet-bids",
+      "original_delta": 4096,
+      "original_seconds": 77.344750193,
+      "ratio_original_over_ours": 162.71915296120494
     },
     {
       "comparison": "batch",
@@ -1782,10 +1782,10 @@
       "our_algorithm": "inter",
       "our_delta": 4096,
       "our_seconds": 0.170068879997,
-      "original_algorithm": "orionet-multi",
-      "original_delta": 32768,
-      "original_seconds": 56.913815494,
-      "ratio_original_over_ours": 334.6515570338557
+      "original_algorithm": "orionet-bids",
+      "original_delta": 4096,
+      "original_seconds": 25.760547306,
+      "ratio_original_over_ours": 151.4712586244727
     }
   ],
   "best_any": [
