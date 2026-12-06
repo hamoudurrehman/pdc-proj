@@ -1,0 +1,6 @@
+bidijkstra  kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   2.212085s speedup_vs_bidijkstra=1.00x
+bids        kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   1.994539s speedup_vs_bidijkstra=1.11x
+bids        kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   1.667710s speedup_vs_bidijkstra=1.33x
+balanced    kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   1.480649s speedup_vs_bidijkstra=1.49x
+balanced    kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   1.474999s speedup_vs_bidijkstra=1.50x
+Fastest measured: balanced, kernel=bids, threads=8, median=1.474999s; raw runs: results/m1/roadca/E1-E2-p50.csv

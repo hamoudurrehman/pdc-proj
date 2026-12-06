@@ -1,0 +1,10 @@
+bfs         kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   2.210057s speedup_vs_bfs=1.00x
+msbfs       kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   7.824760s speedup_vs_bfs=0.28x
+msbfs       kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   7.307310s speedup_vs_bfs=0.30x
+msbfs       kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   7.729644s speedup_vs_bfs=0.29x
+msbfs       kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   8.027283s speedup_vs_bfs=0.28x
+bitbfs      kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   15.432521s speedup_vs_bfs=0.14x
+bitbfs      kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   14.418035s speedup_vs_bfs=0.15x
+bitbfs      kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   18.437901s speedup_vs_bfs=0.12x
+bitbfs      kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   18.645075s speedup_vs_bfs=0.12x
+Fastest measured: bfs, kernel=bids, threads=1, median=2.210057s; raw runs: results/m1/roadca/E3-batch64.csv
