@@ -1,0 +1,14 @@
+bidijkstra  kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   21.856317s speedup_vs_bidijkstra=1.00x
+et          kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   94.321844s speedup_vs_bidijkstra=0.23x
+et          kernel=bids     p=2  delta=4096  threshold=2048   cap=20000   59.742138s speedup_vs_bidijkstra=0.37x
+et          kernel=bids     p=4  delta=4096  threshold=2048   cap=20000   44.736278s speedup_vs_bidijkstra=0.49x
+et          kernel=bids     p=8  delta=4096  threshold=2048   cap=20000   40.255631s speedup_vs_bidijkstra=0.54x
+bids        kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   41.180101s speedup_vs_bidijkstra=0.53x
+bids        kernel=bids     p=2  delta=4096  threshold=2048   cap=20000   25.536031s speedup_vs_bidijkstra=0.86x
+bids        kernel=bids     p=4  delta=4096  threshold=2048   cap=20000   18.138682s speedup_vs_bidijkstra=1.20x
+bids        kernel=bids     p=8  delta=4096  threshold=2048   cap=20000   16.098429s speedup_vs_bidijkstra=1.36x
+balanced    kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   0.358580s speedup_vs_bidijkstra=60.95x
+balanced    kernel=bids     p=2  delta=4096  threshold=2048   cap=20000   0.263586s speedup_vs_bidijkstra=82.92x
+balanced    kernel=bids     p=4  delta=4096  threshold=2048   cap=20000   0.207000s speedup_vs_bidijkstra=105.59x
+balanced    kernel=bids     p=8  delta=4096  threshold=2048   cap=20000   0.202914s speedup_vs_bidijkstra=107.71x
+Fastest measured: balanced, kernel=bids, threads=8, median=0.202914s; raw runs: results/m1/lj/E1-E2-p50.csv
