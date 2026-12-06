@@ -8,7 +8,7 @@
   "queries": "/home/abdulhadi/pdc-data/lj/weighted/batch32.queries",
   "queries_sha256": "704636cd875a6f3ed8e00a82a0c1d962364859151163def8a71d5f30f9d133d8",
   "unit": false,
-  "timestamp_utc": "2026-12-06T11:26:16Z",
+  "timestamp_utc": "2026-12-06T12:19:53Z",
   "timing_scope": "search + resets + query partitioning + scheduling; initial workspaces/CSR conversion/I/O excluded",
   "deltas": [
     4096,
