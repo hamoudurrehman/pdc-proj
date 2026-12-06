@@ -14,10 +14,12 @@
 #   GNOME, whose on-battery idle suspend overrode it, so gnome-session-inhibit is
 #   used too. Closing the lid still suspends. machine.txt records whether the
 #   laptop was on battery (throttled timings) so the report can state it.
-# - Every proposal item (Sections 5.1-5.5): E1-E5 on RMAT, LiveJournal and the
-#   road graph; RMAT at scale 18 (all three machines) and 20 (proposal range
-#   20-22, here only: it needs the RAM); 1,000-pair validation per graph; one
-#   warm-up and five timed runs everywhere, median.
+# - The proposal's items (Sections 5.1-5.5) within a 12-hour budget, most
+#   important first: E1-E5 on RMAT-18 and LiveJournal, E2-E3 on the road graph
+#   (its role: "contrast case for C1 and C2"), 1,000-pair validation on RMAT-18
+#   and roadNet-CA; one warm-up and five timed runs everywhere, median. Not run
+#   for time: RMAT scale 20-22 and the 1,000-pair check on LiveJournal (every
+#   LiveJournal E-run result is still checked against Dijkstra).
 # - Fair Orionet comparison (not in the proposal; added for fairness): same
 #   graph, queries, machine, pinning and timing scope; both sides sweep Delta in
 #   {W/64, W/8} and each keeps its best; 1 and 4 threads (physical cores).
@@ -81,8 +83,9 @@ fetch() {  # fetch DATASET
     python3 scripts/fetch_datasets.py --binary build/ppsp --root "$DATA" --datasets "$1"
 }
 
-experiments() {  # experiments DATASET EXPERIMENTS DELTAS [extra run_experiments options]
-    local out="results/$MACHINE/$1"
+experiments() {  # experiments DATASET[:FOLDER] EXPERIMENTS DELTAS [extra run_experiments options]
+    local folder=${1#*:}; set -- "${1%%:*}" "${@:2}"
+    local out="results/$MACHINE/$folder"
     if grep -q '"complete": true' "$out/execution.json" 2>/dev/null; then
         log "Skip $out (complete)"; return
     fi
@@ -92,7 +95,7 @@ experiments() {  # experiments DATASET EXPERIMENTS DELTAS [extra run_experiments
             --unit-prepared "$DATA/$1/unit" --output "$out" --threads "$THREADS" \
             --experiments "$2" --deltas "$3" "${@:4}"; then
         python3 scripts/plot_results.py experiments "$out" || log "Plotting $out failed"
-        publish "$out" "Add $MACHINE $2 results on $1"
+        publish "$out" "Add $MACHINE $2 results on $1 ($folder)"
     else
         log "FAILED E-run on $1 (see $out/command-*.log)"
     fi
@@ -133,21 +136,19 @@ make && make native && make orionet && make test || { log "Build or tests failed
 # 1. Fair Orionet comparison on the paper's own graph: single queries and a batch.
 orionet lj p50,batch32 "$COMPARE_DELTAS" "${COMPARE[@]}"
 # 2. RMAT-18 (proposal: C1, C2, scaling), full E1-E5, matching the other machines' E1.
-experiments rmat18 E1,E2,E3,E4,E5 auto
-# 3. soc-LiveJournal1 (proposal: C1, C2, C3): E1-E5, E4 with the T sweep.
-experiments lj E1,E2,E3,E4,E5 "$BIG_DELTA" --caps 20000 --e4-fixed-kernels bids
-# 4. Road graph (proposal: contrast case for C1 and C2): E1-E3.
-experiments roadca E1,E2,E3 "$BIG_DELTA"
-# 5. Proposal 5.1: 1,000 random pairs per graph, every variant checked.
+experiments rmat18 E1,E2,E3,E4,E5 auto --caps 20000
+# 3. Proposal 5.1 on RMAT-18: every variant against Dijkstra/BFS on 1,000 random pairs.
 validate rmat18
-validate lj
+# 4. soc-LiveJournal1 (proposal: C1, C2, C3), in two parts so each is published:
+#    E1/E2 at all three percentiles, then E3, E4 (8 threads: schedules x T) and E5.
+experiments lj E1,E2 "$BIG_DELTA"
+experiments lj:lj-batch E3,E4,E5 "$BIG_DELTA" --caps 20000 --e4-fixed-kernels bids --e4-threads "$logical"
+# 5. Road graph (proposal: contrast case for C1 and C2): E2 and E3.
+experiments roadca E2,E3 "$BIG_DELTA"
 validate roadca
-# 6. RMAT at the proposal's scale 20 (C1, C2, scaling) and its validation.
-experiments rmat20 E1,E2,E3 auto
-validate rmat20
-# 7. Rest of the Orionet comparison (1st/99th percentile, unit weights).
+# Optional, only if time remains (stop with --stop otherwise).
 orionet lj p01,p99,unit-batch32 "$COMPARE_DELTAS" "${COMPARE[@]}"
-# 8. Cross-machine E1 figure, once the teammates' results are in.
+# Cross-machine E1 figure, once the teammates' results are in.
 git pull -q --rebase --autostash
 if [[ -d results/m2/rmat18 && -d results/m3/rmat18 ]]; then
     python3 scripts/plot_results.py machines "results/$MACHINE/rmat18" results/m2/rmat18 results/m3/rmat18 \

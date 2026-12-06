@@ -55,6 +55,7 @@ def main():
     parser.add_argument("--e4-kernels", default="bids", help="C3 inner kernels: bids and/or balanced")
     parser.add_argument("--e4-fixed-kernels", default="bids,balanced", help="Kernels for the fixed batch policies")
     parser.add_argument("--e4-delta", type=int, help="Single Delta for E4 (default: W/8, Orionet's scale)")
+    parser.add_argument("--e4-threads", help="Thread counts for E4 (default: --threads)")
     parser.add_argument("--experiments", default=",".join(EXPERIMENTS))
     parser.add_argument("--timeout", type=int, default=7200, help="Seconds per single ppsp configuration")
     parser.add_argument("--smoke", action="store_true")
@@ -81,10 +82,10 @@ def main():
     profile_delta = delta_list[min(1, len(delta_list) - 1)]
     repetitions = "1" if args.smoke else "5"
 
-    def benchmark(name, folder, query_file, algorithms, extra=(), delta_list=None):
+    def benchmark(name, folder, query_file, algorithms, extra=(), delta_list=None, thread_list=None):
         commands.append([sys.executable, str(scripts / "benchmark.py"), "--binary", str(args.binary.resolve()),
             "--graph", str(folder / "graph.txt"), "--queries", str(folder / query_file),
-            "--threads", threads, "--deltas", delta_list or deltas, "--repeat", repetitions, "--warmup", "1",
+            "--threads", thread_list or threads, "--deltas", delta_list or deltas, "--repeat", repetitions, "--warmup", "1",
             "--timeout", str(args.timeout), "--algorithms", algorithms, "--output", str(args.output / (name + ".csv")), *extra])
 
     # E1: ET/BiDS thread scaling. E2: C1 against BiDS. Same runs when both are chosen.
@@ -99,12 +100,13 @@ def main():
     if "E4" in selected:
         # E4 compares batch policies, so it uses one Delta; E1/E2 cover the Delta sweep.
         batch, e4_delta = f"batch{args.e4_batch}.queries", str(args.e4_delta or profile_delta)
+        e4_threads = None if args.smoke else args.e4_threads
         benchmark("E4-fixed", args.prepared, batch, "serial,inter,intra",
-                  ["--batch-kernels", args.e4_fixed_kernels], e4_delta)
+                  ["--batch-kernels", args.e4_fixed_kernels], e4_delta, e4_threads)
         benchmark("E4-adaptive", args.prepared, batch, "adaptive",
                   ["--batch-kernels", args.e4_kernels, "--schedules", "static,dynamic,guided",
                    "--thresholds", "2048" if args.smoke else args.thresholds,
-                   "--caps", "64" if args.smoke else args.caps], e4_delta)
+                   "--caps", "64" if args.smoke else args.caps], e4_delta, e4_threads)
     # Profiling runs are distinct from timings because per-atomic timers perturb
     # execution. Atomic worker durations may exceed elapsed wall time.
     profile_threads = max(int(t) for t in threads.split(","))
