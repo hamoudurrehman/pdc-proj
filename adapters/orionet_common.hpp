@@ -1,5 +1,5 @@
 #pragma once
-// Adapter code written with OpenAI Codex assistance. The authors' kernels are
+// Adapter designed by the team; OpenAI Codex assisted in the coding. The authors' kernels are
 // included from the pinned, unmodified external/Orionet checkout.
 // This header is included AFTER the upstream graph/search headers.
 #include "ppsp.hpp"

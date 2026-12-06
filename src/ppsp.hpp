@@ -1,7 +1,7 @@
 #pragma once
 
-// Independent C++17/OpenMP implementation for CS-3006, written with AI assistance
-// (OpenAI Codex; later fixes and experiment scripts with Claude Code). Algorithm reference: Dong, Li, Gu, Sun, SPAA 2025,
+// Independent C++17/OpenMP implementation for CS-3006, designed and drafted by the team;
+// OpenAI Codex and Claude Code assisted in the coding. Algorithm reference: Dong, Li, Gu, Sun, SPAA 2025,
 // https://arxiv.org/abs/2506.16488 (Algorithms 1/2, Table 2, Theorem 3.3).
 // Optional original Orionet reference checkout: external/Orionet. The code in
 // src/ remains separate; adapters/orionet_* call the unmodified upstream kernels.

@@ -64,7 +64,7 @@ Timing includes reset, scheduling and scratch growth; initial workspace allocati
 graph loading, verification and printing are excluded. Batch allocation can be
 O(threads * vertices). Timings are measured locally; no speedup is guaranteed.
 References: arxiv.org/abs/2506.16488, github.com/ucrparlay/Orionet.
-Independent implementation with AI assistance (OpenAI Codex, Claude Code); see source comments.
+Designed and drafted by the team; OpenAI Codex and Claude Code assisted in the coding.
 Original Orionet modes use ParlayLib and uint32 distances (guarded range).
 Single-query mode calls its public reset() before each nontrivial query.
 Multi-BiDS partitions batches at <=31 distinct endpoints because upstream's
