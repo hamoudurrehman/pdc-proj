@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>PPSP Final Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a course technical report that is also browsed interactively
+   IDEA a lab poster turned paper: an oxford-blue title band, numbered figures with findings as captions
+   PICTURE Figure 1, a dot plot of speedup over sequential search for every graph and distance class
+   COLOUR white ground, near-black ink, oxford blue band, magenta for the one headline result; charts use a validated blue/orange/aqua
+   TYPE Red Hat Display 700 for titles + Red Hat Text for prose, Red Hat Mono for code
+   LAYOUT band with title, members and four key figures; then summary + Figure 1 full width; sections in one 1120px column */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1222);--panel:light-dark(#f4f6fa,#131b2e);--ink:light-dark(#121826,#e7ebf3);--ink2:light-dark(#566074,#9ba5b8);
+--rule:light-dark(#e3e7ee,#25304a);--axis:light-dark(#b9c0cc,#4a5470);--band:#0b1f4b;--bandink2:#c3cde6;
+--accent:light-dark(#d10f58,#ff6b9c);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);
+--ref:light-dark(#6b7280,#9ca3af);--orig:light-dark(#2b3447,#d3d9e6);--p1:light-dark(#1b64be,#519ced);--p2:light-dark(#9dc8f7,#1f4f8f);
+--code:light-dark(#f4f6fa,#10182a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:32px}
+.band .course{color:var(--bandink2);font-size:14px;margin:0 0 10px}
+h1{font:800 clamp(32px,4.6vw,50px)/1.05 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 12px;max-width:17em}
+.band .sub{font-size:18px;line-height:1.45;color:#e6ebf7;max-width:44em;margin:0 0 24px}
+.meta{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.meta table{border-collapse:collapse;font-size:14px;color:#e6ebf7;width:100%}
+.meta th{color:var(--bandink2);font-weight:500;text-align:left;padding:0 12px 4px 0}
+.meta td{padding:3px 12px 3px 0;border-top:1px solid #23396b}
+.meta .paper{font-size:14px;color:#e6ebf7;line-height:1.5}
+.meta .paper b{color:#fff}
+.meta a{color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:28px 0 8px}
+.tile{background:var(--bg);padding:16px 18px}
+.tile .v{font:800 clamp(30px,3.4vw,40px)/1 "Red Hat Display",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.tile .v.hot{color:var(--accent)}
+.tile .l{font-size:14px;color:var(--ink2);margin-top:6px;line-height:1.4}
+.lede{font-size:19px;line-height:1.55;max-width:46em;margin:28px 0 0}
+section{padding-top:8px}
+h2{font:700 clamp(24px,2.6vw,30px)/1.15 "Red Hat Display",sans-serif;letter-spacing:-.015em;margin:48px 0 6px}
+h3{font:700 19px/1.3 "Red Hat Display",sans-serif;margin:28px 0 4px}
+p,li{max-width:46em}
+p{margin:8px 0 12px}
+ul,ol{padding-left:1.2em}
+li{margin:4px 0}
+.point{color:var(--ink2);font-size:17px;margin-top:0}
+code,.mono{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.88em}
+pre{font:13.5px/1.5 "Red Hat Mono",ui-monospace,monospace;background:var(--code);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;overflow-x:auto;margin:10px 0 16px}
+pre .c{color:var(--ink2)}
+pre b{color:var(--s1);font-weight:500}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+html.print .two{gap:14px}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0 14px}
+table.t th{text-align:left;font-weight:700;border-bottom:1.5px solid var(--ink);padding:6px 10px 6px 0;vertical-align:bottom}
+table.t td{border-bottom:1px solid var(--rule);padding:6px 10px 6px 0;vertical-align:top}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t tr.hi td{font-weight:700}
+.tcap{font-size:14px;color:var(--ink2);margin:16px 0 0}
+@media print{.tcap{font-size:8.4pt;margin-top:0}}
+figure{margin:22px 0 26px;padding:0}
+figcaption{font-size:14.5px;line-height:1.5;color:var(--ink2);margin-top:8px;max-width:60em}
+figcaption b{color:var(--ink)}
+.fhead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ftitle{font:700 17px/1.3 "Red Hat Display",sans-serif;margin:0;max-width:44em}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:7px;overflow:hidden}
+.seg button{font:500 14px "Red Hat Text",sans-serif;color:var(--ink);background:transparent;border:0;border-left:1px solid var(--axis);padding:7px 12px;min-height:36px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.seg button:focus-visible,.tbtn:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.tbtn{font:500 14px "Red Hat Text",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--axis);border-radius:7px;padding:7px 12px;min-height:36px;cursor:pointer}
+.tbtn[aria-pressed=true]{background:var(--panel)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2);margin:2px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2.5px solid currentColor}
+.legend i.dot{width:10px;height:10px;border:0;border-radius:50%;background:currentColor}
+.legend i.dash{border-top-style:dashed}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig svg text{font-family:"Red Hat Text",system-ui,sans-serif;font-size:13px;fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.fig svg text.k{fill:var(--ink);font-weight:500}
+.fig svg text.ttl{fill:var(--ink);font-weight:700;font-size:13.5px}
+.tview{margin-top:8px}
+.sub2{font:700 14px/1.3 "Red Hat Text",sans-serif;margin:4px 0 2px}
+.err{color:var(--accent)}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--bg);font:13.5px/1.45 "Red Hat Text",sans-serif;padding:8px 10px;border-radius:6px;white-space:pre-line;max-width:300px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:6px 12px;align-items:center;font-size:14px;margin:6px 0}
+.bars .lab{color:var(--ink)}
+.bars .lab small{color:var(--ink2)}
+.bars .trk{height:16px;display:flex;gap:2px}
+.bars .trk div{height:100%;border-radius:0 4px 4px 0}
+.bars .val{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.bars .grp{grid-column:1/-1;font-weight:700;margin-top:8px;border-bottom:1px solid var(--rule);padding-bottom:2px}
+.bitrow{display:grid;grid-template-columns:repeat(64,minmax(0,1fr));gap:1px;margin:8px 0 4px;max-width:640px}
+.bitrow i{height:18px;background:var(--s1);opacity:.85}
+.bitrow i.b{background:var(--s2)}
+.bitlab{display:flex;justify-content:space-between;max-width:640px;font-size:13px;color:var(--ink2)}
+.note{border-left:3px solid var(--axis);padding:2px 0 2px 14px;color:var(--ink2);max-width:46em}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:700;font-family:"Red Hat Display",sans-serif;font-size:17px;padding:6px 0}
+.app table.t{font-size:13px}
+.app h3{margin-top:22px}
+footer{color:var(--ink2);font-size:14px;padding:40px 0 60px}
+@media screen and (max-width:760px){.meta,.two{grid-template-columns:minmax(0,1fr)}.lede{font-size:17px}}
+@media screen and (max-width:600px){table.t{font-size:13px}table.t th,table.t td{padding:5px 6px 5px 0}.seg button{padding:7px 9px}body{font-size:15.5px}}
+html.print body{width:696px;margin:0}
+html.print .wrap{max-width:none;padding:0}
+html.print header.band .wrap{padding:0}
+html.print .fig svg text{font-size:10.5px;stroke-width:3px}
+html.print .fig svg text.ttl{font-size:11px}
+@page{size:A4;margin:13mm 13mm 14mm}
+@media print{
+:root{color-scheme:light}
+body{font-size:8.6pt;line-height:1.36;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:none;padding:0}
+header.band{margin:0 0 4px;padding:14px 16px 12px}
+h1{font-size:23pt;margin-bottom:6px;max-width:none}
+.band .sub{font-size:10.5pt;margin-bottom:10px;max-width:none}
+.meta{gap:16px}.meta table,.meta .paper{font-size:8.6pt}
+.tiles{margin:10px 0 2px}.tile{padding:8px 10px}.tile .v{font-size:18pt}.tile .l{font-size:8.2pt}
+.lede{font-size:10.4pt;margin-top:10px;max-width:none}
+h2{font-size:13pt;margin:12px 0 1px;break-after:avoid}
+h3{font-size:10.2pt;margin:8px 0 1px;break-after:avoid}
+p,li{max-width:none}p{margin:4px 0 6px}
+.point{font-size:9.4pt;margin-bottom:3px}
+pre{font-size:7.3pt;line-height:1.38;padding:5px 8px;margin:4px 0 6px;break-inside:avoid;overflow:visible;white-space:pre-wrap}
+table.t{font-size:8.4pt;margin:4px 0 8px}table.t th,table.t td{padding:2.5px 8px 2.5px 0}
+figure,pre,tr{break-inside:avoid}
+figure{margin:6px 0 8px}
+figcaption{font-size:8.4pt;margin-top:3px;max-width:none}
+.ftitle{font-size:10pt}
+.sub2{font-size:8.6pt}
+.controls,.tbtn,.tview,#tip,.noprint{display:none!important}
+.legend{font-size:8.4pt;margin:0 0 2px}
+.bars{font-size:8pt;gap:1px 10px}.bars .trk{height:8px}.bars .grp{margin-top:3px}
+.note{font-size:9pt}
+.app{break-before:page}
+.app table.t{font-size:7pt}.app table.t th,.app table.t td{padding:1.2px 6px 1.2px 0}
+details>summary{display:none}
+footer{padding:10px 0 0;font-size:8pt}
+a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <p class="course">CS-3006 Parallel and Distributed Computing, Fall 2026. Final project report, group DC X34, Section D.</p>
+  <h1>Parallel Point-to-Point Shortest Paths in OpenMP</h1>
+  <p class="sub">We reimplement the bidirectional stepping search of Dong, Li, Gu and Sun (SPAA 2025) and extend it with balanced bidirectional search (C1), bit-parallel batch BFS (C2) and adaptive two-level batch scheduling (C3).</p>
+  <div class="meta">
+   <table aria-label="Group members">
+    <tr><th>Member</th><th>Roll no.</th><th>Section</th></tr>
+    <tr><td>Abdul Hadi (contact)</td><td>23i-0676</td><td>D</td></tr>
+    <tr><td>Abbas Raza</td><td>23i-0512</td><td>D</td></tr>
+    <tr><td>Hamoud Ur Rehman</td><td>23i-0607</td><td>D</td></tr>
+   </table>
+   <div class="paper"><b>Base paper (catalogue no. 34).</b> Xiaojun Dong, Andy Li, Yan Gu, Yihan Sun. Parallel Point-to-Point Shortest Paths and Batch Queries. ACM SPAA 2025. arXiv:2506.16488.<br><b>Authors' code.</b> Orionet, commit c4acb32, used only as a measured comparison.</div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+<div class="tiles" id="tiles"></div>
+<p class="lede" id="lede"></p>
+
+<figure id="f1">
+ <div class="fhead"><p class="ftitle">Figure 1. C1 wins by scanning fewer edges: up to 633× faster on LiveJournal, 1.6× on the road network</p><button class="tbtn" data-table="f1" aria-pressed="false">Table</button></div>
+ <div class="legend" id="f1-legend"></div>
+ <div class="two">
+  <div><p class="sub2">Speedup over sequential BiDijkstra at 8 threads</p><div class="fig" id="f1-fig"></div></div>
+  <div><p class="sub2">Edges scanned for 20 queries (fewer is better)</p><div class="fig" id="f3-fig"></div></div>
+ </div>
+ <div class="tview" id="f1-table" hidden></div>
+ <figcaption>i7-8650U laptop, log scales. Each row is a set of 20 queries whose targets sit at the 1st, 50th or 99th percentile of distance from the source. Left of the grey line in the left panel is slower than the sequential search. Hover a dot for its value.</figcaption>
+</figure>
+
+<section id="s1">
+<h2>1. Problem and paper</h2>
+<p class="point">The paper makes bidirectional search work inside parallel stepping algorithms, where no thread knows which vertices are settled.</p>
+<p><b>Problem.</b> Point-to-point shortest path (PPSP): given a graph <i>G</i> = (<i>V</i>, <i>E</i>, <i>w</i>) with positive weights and vertices <i>s</i>, <i>t</i>, find <i>d</i>(<i>s</i>, <i>t</i>); batch PPSP answers many pairs at once. The worst case equals single-source shortest paths (SSSP), but a good search touches only the region around <i>s</i> and <i>t</i>.</p>
+<p><b>Paper.</b> Dong et al. write early termination (ET), bidirectional search (BiDS) and A* as one stepping loop with three plug-ins: <i>Init</i>, <i>Prune</i>, <i>UpdateDistance</i>. Their key rule makes BiDS order-independent: a vertex is skipped once its tentative distance reaches μ/2, where μ is the best <i>s</i>–<i>t</i> distance so far. The first half of a shortest path has forward distance below μ/2 and the second half backward distance below μ/2, so both searches reach its middle exactly and set μ to the true distance. Multi-BiDS extends it to batches; on 96 cores BiDS averages 2.9× faster than GraphIt and 6.8× than MBQ.</p>
+<p><b>What we question.</b> Both directions share one threshold θ, so they always reach the same radius. When one endpoint sits beside a hub, the expensive side dictates the work; the paper itself reports BiDS slower than plain SSSP at the 99th percentile on social graphs. C1 targets this.</p>
+</section>
+
+<section id="s2">
+<h2>2. Scope</h2>
+<p class="point">We built the paper's ET and BiDS from scratch in OpenMP, added three contributions, and linked the authors' code only to measure against it.</p>
+<div class="scroll"><table class="t">
+<tr><th>Component</th><th>What it is</th><th>Code</th></tr>
+<tr><td>Sequential references</td><td>Dijkstra, bidirectional Dijkstra (BiDijkstra), BFS: speedup baselines and oracles</td><td><code>src/sequential.cpp</code></td></tr>
+<tr><td>Paper baseline</td><td>ET and BiDS with μ/2 pruning on Δ-stepping, our own OpenMP code</td><td><code>src/parallel.cpp</code></td></tr>
+<tr><td>C1 balanced bidirectional</td><td>Buckets per direction; expand the cheaper side; stop on the radius sum</td><td><code>balanced_buckets</code></td></tr>
+<tr><td>C2 bit-parallel batch BFS</td><td>32 bidirectional unit-weight queries per 64-bit word; scalar and AVX2</td><td><code>src/batch.cpp</code></td></tr>
+<tr><td>C3 adaptive batching</td><td>Inter-query phase with a work cap; deferred queries rerun with all threads</td><td><code>run_batch</code></td></tr>
+<tr><td>Comparison only</td><td>The authors' Orionet BiDS and Multi-BiDS, unmodified, behind a thin adapter</td><td><code>adapters/</code></td></tr>
+</table></div>
+<p><b>Excluded on purpose:</b> A* and heuristic memoisation (no coordinates in our graphs), the vertex-cover batch method, ρ-stepping and Bellman-Ford variants, distributed memory. <b>Changed from the proposal:</b> SNAP roadNet-CA replaces the unavailable DIMACS road graph; RMAT ran at scale 18 only; within a 12-hour measurement window the Orionet comparison covers LiveJournal p50 and a 32-query batch, roadNet-CA ran at Δ = 2<sup>15</sup> on 1 and 8 threads, and LiveJournal E4 at 8 threads.</p>
+</section>
+
+<section id="s3">
+<h2>3. Baseline and parallel design</h2>
+<p class="point">All searches share one CSR graph and one interleaved distance array; the methods differ in which vertices they expand and when they stop.</p>
+<h3>3.1 Data structures</h3>
+<p>Compressed sparse row (CSR) graph: <code>offset</code>, <code>neighbor</code>, <code>weight</code>; 32-bit vertex IDs, 64-bit distances with a saturating add; each undirected edge stored as two arcs. Forward and backward state are interleaved as <code>2v + side</code>, so the other direction is <code>id ^ 1</code> and both distances of a vertex share a cache line. Each thread owns its update, touched and statistics buffers, and only touched entries are reset between queries, so a reset costs O(visited), not O(<i>n</i>).</p>
+<h3>3.2 Paper baseline: ET and BiDS</h3>
+<div class="two">
+<pre><span class="c">// Algorithm 1: shared-threshold BiDS (parallel.cpp)</span>
+dist[s,fwd] = 0; dist[t,bwd] = 0; μ = ∞; θ = 0
+F = {s,fwd ; t,bwd}
+<b>while</b> F not empty:
+  θ = next multiple of Δ ≥ min unpruned dist in F
+  tasks = split(u ∈ F with dist ≤ θ, 1024 edges)
+  <b>parallel for</b> (dynamic) task (u,dir,e0,e1):
+    <b>for</b> edge u→v in [e0,e1):
+      c = dist[u,dir] + w
+      <b>if</b> CAS_min(dist[v,dir], c):
+        atomic_min(μ, c + dist[v,¬dir])
+        <b>if</b> c &lt; ⌈μ/2⌉ and !xchg(queued[v,dir]):
+          local[tid].push(v,dir)
+  F = prefix-sum merge of local[*]  <span class="c">// after barrier</span>
+<b>return</b> μ</pre>
+<div>
+<p><b>Decomposition.</b> Frontier vertices at or below θ are cut into tasks of at most 1,024 edges, so a hub cannot stall one thread, and run with <code>omp for schedule(dynamic)</code>. Frontiers under 2,048 edges run serially to avoid fork-join cost.</p>
+<p><b>Synchronisation.</b> Distances use a sequentially consistent compare-and-swap minimum. After every successful write, μ drops by an atomic minimum of the two directions' sum. An atomic exchange on a <code>queued</code> flag removes duplicates. Per-thread buffers are merged with prefix offsets after the implicit barrier. ET is the same loop from <i>s</i> only, pruning at μ.</p>
+</div>
+</div>
+<h3>3.3 C1: balanced bidirectional stepping</h3>
+<div class="two">
+<pre><span class="c">// Algorithm 2: C1 (parallel.cpp :: balanced_buckets)</span>
+B[fwd] = {0: s}; B[bwd] = {0: t}; μ = ∞
+<b>loop</b>:
+  drop stale entries at both bucket heads
+  r[d] = (lowest key of B[d]) · Δ   <span class="c">// settled radius</span>
+  <b>if</b> r[fwd] + r[bwd] ≥ μ: <b>break</b>
+  d = side whose lowest bucket has fewer edges
+  <b>while</b> lowest bucket b of B[d] not empty:
+    <b>parallel</b> relax its vertices as in Alg. 1,
+      prune when dist + r[¬d] ≥ μ
+    reinsert improved vertices by dist / Δ
+<b>return</b> μ</pre>
+<div>
+<p>Each direction keeps its own bucket map, and each step closes the lowest bucket of the side whose frontier has fewer edges, so the cheap side can grow far past the hub side. A bucket is closed completely, including re-relaxations inside it, before that side's radius moves.</p>
+<p><b>Why it is exact.</b> Everything within <i>r</i><sub>f</sub> of <i>s</i> and within <i>r</i><sub>b</sub> of <i>t</i> is settled. A shortest path shorter than μ would leave the forward ball on an edge whose head is within <i>r</i><sub>b</sub> of <i>t</i>, so both ends are settled, and the later of the two writes set μ to that path's length. Hence <i>r</i><sub>f</sub> + <i>r</i><sub>b</sub> ≥ μ proves optimality, and the same argument justifies the pruning rule. The side choice is the edge-volume form of Pohl's cardinality rule [5], made safe inside parallel stepping.</p>
+</div>
+</div>
+<h3>3.4 C2: bit-parallel bidirectional BFS</h3>
+<p>For unit weights every vertex holds three 64-bit words, <code>seen</code>, <code>current</code> and <code>next</code>; bits 0–31 are the forward searches of 32 queries and bits 32–63 their backward searches.</p>
+<div class="bitrow" aria-hidden="true" id="bits"></div>
+<div class="bitlab"><span>bit 0: query 0 from s</span><span>bit 31 | bit 32: query 0 from t</span><span>bit 63</span></div>
+<p>Each level picks the direction with fewer frontier edges, ORs each frontier vertex's bits into its neighbours' <code>next</code> words (a relaxed atomic <code>fetch_or</code> when parallel) and commits <code>fresh = next &amp; ~seen</code>. Query <i>i</i> has met when bits <i>i</i> and 32+<i>i</i> are both set in one <code>seen</code> word, which <code>seen &amp; (seen &gt;&gt; 32)</code> tests for all 32 queries at once. Only one direction moves per level, so the first meeting is exact for odd lengths too. The AVX2 commit handles four vertices per instruction; the baseline MS-BFS packs 64 one-way searches per word [8].</p>
+<h3>3.5 C3: adaptive two-level batching</h3>
+<p><b>Intra</b> runs queries one after another with all threads. <b>Inter</b> gives each thread whole queries with a one-thread kernel (sequential BiDijkstra or one-thread C1). <b>Adaptive</b> runs inter with a per-query budget of 20,000 scanned edges; a query over budget stops at a round boundary and is deferred, and after the inter region joins each deferred query reruns with all threads, so there is no nested parallelism or oversubscription. Schedules: static, dynamic or guided, chunk 1.</p>
+</section>
+
+<section id="s4">
+<h2>4. Correctness validation</h2>
+<p class="point">Every distance in every timed run in this report was compared with Dijkstra or BFS, and none differed.</p>
+<p>Unit tests compare every algorithm with an independent Floyd–Warshall oracle on a hand-checked graph (<code>data/hand.graph</code>: 0→5 = 10 via 0-2-1-3-4-5, 0→6 = 12, 0→7 = ∞), 80 random weighted graphs, every labelled graph on five vertices for the bit-parallel searches, and two-hub graphs that force edge splitting and multi-block SIMD, with 2–8 threads and tiny tasks so the parallel paths run: <span id="core-checks2"></span> distances. A 1,000-pair run on RMAT-18 adds <span id="val-n2"></span> comparisons. AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer (LLVM libomp with Archer, which also flags a deliberately racy control) pass. In the experiments the first run of each configuration is checked against Dijkstra or BFS and every later run against that checked output; our BiDS, C1 and the authors' BiDS give the same distance hash on LiveJournal. Orionet keeps 32-bit distances, so its answers were accepted only with every distance checked. Appendix B lists each check.</p>
+</section>
+
+<section id="s5">
+<h2>5. Experimental setup</h2>
+<p class="point">Two laptops, three graphs, five experiments; each number is the median of five timed runs after one warm-up.</p>
+<div class="scroll"><table class="t">
+<tr><th>Machine</th><th>Cores / threads</th><th>L3</th><th>RAM</th><th>OS</th></tr>
+<tr><td>Intel Core i7-8650U, 1.9 GHz (4.2 GHz turbo), 15 W</td><td>4 / 8</td><td>8 MiB</td><td>31 GiB</td><td>Ubuntu 24.04, Linux 6.17</td></tr>
+<tr><td>Intel Core i5-13450HX</td><td>10 (6 P + 4 E) / 16</td><td>20 MiB</td><td>10 GiB limit</td><td>Ubuntu 24.04 on WSL 2, Linux 6.6</td></tr>
+</table></div>
+<p>Both use GCC 13.3 with <code>-O3 -DNDEBUG -std=c++17 -march=native -fopenmp</code> and <code>OMP_DYNAMIC=FALSE OMP_PROC_BIND=spread OMP_PLACES=cores</code>. The Orionet comparison pins both programs to the same physical cores with <code>taskset</code> and uses 1 and 4 threads.</p>
+<div class="scroll"><table class="t">
+<tr><th>Graph</th><th>Source</th><th class="n">Vertices</th><th class="n">Edges</th><th>Used in</th></tr>
+<tr><td>RMAT-18</td><td>R-MAT, scale 18, 16 edges/vertex, (.57,.19,.19,.05)</td><td class="n">177,599</td><td class="n">4,194,259</td><td>E1–E5, both machines</td></tr>
+<tr><td>LiveJournal</td><td>SNAP soc-LiveJournal1, symmetrised</td><td class="n">4,843,953</td><td class="n">42,845,684</td><td>E1–E5, Orionet</td></tr>
+<tr><td style="white-space:nowrap">roadNet-CA</td><td>SNAP California roads, high diameter</td><td class="n">1,957,027</td><td class="n">2,760,388</td><td>E1–E3</td></tr>
+</table></div>
+<p>Each graph is cut to its largest connected component, with uniform integer weights in [1, 2<sup>18</sup>] and unit-weight copies for BFS. From 20 random sources, p01, p50 and p99 take the target at that distance percentile (nearest rank); batches of 32, 64 and 256 cycle through the 60 labelled pairs. Timing covers search, per-query resets and scheduling, not loading, allocation or I/O. For each algorithm and thread count the faster of Δ = 2<sup>12</sup> and 2<sup>15</sup> is kept, a small bias shared by all methods. We report <b>speedup</b> <i>S</i> = <i>T</i><sub>BiDijkstra</sub> / <i>T</i><sub>P</sub> and, so that saved work is not mistaken for parallel efficiency, <b>self-relative speedup</b> <i>T</i><sub>1</sub>/<i>T</i><sub>P</sub> of the same code with <i>E</i> = (<i>T</i><sub>1</sub>/<i>T</i><sub>P</sub>)/<i>P</i>. Runs over 1,200 s count as time-outs.</p>
+</section>
+
+<section id="s6">
+<h2>6. Results and discussion</h2>
+<p class="point" id="s6-point"></p>
+
+<h3>6.1 E1: thread scaling</h3>
+<figure id="f2">
+ <div class="fhead"><p class="ftitle" id="f2-title">Figure 2. Time for 20 queries as threads increase</p>
+  <div class="controls">
+   <div class="seg" data-fig="f2" data-k="graph"><button data-v="rmat18">RMAT-18</button><button data-v="lj">LiveJournal</button><button data-v="roadca">roadNet-CA</button></div>
+   <div class="seg" data-fig="f2" data-k="machine"><button data-v="i7">i7-8650U</button><button data-v="i5">i5-13450HX</button></div>
+   <div class="seg" data-fig="f2" data-k="metric"><button data-v="time">Time</button><button data-v="speedup">Speedup</button><button data-v="self">Self-relative</button></div>
+   <button class="tbtn" data-table="f2" aria-pressed="false">Table</button>
+  </div></div>
+ <div class="legend" id="f2-legend"></div>
+ <div class="fig" id="f2-fig"></div>
+ <div class="tview" id="f2-table" hidden></div>
+ <figcaption id="f2-cap"></figcaption>
+</figure>
+<div class="scroll"><table class="t" id="t-self"></table></div>
+<p class="tcap" style="margin-top:-6px">Table 1. Self-relative speedup <i>T</i><sub>1</sub>/<i>T</i><sub>P</sub> of each algorithm's own code, median over p01/p50/p99.</p>
+<p id="e1-text"></p>
+
+<h3>6.2 E2: work, measured as edges scanned (Figure 1, right)</h3>
+<p id="e2-text"></p>
+
+<h3>6.3 Comparison with the authors' code</h3>
+<p id="orionet-text"></p>
+<figure id="f4">
+ <div class="fhead"><p class="ftitle">Figure 3. The authors' BiDS is 1.8–2.1× faster than ours, and 34–66× slower than C1</p><button class="tbtn" data-table="f4" aria-pressed="false">Table</button></div>
+ <div class="legend" id="f4-legend"></div>
+ <div class="fig" id="f4-fig"></div>
+ <div class="tview" id="f4-table" hidden></div>
+ <figcaption>LiveJournal, i7-8650U, both programs pinned to the same physical cores. Each bar runs from 4 threads (filled) to 1 thread (open); log scale. Each side keeps its best Δ: 2<sup>12</sup> everywhere except Multi-BiDS, which timed out at 2<sup>12</sup> and is shown at 2<sup>15</sup>. Every distance on both sides was checked against Dijkstra.</figcaption>
+</figure>
+
+<h3>6.4 E3: C2 batch BFS</h3>
+<figure id="f5">
+ <div class="fhead"><p class="ftitle" id="f5-title">Figure 4. C2 against sequential BFS</p>
+  <div class="controls">
+   <div class="seg" data-fig="f5" data-k="batch"><button data-v="32">32 queries</button><button data-v="64">64</button><button data-v="256">256</button></div>
+   <div class="seg" data-fig="f5" data-k="simd"><button data-v="avx2">AVX2</button><button data-v="scalar">Scalar</button></div>
+   <button class="tbtn" data-table="f5" aria-pressed="false">Table</button>
+  </div></div>
+ <div class="legend" id="f5-legend"></div>
+ <div class="fig" id="f5-fig"></div>
+ <div class="tview" id="f5-table" hidden></div>
+ <figcaption id="f5-cap"></figcaption>
+</figure>
+<p id="e3-text"></p>
+
+<h3>6.5 E4: batch scheduling and C3</h3>
+<figure id="f6">
+ <div class="fhead"><p class="ftitle">Figure 5. One query per thread beats both intra-query parallelism and C3, which deferred every query</p><button class="tbtn" data-table="f6" aria-pressed="false">Table</button></div>
+ <div class="legend" id="f6-legend"></div>
+ <div class="two">
+  <div><div class="fig" id="f6-fig"></div></div>
+  <div><div id="f6-bars"></div></div>
+ </div>
+ <div class="tview" id="f6-table" hidden></div>
+ <figcaption>Queries per second for a 64-query batch on the i7-8650U, higher is better; each policy at its best schedule and threshold. Left: RMAT-18 by threads (Δ = 2<sup>15</sup>). Right: LiveJournal at 8 threads with the C1 kernel (Δ = 2<sup>12</sup>).</figcaption>
+</figure>
+<p id="e4-text"></p>
+
+<h3>6.6 E5: where the time goes</h3>
+<figure id="f7">
+ <div class="fhead"><p class="ftitle">Figure 6. Weighted searches spend 93–99.8% of their time relaxing edges; C2 on LiveJournal spends 69% merging</p><button class="tbtn" data-table="f7" aria-pressed="false">Table</button></div>
+ <div class="legend"><span style="color:var(--p1)"><i class="dot"></i>Relaxation (edge scans, CAS updates)</span><span style="color:var(--p2)"><i class="dot"></i>Merge (frontier merge or bitset commit)</span></div>
+ <div id="f7-bars"></div>
+ <div class="tview" id="f7-table" hidden></div>
+ <figcaption>Share of profiled time per phase in one profiled run over the 32-query batch: 8 threads on the i7, 16 on the i5; Δ = 2<sup>15</sup> on RMAT-18 and 2<sup>12</sup> on LiveJournal. C3 runs with a 64-edge cap here so that every query takes the deferred path. Labels give parallel rounds out of all rounds and the median frontier per round.</figcaption>
+</figure>
+<p id="e5-text"></p>
+
+<h3>6.7 Limitations</h3>
+<ul id="limits"></ul>
+</section>
+
+<section id="s7">
+<h2>7. Conclusion</h2>
+<p id="concl"></p>
+</section>
+
+<section id="refs">
+<h2>References</h2>
+<ol style="font-size:14.5px">
+<li>X. Dong, A. Li, Y. Gu, Y. Sun. Parallel Point-to-Point Shortest Paths and Batch Queries. ACM SPAA 2025. arXiv:2506.16488.</li>
+<li>Orionet, the authors' implementation: github.com/ucrparlay/Orionet, commit c4acb32 (fetched by <code>scripts/fetch_orionet.py</code>).</li>
+<li>ParlayLib, used by Orionet: github.com/cmuparlay/parlaylib.</li>
+<li>U. Meyer, P. Sanders. Δ-stepping: a parallelizable shortest path algorithm. Journal of Algorithms 49(1), 2003.</li>
+<li>I. Pohl. Bi-directional search. Machine Intelligence 6, 1971.</li>
+<li>J. Leskovec, A. Krevl. SNAP Datasets (soc-LiveJournal1, roadNet-CA). snap.stanford.edu/data, 2014.</li>
+<li>D. Chakrabarti, Y. Zhan, C. Faloutsos. R-MAT: a recursive model for graph mining. SIAM SDM 2004.</li>
+<li>M. Then et al. The more the merrier: efficient multi-source graph traversal. PVLDB 8(4), 2014.</li>
+<li>OpenMP Architecture Review Board. OpenMP Application Programming Interface 4.5, 2015.</li>
+</ol>
+<h3>AI assistance</h3>
+<p>The proposal was drafted with Claude. The C++ implementation and the Orionet adapter were written with OpenAI Codex, as the source headers state. Later bug fixes, the experiment scripts, the fairness checks for the Orionet comparison and this report's generator and draft were done with Claude Code. Representative requests: "check what is left against our proposal", "make the comparison with the authors' code fair: same graph, queries, machine and checks", "show every result in the report and check for errors". The group checked the code, ran the measurements and is responsible for every line and claim.</p>
+</section>
+
+<section class="app" id="appA">
+<h2>Appendix A. All measurements</h2>
+<p>Every median used in this report, generated from <code>results/</code> by <code>scripts/build_report.py</code>. Times are for the whole query set; “t.o.” means over 1,200 s.</p>
+<div id="appendix"></div>
+</section>
+
+<section class="app2" id="appB">
+<h2>Appendix B. Correctness checks</h2>
+<div class="scroll"><table class="t">
+<tr><th>Check</th><th>What it covers</th><th class="n">Distances compared</th></tr>
+<tr><td>Hand graph <code>data/hand.graph</code></td><td>8 vertices, one disconnected: 0→5 = 10 via 0-2-1-3-4-5, 0→6 = 12, 0→7 = ∞; all pairs at Δ = 1, 3, 64 and ∞−1</td><td class="n" rowspan="4" id="core-checks"></td></tr>
+<tr><td>Random weighted graphs</td><td>80 graphs, 2–30 vertices, weights 1–1000, Δ = 2<sup>0</sup>…2<sup>11</sup>, against Floyd–Warshall; 2/4/8-thread stress with tiny tasks to force the parallel path; a same-bucket reopening case for C1</td></tr>
+<tr><td>Exhaustive unit graphs</td><td>Every labelled simple graph on 5 vertices for C2 and MS-BFS, odd and even path lengths, batch and SIMD tail boundaries</td></tr>
+<tr><td>Large frontiers</td><td>Two hubs joined by a bridge: edge splitting and the multi-block parallel SIMD commit</td></tr>
+<tr><td>1,000 random pairs, RMAT-18 (weighted at Δ = 2<sup>15</sup>)</td><td id="val-algs"></td><td class="n" id="val-n"></td></tr>
+<tr><td>Sanitizers</td><td>AddressSanitizer + UndefinedBehaviorSanitizer (GCC 13.3) pass; ThreadSanitizer with LLVM libomp and Archer passes and flags a deliberately racy control</td><td class="n">–</td></tr>
+<tr><td>Every timed run</td><td>The first run of each configuration is checked against Dijkstra or BFS and every later run, warm-ups included, against that checked output; this covers all E1–E5 runs and both sides of the Orionet comparison. Our BiDS, C1 and Orionet BiDS give the same distance hash on LiveJournal</td><td class="n" id="unverified"></td></tr>
+</table></div>
+<p>Orionet stores distances in 32 bits. The adapter accepts its answers only when a static bound rules out overflow or every distance is checked against Dijkstra; with weights up to 2<sup>18</sup> on LiveJournal the bound fails, so every Orionet run used the checked mode.</p>
+<h2>Appendix C. Reproducing</h2>
+<pre>make &amp;&amp; make native &amp;&amp; make test               <span class="c"># build, unit tests, CLI and workflow tests</span>
+python3 scripts/fetch_datasets.py               <span class="c"># SNAP graphs, then prepare LCC, weights, queries</span>
+scripts/run_machine.sh &lt;label&gt; rmat18 E1        <span class="c"># one experiment on one graph</span>
+python3 scripts/fetch_orionet.py &amp;&amp; make orionet <span class="c"># authors' code, pinned commit</span>
+python3 scripts/build_report.py                 <span class="c"># this report: HTML + PDF</span></pre>
+</section>
+<footer>Every figure and table, and every measured number in the text, is computed from <code>results/</code> by <code>scripts/build_report.py</code>. The roadNet-CA level count and sweep share in Section 6.4 come from a separate profiling check of the same binary.</footer>
+</main>
+
+<script>const DATA={"e1":[{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"et","threads":1,"best_delta":4096,"median_ms":781.005,"speedup_vs_sequential":0.841,"efficiency":0.841,"edges_scanned":112199302},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"et","threads":2,"best_delta":4096,"median_ms":507.721,"speedup_vs_sequential":1.293,"efficiency":0.647,"edges_scanned":114512666},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"et","threads":4,"best_delta":4096,"median_ms":311.455,"speedup_vs_sequential":2.109,"efficiency":0.527,"edges_scanned":112260133},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"et","threads":8,"best_delta":4096,"median_ms":276.846,"speedup_vs_sequential":2.372,"efficiency":0.297,"edges_scanned":110511974},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"bids","threads":1,"best_delta":4096,"median_ms":2468.169,"speedup_vs_sequential":0.266,"efficiency":0.266,"edges_scanned":362480141},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"bids","threads":2,"best_delta":4096,"median_ms":1525.688,"speedup_vs_sequential":0.43,"efficiency":0.215,"edges_scanned":361820504},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"bids","threads":4,"best_delta":4096,"median_ms":1060.214,"speedup_vs_sequential":0.619,"efficiency":0.155,"edges_scanned":358005019},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"bids","threads":8,"best_delta":4096,"median_ms":944.617,"speedup_vs_sequential":0.695,"efficiency":0.087,"edges_scanned":356900180},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"balanced","threads":1,"best_delta":4096,"median_ms":898.119,"speedup_vs_sequential":0.731,"efficiency":0.731,"edges_scanned":127763973},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"balanced","threads":2,"best_delta":4096,"median_ms":569.052,"speedup_vs_sequential":1.154,"efficiency":0.577,"edges_scanned":127401770},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"balanced","threads":4,"best_delta":4096,"median_ms":344.831,"speedup_vs_sequential":1.905,"efficiency":0.476,"edges_scanned":125244741},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"balanced","threads":8,"best_delta":4096,"median_ms":329.045,"speedup_vs_sequential":1.996,"efficiency":0.249,"edges_scanned":124476461},{"machine":"i7","graph":"rmat18","percentile":"p01","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":656.731,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":64732561},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"et","threads":1,"best_delta":4096,"median_ms":3700.555,"speedup_vs_sequential":0.211,"efficiency":0.211,"edges_scanned":544132816},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"et","threads":2,"best_delta":4096,"median_ms":2177.379,"speedup_vs_sequential":0.359,"efficiency":0.179,"edges_scanned":536513969},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"et","threads":4,"best_delta":4096,"median_ms":1565.473,"speedup_vs_sequential":0.499,"efficiency":0.125,"edges_scanned":535943136},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"et","threads":8,"best_delta":4096,"median_ms":1393.171,"speedup_vs_sequential":0.561,"efficiency":0.07,"edges_scanned":528738796},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"bids","threads":1,"best_delta":4096,"median_ms":3197.597,"speedup_vs_sequential":0.244,"efficiency":0.244,"edges_scanned":485459250},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"bids","threads":2,"best_delta":4096,"median_ms":1888.195,"speedup_vs_sequential":0.414,"efficiency":0.207,"edges_scanned":482426546},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"bids","threads":4,"best_delta":4096,"median_ms":1345.242,"speedup_vs_sequential":0.581,"efficiency":0.145,"edges_scanned":480280625},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"bids","threads":8,"best_delta":4096,"median_ms":1194.603,"speedup_vs_sequential":0.654,"efficiency":0.082,"edges_scanned":481065836},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"balanced","threads":1,"best_delta":4096,"median_ms":641.368,"speedup_vs_sequential":1.218,"efficiency":1.218,"edges_scanned":81910504},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"balanced","threads":2,"best_delta":4096,"median_ms":416.609,"speedup_vs_sequential":1.875,"efficiency":0.938,"edges_scanned":81200007},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"balanced","threads":4,"best_delta":4096,"median_ms":267.096,"speedup_vs_sequential":2.925,"efficiency":0.731,"edges_scanned":81123109},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"balanced","threads":8,"best_delta":4096,"median_ms":240.362,"speedup_vs_sequential":3.25,"efficiency":0.406,"edges_scanned":81444330},{"machine":"i7","graph":"rmat18","percentile":"p50","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":781.287,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":76329853},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"et","threads":1,"best_delta":4096,"median_ms":4656.034,"speedup_vs_sequential":0.21,"efficiency":0.21,"edges_scanned":552996487},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"et","threads":2,"best_delta":4096,"median_ms":3094.699,"speedup_vs_sequential":0.316,"efficiency":0.158,"edges_scanned":547757247},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"et","threads":4,"best_delta":32768,"median_ms":2248.228,"speedup_vs_sequential":0.435,"efficiency":0.109,"edges_scanned":696085764},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"et","threads":8,"best_delta":32768,"median_ms":2037.07,"speedup_vs_sequential":0.48,"efficiency":0.06,"edges_scanned":690035900},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"bids","threads":1,"best_delta":4096,"median_ms":4217.973,"speedup_vs_sequential":0.232,"efficiency":0.232,"edges_scanned":551643187},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"bids","threads":2,"best_delta":4096,"median_ms":2580.174,"speedup_vs_sequential":0.379,"efficiency":0.19,"edges_scanned":546077473},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"bids","threads":4,"best_delta":4096,"median_ms":1992.174,"speedup_vs_sequential":0.491,"efficiency":0.123,"edges_scanned":542349315},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"bids","threads":8,"best_delta":4096,"median_ms":1813.107,"speedup_vs_sequential":0.54,"efficiency":0.067,"edges_scanned":538381246},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"balanced","threads":1,"best_delta":4096,"median_ms":268.014,"speedup_vs_sequential":3.651,"efficiency":3.651,"edges_scanned":26861351},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"balanced","threads":2,"best_delta":4096,"median_ms":184.76,"speedup_vs_sequential":5.296,"efficiency":2.648,"edges_scanned":26852035},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"balanced","threads":4,"best_delta":4096,"median_ms":126.372,"speedup_vs_sequential":7.743,"efficiency":1.936,"edges_scanned":26761472},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"balanced","threads":8,"best_delta":4096,"median_ms":118.076,"speedup_vs_sequential":8.288,"efficiency":1.036,"edges_scanned":26721842},{"machine":"i7","graph":"rmat18","percentile":"p99","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":978.553,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":90705671},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"et","threads":1,"best_delta":4096,"median_ms":741.626,"speedup_vs_sequential":0.985,"efficiency":0.985,"edges_scanned":112199302},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"et","threads":2,"best_delta":4096,"median_ms":457.067,"speedup_vs_sequential":1.598,"efficiency":0.799,"edges_scanned":109964476},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"et","threads":4,"best_delta":4096,"median_ms":289.16,"speedup_vs_sequential":2.526,"efficiency":0.632,"edges_scanned":106223324},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"et","threads":8,"best_delta":4096,"median_ms":225.141,"speedup_vs_sequential":3.245,"efficiency":0.406,"edges_scanned":116403627},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"et","threads":16,"best_delta":4096,"median_ms":176.117,"speedup_vs_sequential":4.148,"efficiency":0.259,"edges_scanned":113349170},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"bids","threads":1,"best_delta":4096,"median_ms":2516.522,"speedup_vs_sequential":0.29,"efficiency":0.29,"edges_scanned":362480141},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"bids","threads":2,"best_delta":4096,"median_ms":1482.461,"speedup_vs_sequential":0.493,"efficiency":0.246,"edges_scanned":356942379},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"bids","threads":4,"best_delta":4096,"median_ms":797.803,"speedup_vs_sequential":0.916,"efficiency":0.229,"edges_scanned":353527512},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"bids","threads":8,"best_delta":4096,"median_ms":598.619,"speedup_vs_sequential":1.22,"efficiency":0.153,"edges_scanned":357485002},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"bids","threads":16,"best_delta":32768,"median_ms":1361.32,"speedup_vs_sequential":0.537,"efficiency":0.034,"edges_scanned":395143003},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"balanced","threads":1,"best_delta":4096,"median_ms":874.859,"speedup_vs_sequential":0.835,"efficiency":0.835,"edges_scanned":127763973},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"balanced","threads":2,"best_delta":4096,"median_ms":509.582,"speedup_vs_sequential":1.434,"efficiency":0.717,"edges_scanned":126699427},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"balanced","threads":4,"best_delta":4096,"median_ms":315.163,"speedup_vs_sequential":2.318,"efficiency":0.58,"edges_scanned":127215804},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"balanced","threads":8,"best_delta":4096,"median_ms":235.438,"speedup_vs_sequential":3.103,"efficiency":0.388,"edges_scanned":124965095},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"balanced","threads":16,"best_delta":4096,"median_ms":332.942,"speedup_vs_sequential":2.194,"efficiency":0.137,"edges_scanned":125736527},{"machine":"i5","graph":"rmat18","percentile":"p01","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":730.549,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":64732561},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"et","threads":1,"best_delta":4096,"median_ms":3848.262,"speedup_vs_sequential":0.218,"efficiency":0.218,"edges_scanned":544132816},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"et","threads":2,"best_delta":4096,"median_ms":2115.508,"speedup_vs_sequential":0.397,"efficiency":0.199,"edges_scanned":539278003},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"et","threads":4,"best_delta":4096,"median_ms":1211.902,"speedup_vs_sequential":0.693,"efficiency":0.173,"edges_scanned":535738525},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"et","threads":8,"best_delta":4096,"median_ms":870.17,"speedup_vs_sequential":0.966,"efficiency":0.121,"edges_scanned":536810523},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"et","threads":16,"best_delta":4096,"median_ms":889.782,"speedup_vs_sequential":0.944,"efficiency":0.059,"edges_scanned":536559108},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"bids","threads":1,"best_delta":4096,"median_ms":3195.203,"speedup_vs_sequential":0.263,"efficiency":0.263,"edges_scanned":485459250},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"bids","threads":2,"best_delta":4096,"median_ms":1875.261,"speedup_vs_sequential":0.448,"efficiency":0.224,"edges_scanned":485123358},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"bids","threads":4,"best_delta":4096,"median_ms":995.55,"speedup_vs_sequential":0.844,"efficiency":0.211,"edges_scanned":482505521},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"bids","threads":8,"best_delta":4096,"median_ms":709.145,"speedup_vs_sequential":1.185,"efficiency":0.148,"edges_scanned":481298398},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"bids","threads":16,"best_delta":4096,"median_ms":751.796,"speedup_vs_sequential":1.118,"efficiency":0.07,"edges_scanned":475274688},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"balanced","threads":1,"best_delta":4096,"median_ms":570.069,"speedup_vs_sequential":1.474,"efficiency":1.474,"edges_scanned":81910504},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"balanced","threads":2,"best_delta":4096,"median_ms":375.191,"speedup_vs_sequential":2.239,"efficiency":1.12,"edges_scanned":80743253},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"balanced","threads":4,"best_delta":4096,"median_ms":238.674,"speedup_vs_sequential":3.52,"efficiency":0.88,"edges_scanned":81319077},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"balanced","threads":8,"best_delta":4096,"median_ms":175.847,"speedup_vs_sequential":4.778,"efficiency":0.597,"edges_scanned":81013444},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"balanced","threads":16,"best_delta":4096,"median_ms":363.74,"speedup_vs_sequential":2.31,"efficiency":0.144,"edges_scanned":81698065},{"machine":"i5","graph":"rmat18","percentile":"p50","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":840.183,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":76329853},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"et","threads":1,"best_delta":4096,"median_ms":4671.829,"speedup_vs_sequential":0.226,"efficiency":0.226,"edges_scanned":552996487},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"et","threads":2,"best_delta":4096,"median_ms":2824.211,"speedup_vs_sequential":0.375,"efficiency":0.187,"edges_scanned":545389380},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"et","threads":4,"best_delta":32768,"median_ms":1804.397,"speedup_vs_sequential":0.586,"efficiency":0.147,"edges_scanned":685036011},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"et","threads":8,"best_delta":32768,"median_ms":1362.211,"speedup_vs_sequential":0.777,"efficiency":0.097,"edges_scanned":682398310},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"et","threads":16,"best_delta":32768,"median_ms":1339.453,"speedup_vs_sequential":0.79,"efficiency":0.049,"edges_scanned":693521739},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"bids","threads":1,"best_delta":4096,"median_ms":4242.723,"speedup_vs_sequential":0.249,"efficiency":0.249,"edges_scanned":551643187},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"bids","threads":2,"best_delta":4096,"median_ms":2430.015,"speedup_vs_sequential":0.435,"efficiency":0.218,"edges_scanned":547099306},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"bids","threads":4,"best_delta":4096,"median_ms":1474.683,"speedup_vs_sequential":0.717,"efficiency":0.179,"edges_scanned":543035904},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"bids","threads":8,"best_delta":4096,"median_ms":1152.096,"speedup_vs_sequential":0.918,"efficiency":0.115,"edges_scanned":545830006},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"bids","threads":16,"best_delta":4096,"median_ms":1197.296,"speedup_vs_sequential":0.884,"efficiency":0.055,"edges_scanned":548087693},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"balanced","threads":1,"best_delta":4096,"median_ms":252.154,"speedup_vs_sequential":4.195,"efficiency":4.195,"edges_scanned":26861351},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"balanced","threads":2,"best_delta":4096,"median_ms":169.144,"speedup_vs_sequential":6.254,"efficiency":3.127,"edges_scanned":27290950},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"balanced","threads":4,"best_delta":4096,"median_ms":112.152,"speedup_vs_sequential":9.433,"efficiency":2.358,"edges_scanned":26554846},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"balanced","threads":8,"best_delta":4096,"median_ms":97.046,"speedup_vs_sequential":10.901,"efficiency":1.363,"edges_scanned":26878410},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"balanced","threads":16,"best_delta":4096,"median_ms":81.534,"speedup_vs_sequential":12.975,"efficiency":0.811,"edges_scanned":26784227},{"machine":"i5","graph":"rmat18","percentile":"p99","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":1057.905,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":90705671},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"et","threads":1,"best_delta":4096,"median_ms":9855.537,"speedup_vs_sequential":2.811,"efficiency":2.811,"edges_scanned":648387587},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"et","threads":2,"best_delta":4096,"median_ms":6198.113,"speedup_vs_sequential":4.47,"efficiency":2.235,"edges_scanned":640834736},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"et","threads":4,"best_delta":4096,"median_ms":4554.195,"speedup_vs_sequential":6.083,"efficiency":1.521,"edges_scanned":646650766},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"et","threads":8,"best_delta":4096,"median_ms":4250.986,"speedup_vs_sequential":6.517,"efficiency":0.815,"edges_scanned":658844782},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"bids","threads":1,"best_delta":4096,"median_ms":62217.718,"speedup_vs_sequential":0.445,"efficiency":0.445,"edges_scanned":3026204284},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"bids","threads":2,"best_delta":4096,"median_ms":37101.934,"speedup_vs_sequential":0.747,"efficiency":0.373,"edges_scanned":2856245854},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"bids","threads":4,"best_delta":4096,"median_ms":27254.186,"speedup_vs_sequential":1.017,"efficiency":0.254,"edges_scanned":2834798828},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"bids","threads":8,"best_delta":4096,"median_ms":24030.748,"speedup_vs_sequential":1.153,"efficiency":0.144,"edges_scanned":2760955652},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"balanced","threads":1,"best_delta":4096,"median_ms":321.517,"speedup_vs_sequential":86.169,"efficiency":86.169,"edges_scanned":11597676},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"balanced","threads":2,"best_delta":4096,"median_ms":232.39,"speedup_vs_sequential":119.217,"efficiency":59.608,"edges_scanned":11439303},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"balanced","threads":4,"best_delta":4096,"median_ms":180.168,"speedup_vs_sequential":153.772,"efficiency":38.443,"edges_scanned":11412978},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"balanced","threads":8,"best_delta":4096,"median_ms":178.902,"speedup_vs_sequential":154.86,"efficiency":19.358,"edges_scanned":11667328},{"machine":"i7","graph":"lj","percentile":"p01","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":27704.767,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":772164278},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"et","threads":1,"best_delta":4096,"median_ms":94321.844,"speedup_vs_sequential":0.232,"efficiency":0.232,"edges_scanned":4212375059},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"et","threads":2,"best_delta":4096,"median_ms":59742.138,"speedup_vs_sequential":0.366,"efficiency":0.183,"edges_scanned":4064839700},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"et","threads":4,"best_delta":4096,"median_ms":44736.278,"speedup_vs_sequential":0.489,"efficiency":0.122,"edges_scanned":4002499258},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"et","threads":8,"best_delta":4096,"median_ms":40255.631,"speedup_vs_sequential":0.543,"efficiency":0.068,"edges_scanned":3973350376},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"bids","threads":1,"best_delta":4096,"median_ms":41180.101,"speedup_vs_sequential":0.531,"efficiency":0.531,"edges_scanned":2135597164},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"bids","threads":2,"best_delta":4096,"median_ms":25536.031,"speedup_vs_sequential":0.856,"efficiency":0.428,"edges_scanned":2065960247},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"bids","threads":4,"best_delta":4096,"median_ms":18138.682,"speedup_vs_sequential":1.205,"efficiency":0.301,"edges_scanned":2049014794},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"bids","threads":8,"best_delta":4096,"median_ms":16098.429,"speedup_vs_sequential":1.358,"efficiency":0.17,"edges_scanned":2032375173},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"balanced","threads":1,"best_delta":4096,"median_ms":358.58,"speedup_vs_sequential":60.952,"efficiency":60.952,"edges_scanned":11234533},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"balanced","threads":2,"best_delta":4096,"median_ms":263.586,"speedup_vs_sequential":82.919,"efficiency":41.46,"edges_scanned":11235941},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"balanced","threads":4,"best_delta":4096,"median_ms":207.0,"speedup_vs_sequential":105.586,"efficiency":26.397,"edges_scanned":11226634},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"balanced","threads":8,"best_delta":4096,"median_ms":202.914,"speedup_vs_sequential":107.712,"efficiency":13.464,"edges_scanned":11308815},{"machine":"i7","graph":"lj","percentile":"p50","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":21856.317,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":626378929},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"et","threads":1,"best_delta":4096,"median_ms":149710.969,"speedup_vs_sequential":0.576,"efficiency":0.576,"edges_scanned":4408656366},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"et","threads":2,"best_delta":4096,"median_ms":111875.261,"speedup_vs_sequential":0.771,"efficiency":0.386,"edges_scanned":4259000895},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"et","threads":4,"best_delta":4096,"median_ms":96093.201,"speedup_vs_sequential":0.898,"efficiency":0.224,"edges_scanned":4201500847},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"et","threads":8,"best_delta":4096,"median_ms":94679.845,"speedup_vs_sequential":0.911,"efficiency":0.114,"edges_scanned":4185156504},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"bids","threads":1,"best_delta":4096,"median_ms":115007.707,"speedup_vs_sequential":0.75,"efficiency":0.75,"edges_scanned":4315880405},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"bids","threads":2,"best_delta":4096,"median_ms":78276.683,"speedup_vs_sequential":1.102,"efficiency":0.551,"edges_scanned":4153753591},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"bids","threads":4,"best_delta":4096,"median_ms":61656.026,"speedup_vs_sequential":1.399,"efficiency":0.35,"edges_scanned":4112943253},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"bids","threads":8,"best_delta":4096,"median_ms":58050.909,"speedup_vs_sequential":1.486,"efficiency":0.186,"edges_scanned":4091002108},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"balanced","threads":1,"best_delta":4096,"median_ms":220.396,"speedup_vs_sequential":391.419,"efficiency":391.419,"edges_scanned":5665464},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"balanced","threads":2,"best_delta":4096,"median_ms":166.3,"speedup_vs_sequential":518.745,"efficiency":259.372,"edges_scanned":5658567},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"balanced","threads":4,"best_delta":4096,"median_ms":141.242,"speedup_vs_sequential":610.776,"efficiency":152.694,"edges_scanned":5669062},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"balanced","threads":8,"best_delta":4096,"median_ms":136.193,"speedup_vs_sequential":633.417,"efficiency":79.177,"edges_scanned":5665347},{"machine":"i7","graph":"lj","percentile":"p99","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":86267.201,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":1601020455},{"machine":"i7","graph":"roadca","percentile":"p01","algorithm":"bids","threads":1,"best_delta":32768,"median_ms":18.408,"speedup_vs_sequential":0.996,"efficiency":0.996,"edges_scanned":389196},{"machine":"i7","graph":"roadca","percentile":"p01","algorithm":"bids","threads":8,"best_delta":32768,"median_ms":18.394,"speedup_vs_sequential":0.996,"efficiency":0.125,"edges_scanned":389196},{"machine":"i7","graph":"roadca","percentile":"p01","algorithm":"balanced","threads":1,"best_delta":32768,"median_ms":17.063,"speedup_vs_sequential":1.074,"efficiency":1.074,"edges_scanned":363505},{"machine":"i7","graph":"roadca","percentile":"p01","algorithm":"balanced","threads":8,"best_delta":32768,"median_ms":17.487,"speedup_vs_sequential":1.048,"efficiency":0.131,"edges_scanned":363505},{"machine":"i7","graph":"roadca","percentile":"p01","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":18.326,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":387501},{"machine":"i7","graph":"roadca","percentile":"p50","algorithm":"bids","threads":1,"best_delta":32768,"median_ms":1994.539,"speedup_vs_sequential":1.109,"efficiency":1.109,"edges_scanned":32608236},{"machine":"i7","graph":"roadca","percentile":"p50","algorithm":"bids","threads":8,"best_delta":32768,"median_ms":1667.71,"speedup_vs_sequential":1.326,"efficiency":0.166,"edges_scanned":32604907},{"machine":"i7","graph":"roadca","percentile":"p50","algorithm":"balanced","threads":1,"best_delta":32768,"median_ms":1480.649,"speedup_vs_sequential":1.494,"efficiency":1.494,"edges_scanned":30384341},{"machine":"i7","graph":"roadca","percentile":"p50","algorithm":"balanced","threads":8,"best_delta":32768,"median_ms":1474.999,"speedup_vs_sequential":1.5,"efficiency":0.187,"edges_scanned":30384346},{"machine":"i7","graph":"roadca","percentile":"p50","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":2212.085,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":32449684},{"machine":"i7","graph":"roadca","percentile":"p99","algorithm":"bids","threads":1,"best_delta":32768,"median_ms":5209.233,"speedup_vs_sequential":1.11,"efficiency":1.11,"edges_scanned":81421945},{"machine":"i7","graph":"roadca","percentile":"p99","algorithm":"bids","threads":8,"best_delta":32768,"median_ms":4740.943,"speedup_vs_sequential":1.219,"efficiency":0.152,"edges_scanned":81414605},{"machine":"i7","graph":"roadca","percentile":"p99","algorithm":"balanced","threads":1,"best_delta":32768,"median_ms":3602.651,"speedup_vs_sequential":1.604,"efficiency":1.604,"edges_scanned":73132001},{"machine":"i7","graph":"roadca","percentile":"p99","algorithm":"balanced","threads":8,"best_delta":32768,"median_ms":3567.374,"speedup_vs_sequential":1.62,"efficiency":0.203,"edges_scanned":73131979},{"machine":"i7","graph":"roadca","percentile":"p99","algorithm":"bidijkstra","threads":1,"best_delta":"","median_ms":5779.863,"speedup_vs_sequential":1,"efficiency":1,"edges_scanned":81058570}],"e3":[{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":73.691,"speedup_vs_sequential_bfs":7.737},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"scalar","threads":2,"median_ms":62.869,"speedup_vs_sequential_bfs":9.069},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"scalar","threads":4,"median_ms":34.375,"speedup_vs_sequential_bfs":16.587},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":28.539,"speedup_vs_sequential_bfs":19.978},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":72.865,"speedup_vs_sequential_bfs":7.825},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"avx2","threads":2,"median_ms":61.661,"speedup_vs_sequential_bfs":9.247},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"avx2","threads":4,"median_ms":34.138,"speedup_vs_sequential_bfs":16.702},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":28.355,"speedup_vs_sequential_bfs":20.108},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":6.952,"speedup_vs_sequential_bfs":82.01},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":2,"median_ms":8.792,"speedup_vs_sequential_bfs":64.852},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":4,"median_ms":6.386,"speedup_vs_sequential_bfs":89.28},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":6.32,"speedup_vs_sequential_bfs":90.219},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":6.361,"speedup_vs_sequential_bfs":89.636},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":2,"median_ms":8.444,"speedup_vs_sequential_bfs":67.524},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":4,"median_ms":5.766,"speedup_vs_sequential_bfs":98.882},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":6.264,"speedup_vs_sequential_bfs":91.027},{"machine":"i7","graph":"rmat18","batch":32,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":570.163,"speedup_vs_sequential_bfs":1},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":72.687,"speedup_vs_sequential_bfs":15.422},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"scalar","threads":2,"median_ms":63.38,"speedup_vs_sequential_bfs":17.687},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"scalar","threads":4,"median_ms":35.843,"speedup_vs_sequential_bfs":31.276},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":29.347,"speedup_vs_sequential_bfs":38.198},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":71.955,"speedup_vs_sequential_bfs":15.579},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"avx2","threads":2,"median_ms":63.432,"speedup_vs_sequential_bfs":17.672},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"avx2","threads":4,"median_ms":35.526,"speedup_vs_sequential_bfs":31.554},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":30.052,"speedup_vs_sequential_bfs":37.303},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":10.93,"speedup_vs_sequential_bfs":102.558},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":2,"median_ms":13.277,"speedup_vs_sequential_bfs":84.429},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":4,"median_ms":9.553,"speedup_vs_sequential_bfs":117.34},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":10.39,"speedup_vs_sequential_bfs":107.892},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":9.798,"speedup_vs_sequential_bfs":114.413},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":2,"median_ms":12.384,"speedup_vs_sequential_bfs":90.524},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":4,"median_ms":8.967,"speedup_vs_sequential_bfs":125.017},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":9.902,"speedup_vs_sequential_bfs":113.213},{"machine":"i7","graph":"rmat18","batch":64,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":1121.004,"speedup_vs_sequential_bfs":1},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":292.268,"speedup_vs_sequential_bfs":14.972},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"scalar","threads":2,"median_ms":258.116,"speedup_vs_sequential_bfs":16.953},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"scalar","threads":4,"median_ms":148.97,"speedup_vs_sequential_bfs":29.375},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":125.921,"speedup_vs_sequential_bfs":34.751},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":290.111,"speedup_vs_sequential_bfs":15.084},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"avx2","threads":2,"median_ms":256.032,"speedup_vs_sequential_bfs":17.091},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"avx2","threads":4,"median_ms":150.361,"speedup_vs_sequential_bfs":29.103},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":126.066,"speedup_vs_sequential_bfs":34.712},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":56.227,"speedup_vs_sequential_bfs":77.826},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":2,"median_ms":71.124,"speedup_vs_sequential_bfs":61.526},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":4,"median_ms":49.451,"speedup_vs_sequential_bfs":88.49},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":52.352,"speedup_vs_sequential_bfs":83.586},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":51.708,"speedup_vs_sequential_bfs":84.629},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":2,"median_ms":67.963,"speedup_vs_sequential_bfs":64.388},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":4,"median_ms":46.965,"speedup_vs_sequential_bfs":93.174},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":50.277,"speedup_vs_sequential_bfs":87.037},{"machine":"i7","graph":"rmat18","batch":256,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":4375.941,"speedup_vs_sequential_bfs":1},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":71.069,"speedup_vs_sequential_bfs":7.855},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"scalar","threads":2,"median_ms":56.819,"speedup_vs_sequential_bfs":9.825},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"scalar","threads":4,"median_ms":31.454,"speedup_vs_sequential_bfs":17.748},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":22.422,"speedup_vs_sequential_bfs":24.898},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"scalar","threads":16,"median_ms":17.473,"speedup_vs_sequential_bfs":31.95},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":74.079,"speedup_vs_sequential_bfs":7.536},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"avx2","threads":2,"median_ms":57.122,"speedup_vs_sequential_bfs":9.773},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"avx2","threads":4,"median_ms":32.497,"speedup_vs_sequential_bfs":17.179},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":21.842,"speedup_vs_sequential_bfs":25.558},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"msbfs","simd":"avx2","threads":16,"median_ms":30.774,"speedup_vs_sequential_bfs":18.14},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":6.463,"speedup_vs_sequential_bfs":86.377},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":2,"median_ms":7.57,"speedup_vs_sequential_bfs":73.745},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":4,"median_ms":5.735,"speedup_vs_sequential_bfs":97.339},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":5.042,"speedup_vs_sequential_bfs":110.713},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":16,"median_ms":4.659,"speedup_vs_sequential_bfs":119.817},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":6.987,"speedup_vs_sequential_bfs":79.898},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":2,"median_ms":7.59,"speedup_vs_sequential_bfs":73.552},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":4,"median_ms":6.904,"speedup_vs_sequential_bfs":80.862},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":5.097,"speedup_vs_sequential_bfs":109.517},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":16,"median_ms":4.506,"speedup_vs_sequential_bfs":123.9},{"machine":"i5","graph":"rmat18","batch":32,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":558.248,"speedup_vs_sequential_bfs":1},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":83.382,"speedup_vs_sequential_bfs":13.576},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"scalar","threads":2,"median_ms":59.01,"speedup_vs_sequential_bfs":19.183},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"scalar","threads":4,"median_ms":33.558,"speedup_vs_sequential_bfs":33.733},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":23.057,"speedup_vs_sequential_bfs":49.096},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"scalar","threads":16,"median_ms":18.162,"speedup_vs_sequential_bfs":62.328},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":76.818,"speedup_vs_sequential_bfs":14.736},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"avx2","threads":2,"median_ms":58.156,"speedup_vs_sequential_bfs":19.465},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"avx2","threads":4,"median_ms":33.896,"speedup_vs_sequential_bfs":33.397},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":25.101,"speedup_vs_sequential_bfs":45.099},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"msbfs","simd":"avx2","threads":16,"median_ms":19.438,"speedup_vs_sequential_bfs":58.236},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":11.041,"speedup_vs_sequential_bfs":102.525},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":2,"median_ms":10.688,"speedup_vs_sequential_bfs":105.919},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":4,"median_ms":8.355,"speedup_vs_sequential_bfs":135.488},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":8.971,"speedup_vs_sequential_bfs":126.189},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":16,"median_ms":9.053,"speedup_vs_sequential_bfs":125.042},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":10.032,"speedup_vs_sequential_bfs":112.843},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":2,"median_ms":10.791,"speedup_vs_sequential_bfs":104.907},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":4,"median_ms":8.466,"speedup_vs_sequential_bfs":133.713},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":7.371,"speedup_vs_sequential_bfs":153.57},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":16,"median_ms":18.05,"speedup_vs_sequential_bfs":62.714},{"machine":"i5","graph":"rmat18","batch":64,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":1132.018,"speedup_vs_sequential_bfs":1},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":304.517,"speedup_vs_sequential_bfs":14.421},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"scalar","threads":2,"median_ms":232.701,"speedup_vs_sequential_bfs":18.871},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"scalar","threads":4,"median_ms":129.07,"speedup_vs_sequential_bfs":34.023},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":93.897,"speedup_vs_sequential_bfs":46.768},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"scalar","threads":16,"median_ms":257.809,"speedup_vs_sequential_bfs":17.034},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":290.748,"speedup_vs_sequential_bfs":15.104},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"avx2","threads":2,"median_ms":235.352,"speedup_vs_sequential_bfs":18.659},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"avx2","threads":4,"median_ms":135.634,"speedup_vs_sequential_bfs":32.377},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":95.025,"speedup_vs_sequential_bfs":46.213},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"msbfs","simd":"avx2","threads":16,"median_ms":83.587,"speedup_vs_sequential_bfs":52.537},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":56.046,"speedup_vs_sequential_bfs":78.354},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":2,"median_ms":56.544,"speedup_vs_sequential_bfs":77.663},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":4,"median_ms":42.388,"speedup_vs_sequential_bfs":103.601},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":38.158,"speedup_vs_sequential_bfs":115.084},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":16,"median_ms":37.987,"speedup_vs_sequential_bfs":115.601},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":52.506,"speedup_vs_sequential_bfs":83.637},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":2,"median_ms":59.152,"speedup_vs_sequential_bfs":74.239},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":4,"median_ms":42.633,"speedup_vs_sequential_bfs":103.004},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":37.175,"speedup_vs_sequential_bfs":118.129},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":16,"median_ms":42.625,"speedup_vs_sequential_bfs":103.024},{"machine":"i5","graph":"rmat18","batch":256,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":4391.399,"speedup_vs_sequential_bfs":1},{"machine":"i7","graph":"lj","batch":32,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":3467.676,"speedup_vs_sequential_bfs":4.871},{"machine":"i7","graph":"lj","batch":32,"algorithm":"msbfs","simd":"scalar","threads":2,"median_ms":2580.637,"speedup_vs_sequential_bfs":6.545},{"machine":"i7","graph":"lj","batch":32,"algorithm":"msbfs","simd":"scalar","threads":4,"median_ms":1759.546,"speedup_vs_sequential_bfs":9.599},{"machine":"i7","graph":"lj","batch":32,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":1481.596,"speedup_vs_sequential_bfs":11.4},{"machine":"i7","graph":"lj","batch":32,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":3445.875,"speedup_vs_sequential_bfs":4.901},{"machine":"i7","graph":"lj","batch":32,"algorithm":"msbfs","simd":"avx2","threads":2,"median_ms":2588.298,"speedup_vs_sequential_bfs":6.525},{"machine":"i7","graph":"lj","batch":32,"algorithm":"msbfs","simd":"avx2","threads":4,"median_ms":1764.223,"speedup_vs_sequential_bfs":9.573},{"machine":"i7","graph":"lj","batch":32,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":1479.506,"speedup_vs_sequential_bfs":11.416},{"machine":"i7","graph":"lj","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":269.82,"speedup_vs_sequential_bfs":62.596},{"machine":"i7","graph":"lj","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":2,"median_ms":248.862,"speedup_vs_sequential_bfs":67.868},{"machine":"i7","graph":"lj","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":4,"median_ms":239.363,"speedup_vs_sequential_bfs":70.561},{"machine":"i7","graph":"lj","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":264.353,"speedup_vs_sequential_bfs":63.891},{"machine":"i7","graph":"lj","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":245.785,"speedup_vs_sequential_bfs":68.717},{"machine":"i7","graph":"lj","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":2,"median_ms":245.767,"speedup_vs_sequential_bfs":68.722},{"machine":"i7","graph":"lj","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":4,"median_ms":239.138,"speedup_vs_sequential_bfs":70.627},{"machine":"i7","graph":"lj","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":260.389,"speedup_vs_sequential_bfs":64.863},{"machine":"i7","graph":"lj","batch":32,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":16889.647,"speedup_vs_sequential_bfs":1},{"machine":"i7","graph":"lj","batch":64,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":3608.01,"speedup_vs_sequential_bfs":9.034},{"machine":"i7","graph":"lj","batch":64,"algorithm":"msbfs","simd":"scalar","threads":2,"median_ms":2689.886,"speedup_vs_sequential_bfs":12.118},{"machine":"i7","graph":"lj","batch":64,"algorithm":"msbfs","simd":"scalar","threads":4,"median_ms":1841.165,"speedup_vs_sequential_bfs":17.704},{"machine":"i7","graph":"lj","batch":64,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":1554.702,"speedup_vs_sequential_bfs":20.966},{"machine":"i7","graph":"lj","batch":64,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":3583.851,"speedup_vs_sequential_bfs":9.095},{"machine":"i7","graph":"lj","batch":64,"algorithm":"msbfs","simd":"avx2","threads":2,"median_ms":2722.396,"speedup_vs_sequential_bfs":11.973},{"machine":"i7","graph":"lj","batch":64,"algorithm":"msbfs","simd":"avx2","threads":4,"median_ms":1831.105,"speedup_vs_sequential_bfs":17.801},{"machine":"i7","graph":"lj","batch":64,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":1550.489,"speedup_vs_sequential_bfs":21.023},{"machine":"i7","graph":"lj","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":537.371,"speedup_vs_sequential_bfs":60.657},{"machine":"i7","graph":"lj","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":2,"median_ms":493.167,"speedup_vs_sequential_bfs":66.094},{"machine":"i7","graph":"lj","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":4,"median_ms":455.774,"speedup_vs_sequential_bfs":71.517},{"machine":"i7","graph":"lj","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":499.449,"speedup_vs_sequential_bfs":65.263},{"machine":"i7","graph":"lj","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":496.48,"speedup_vs_sequential_bfs":65.653},{"machine":"i7","graph":"lj","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":2,"median_ms":478.82,"speedup_vs_sequential_bfs":68.074},{"machine":"i7","graph":"lj","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":4,"median_ms":450.443,"speedup_vs_sequential_bfs":72.363},{"machine":"i7","graph":"lj","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":492.513,"speedup_vs_sequential_bfs":66.182},{"machine":"i7","graph":"lj","batch":64,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":32595.416,"speedup_vs_sequential_bfs":1},{"machine":"i7","graph":"lj","batch":256,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":14455.397,"speedup_vs_sequential_bfs":8.698},{"machine":"i7","graph":"lj","batch":256,"algorithm":"msbfs","simd":"scalar","threads":2,"median_ms":11007.488,"speedup_vs_sequential_bfs":11.423},{"machine":"i7","graph":"lj","batch":256,"algorithm":"msbfs","simd":"scalar","threads":4,"median_ms":7419.382,"speedup_vs_sequential_bfs":16.947},{"machine":"i7","graph":"lj","batch":256,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":6258.348,"speedup_vs_sequential_bfs":20.091},{"machine":"i7","graph":"lj","batch":256,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":14372.042,"speedup_vs_sequential_bfs":8.749},{"machine":"i7","graph":"lj","batch":256,"algorithm":"msbfs","simd":"avx2","threads":2,"median_ms":10994.658,"speedup_vs_sequential_bfs":11.436},{"machine":"i7","graph":"lj","batch":256,"algorithm":"msbfs","simd":"avx2","threads":4,"median_ms":7393.957,"speedup_vs_sequential_bfs":17.006},{"machine":"i7","graph":"lj","batch":256,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":6228.939,"speedup_vs_sequential_bfs":20.186},{"machine":"i7","graph":"lj","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":2421.795,"speedup_vs_sequential_bfs":51.92},{"machine":"i7","graph":"lj","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":2,"median_ms":2179.032,"speedup_vs_sequential_bfs":57.704},{"machine":"i7","graph":"lj","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":4,"median_ms":2044.24,"speedup_vs_sequential_bfs":61.509},{"machine":"i7","graph":"lj","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":2242.128,"speedup_vs_sequential_bfs":56.08},{"machine":"i7","graph":"lj","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":2246.94,"speedup_vs_sequential_bfs":55.96},{"machine":"i7","graph":"lj","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":2,"median_ms":2134.296,"speedup_vs_sequential_bfs":58.913},{"machine":"i7","graph":"lj","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":4,"median_ms":2086.886,"speedup_vs_sequential_bfs":60.252},{"machine":"i7","graph":"lj","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":2253.313,"speedup_vs_sequential_bfs":55.802},{"machine":"i7","graph":"lj","batch":256,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":125738.732,"speedup_vs_sequential_bfs":1},{"machine":"i7","graph":"roadca","batch":32,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":7151.04,"speedup_vs_sequential_bfs":0.16},{"machine":"i7","graph":"roadca","batch":32,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":7265.561,"speedup_vs_sequential_bfs":0.158},{"machine":"i7","graph":"roadca","batch":32,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":6649.37,"speedup_vs_sequential_bfs":0.173},{"machine":"i7","graph":"roadca","batch":32,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":7259.469,"speedup_vs_sequential_bfs":0.158},{"machine":"i7","graph":"roadca","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":7811.419,"speedup_vs_sequential_bfs":0.147},{"machine":"i7","graph":"roadca","batch":32,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":9226.251,"speedup_vs_sequential_bfs":0.124},{"machine":"i7","graph":"roadca","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":7254.513,"speedup_vs_sequential_bfs":0.158},{"machine":"i7","graph":"roadca","batch":32,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":9335.306,"speedup_vs_sequential_bfs":0.123},{"machine":"i7","graph":"roadca","batch":32,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":1147.567,"speedup_vs_sequential_bfs":1},{"machine":"i7","graph":"roadca","batch":64,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":7824.76,"speedup_vs_sequential_bfs":0.282},{"machine":"i7","graph":"roadca","batch":64,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":7729.644,"speedup_vs_sequential_bfs":0.286},{"machine":"i7","graph":"roadca","batch":64,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":7307.31,"speedup_vs_sequential_bfs":0.302},{"machine":"i7","graph":"roadca","batch":64,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":8027.283,"speedup_vs_sequential_bfs":0.275},{"machine":"i7","graph":"roadca","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":15432.521,"speedup_vs_sequential_bfs":0.143},{"machine":"i7","graph":"roadca","batch":64,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":18437.901,"speedup_vs_sequential_bfs":0.12},{"machine":"i7","graph":"roadca","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":14418.035,"speedup_vs_sequential_bfs":0.153},{"machine":"i7","graph":"roadca","batch":64,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":18645.075,"speedup_vs_sequential_bfs":0.119},{"machine":"i7","graph":"roadca","batch":64,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":2210.057,"speedup_vs_sequential_bfs":1},{"machine":"i7","graph":"roadca","batch":256,"algorithm":"msbfs","simd":"scalar","threads":1,"median_ms":31237.237,"speedup_vs_sequential_bfs":0.266},{"machine":"i7","graph":"roadca","batch":256,"algorithm":"msbfs","simd":"scalar","threads":8,"median_ms":31800.453,"speedup_vs_sequential_bfs":0.262},{"machine":"i7","graph":"roadca","batch":256,"algorithm":"msbfs","simd":"avx2","threads":1,"median_ms":29258.98,"speedup_vs_sequential_bfs":0.284},{"machine":"i7","graph":"roadca","batch":256,"algorithm":"msbfs","simd":"avx2","threads":8,"median_ms":31852.209,"speedup_vs_sequential_bfs":0.261},{"machine":"i7","graph":"roadca","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":1,"median_ms":62634.704,"speedup_vs_sequential_bfs":0.133},{"machine":"i7","graph":"roadca","batch":256,"algorithm":"bitbfs","simd":"scalar","threads":8,"median_ms":77612.751,"speedup_vs_sequential_bfs":0.107},{"machine":"i7","graph":"roadca","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":1,"median_ms":58623.476,"speedup_vs_sequential_bfs":0.142},{"machine":"i7","graph":"roadca","batch":256,"algorithm":"bitbfs","simd":"avx2","threads":8,"median_ms":77241.074,"speedup_vs_sequential_bfs":0.108},{"machine":"i7","graph":"roadca","batch":256,"algorithm":"bfs","simd":"scalar","threads":1,"median_ms":8319.116,"speedup_vs_sequential_bfs":1}],"e4":[{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":1,"threshold":512,"schedule":"dynamic","delta":32768,"seconds":12.2107425,"qps":5.2412865147225896,"edges":1762384864,"deferred":64,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":1,"threshold":512,"schedule":"guided","delta":32768,"seconds":12.301264903,"qps":5.202716997370884,"edges":1762384864,"deferred":64,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":1,"threshold":512,"schedule":"static","delta":32768,"seconds":12.250172653,"qps":5.224416162357251,"edges":1762384864,"deferred":64,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":1,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":12.287863487,"qps":5.208391195728134,"edges":1762384864,"deferred":64,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":1,"threshold":2048,"schedule":"guided","delta":32768,"seconds":12.25500249,"qps":5.222357160043302,"edges":1762384864,"deferred":64,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":1,"threshold":2048,"schedule":"static","delta":32768,"seconds":12.275891779,"qps":5.213470528428972,"edges":1762384864,"deferred":64,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":1,"threshold":8192,"schedule":"dynamic","delta":32768,"seconds":12.246537684,"qps":5.225966852951057,"edges":1762384864,"deferred":64,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":1,"threshold":8192,"schedule":"guided","delta":32768,"seconds":12.272805363,"qps":5.214781633622816,"edges":1762384864,"deferred":64,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":1,"threshold":8192,"schedule":"static","delta":32768,"seconds":12.231450906,"qps":5.232412776852624,"edges":1762384864,"deferred":64,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":2,"threshold":512,"schedule":"dynamic","delta":32768,"seconds":7.51235433,"qps":8.519299967577542,"edges":1744887080,"deferred":64,"parallel_rounds":1095,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":2,"threshold":512,"schedule":"guided","delta":32768,"seconds":7.531568577,"qps":8.497565858384935,"edges":1752058530,"deferred":64,"parallel_rounds":1096,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":2,"threshold":512,"schedule":"static","delta":32768,"seconds":7.532778577,"qps":8.496200883351678,"edges":1747704696,"deferred":64,"parallel_rounds":1107,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":2,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":7.584366408,"qps":8.438410877999342,"edges":1748493597,"deferred":64,"parallel_rounds":1026,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":2,"threshold":2048,"schedule":"guided","delta":32768,"seconds":7.54556951601,"qps":8.481798473157847,"edges":1741691316,"deferred":64,"parallel_rounds":1033,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":2,"threshold":2048,"schedule":"static","delta":32768,"seconds":7.55238915901,"qps":8.474139593779805,"edges":1753731673,"deferred":64,"parallel_rounds":1029,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":2,"threshold":8192,"schedule":"dynamic","delta":32768,"seconds":7.533871938,"qps":8.494967863362692,"edges":1748571715,"deferred":64,"parallel_rounds":964,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":2,"threshold":8192,"schedule":"guided","delta":32768,"seconds":7.55418822999,"qps":8.472121431383068,"edges":1744345594,"deferred":64,"parallel_rounds":956,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":2,"threshold":8192,"schedule":"static","delta":32768,"seconds":7.567182092,"qps":8.457573667701295,"edges":1753311933,"deferred":64,"parallel_rounds":965,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":4,"threshold":512,"schedule":"dynamic","delta":32768,"seconds":5.49125555,"qps":11.654893751939845,"edges":1726392516,"deferred":64,"parallel_rounds":1090,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":4,"threshold":512,"schedule":"guided","delta":32768,"seconds":5.475893535,"qps":11.687590270142096,"edges":1742926619,"deferred":64,"parallel_rounds":1086,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":4,"threshold":512,"schedule":"static","delta":32768,"seconds":5.096990135,"qps":12.556430031230578,"edges":1735798311,"deferred":64,"parallel_rounds":1094,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":4,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":5.397304202,"qps":11.857771510504161,"edges":1742024607,"deferred":64,"parallel_rounds":1026,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":4,"threshold":2048,"schedule":"guided","delta":32768,"seconds":5.240556332,"qps":12.212443860053902,"edges":1734657362,"deferred":64,"parallel_rounds":1038,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":4,"threshold":2048,"schedule":"static","delta":32768,"seconds":5.460195294,"qps":11.721192476453572,"edges":1748776247,"deferred":64,"parallel_rounds":1035,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":4,"threshold":8192,"schedule":"dynamic","delta":32768,"seconds":5.514943942,"qps":11.604832374196414,"edges":1753013057,"deferred":64,"parallel_rounds":963,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":4,"threshold":8192,"schedule":"guided","delta":32768,"seconds":5.596526413,"qps":11.435664781521687,"edges":1737659865,"deferred":64,"parallel_rounds":947,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":4,"threshold":8192,"schedule":"static","delta":32768,"seconds":5.54040528301,"qps":11.551501511317234,"edges":1733923657,"deferred":64,"parallel_rounds":952,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":8,"threshold":512,"schedule":"dynamic","delta":32768,"seconds":4.819902713,"qps":13.278276307814762,"edges":1733768436,"deferred":64,"parallel_rounds":1081,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":8,"threshold":512,"schedule":"guided","delta":32768,"seconds":4.903023447,"qps":13.053170292130565,"edges":1734385848,"deferred":64,"parallel_rounds":1083,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":8,"threshold":512,"schedule":"static","delta":32768,"seconds":4.804540912,"qps":13.320731610412812,"edges":1739218004,"deferred":64,"parallel_rounds":1102,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":8,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":4.942896409,"qps":12.947874020476968,"edges":1729112166,"deferred":64,"parallel_rounds":1025,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":8,"threshold":2048,"schedule":"guided","delta":32768,"seconds":4.900712944,"qps":13.059324374090497,"edges":1737625462,"deferred":64,"parallel_rounds":1017,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":8,"threshold":2048,"schedule":"static","delta":32768,"seconds":4.787066084,"qps":13.369357948474898,"edges":1730695288,"deferred":64,"parallel_rounds":1020,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":8,"threshold":8192,"schedule":"dynamic","delta":32768,"seconds":4.94537485301,"qps":12.9413850117037,"edges":1739575303,"deferred":64,"parallel_rounds":942,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":8,"threshold":8192,"schedule":"guided","delta":32768,"seconds":4.91342775,"qps":13.025529885933501,"edges":1719509334,"deferred":64,"parallel_rounds":942,"runs":5},{"machine":"i7","graph":"rmat18","policy":"adaptive","kernel":"bids","threads":8,"threshold":8192,"schedule":"static","delta":32768,"seconds":4.631839624,"qps":13.817404140761328,"edges":1727250724,"deferred":64,"parallel_rounds":934,"runs":5},{"machine":"i7","graph":"rmat18","policy":"bidijkstra","kernel":"bids","threads":1,"threshold":512,"schedule":"dynamic","delta":32768,"seconds":2.629728604,"qps":24.337112165358644,"edges":249554143,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"bidijkstra","kernel":"bids","threads":1,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":2.59996660701,"qps":24.615700766095973,"edges":249554143,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"inter","kernel":"balanced","threads":1,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":8.450847539,"qps":7.5732049010049005,"edges":1290305432,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"inter","kernel":"balanced","threads":2,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":5.200346156,"qps":12.306873058086481,"edges":1290305432,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"inter","kernel":"balanced","threads":4,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":3.93687782199,"qps":16.256537005674584,"edges":1290305432,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"inter","kernel":"balanced","threads":8,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":4.00474899801,"qps":15.981026534197834,"edges":1290305432,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"inter","kernel":"bids","threads":1,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":2.58251797,"qps":24.782015359993796,"edges":249554143,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"inter","kernel":"bids","threads":2,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":1.594858601,"qps":40.128949337496785,"edges":249554143,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"inter","kernel":"bids","threads":4,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":1.328671708,"qps":48.168407300804816,"edges":249554143,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"inter","kernel":"bids","threads":8,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":1.415948171,"qps":45.19939451936338,"edges":249554143,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"intra","kernel":"balanced","threads":1,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":8.431512739,"qps":7.5905714645923155,"edges":1290305432,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"intra","kernel":"balanced","threads":2,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":5.288399876,"qps":12.101959288375115,"edges":1271371045,"deferred":0,"parallel_rounds":991,"runs":5},{"machine":"i7","graph":"rmat18","policy":"intra","kernel":"balanced","threads":4,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":3.718944069,"qps":17.209185944334244,"edges":1257637084,"deferred":0,"parallel_rounds":983,"runs":5},{"machine":"i7","graph":"rmat18","policy":"intra","kernel":"balanced","threads":8,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":3.565098505,"qps":17.95181813636872,"edges":1284282565,"deferred":0,"parallel_rounds":986,"runs":5},{"machine":"i7","graph":"rmat18","policy":"intra","kernel":"bids","threads":1,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":12.234360008,"qps":5.231168606952113,"edges":1761104864,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"rmat18","policy":"intra","kernel":"bids","threads":2,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":7.459664203,"qps":8.579474659765728,"edges":1745091070,"deferred":0,"parallel_rounds":1028,"runs":5},{"machine":"i7","graph":"rmat18","policy":"intra","kernel":"bids","threads":4,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":5.093971138,"qps":12.563871735073816,"edges":1728869318,"deferred":0,"parallel_rounds":1019,"runs":5},{"machine":"i7","graph":"rmat18","policy":"intra","kernel":"bids","threads":8,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":4.885456793,"qps":13.10010562199644,"edges":1714459040,"deferred":0,"parallel_rounds":1025,"runs":5},{"machine":"i7","graph":"rmat18","policy":"serial","kernel":"bids","threads":1,"threshold":2048,"schedule":"dynamic","delta":32768,"seconds":2.591360516,"qps":24.697451244178794,"edges":249554143,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"lj","policy":"adaptive","kernel":"balanced","threads":8,"threshold":512,"schedule":"dynamic","delta":4096,"seconds":0.584362636997,"qps":109.52103359806107,"edges":31649298,"deferred":64,"parallel_rounds":1413,"runs":5},{"machine":"i7","graph":"lj","policy":"adaptive","kernel":"balanced","threads":8,"threshold":512,"schedule":"guided","delta":4096,"seconds":0.58910107,"qps":108.64010143454671,"edges":31624261,"deferred":64,"parallel_rounds":1415,"runs":5},{"machine":"i7","graph":"lj","policy":"adaptive","kernel":"balanced","threads":8,"threshold":512,"schedule":"static","delta":4096,"seconds":0.581076381,"qps":110.14042575583535,"edges":31599836,"deferred":64,"parallel_rounds":1411,"runs":5},{"machine":"i7","graph":"lj","policy":"adaptive","kernel":"balanced","threads":8,"threshold":2048,"schedule":"dynamic","delta":4096,"seconds":0.590998364001,"qps":108.2913319196459,"edges":31931953,"deferred":64,"parallel_rounds":1001,"runs":5},{"machine":"i7","graph":"lj","policy":"adaptive","kernel":"balanced","threads":8,"threshold":2048,"schedule":"guided","delta":4096,"seconds":0.605611519,"qps":105.67830695439596,"edges":31669541,"deferred":64,"parallel_rounds":1001,"runs":5},{"machine":"i7","graph":"lj","policy":"adaptive","kernel":"balanced","threads":8,"threshold":2048,"schedule":"static","delta":4096,"seconds":0.602096620001,"qps":106.29523215043743,"edges":31730392,"deferred":64,"parallel_rounds":998,"runs":5},{"machine":"i7","graph":"lj","policy":"adaptive","kernel":"balanced","threads":8,"threshold":8192,"schedule":"dynamic","delta":4096,"seconds":0.655345081002,"qps":97.65847315454968,"edges":31746175,"deferred":64,"parallel_rounds":563,"runs":5},{"machine":"i7","graph":"lj","policy":"adaptive","kernel":"balanced","threads":8,"threshold":8192,"schedule":"guided","delta":4096,"seconds":0.654466102002,"qps":97.78963311350299,"edges":31617845,"deferred":64,"parallel_rounds":560,"runs":5},{"machine":"i7","graph":"lj","policy":"adaptive","kernel":"balanced","threads":8,"threshold":8192,"schedule":"static","delta":4096,"seconds":0.657048982997,"qps":97.40521887436239,"edges":31567255,"deferred":64,"parallel_rounds":562,"runs":5},{"machine":"i7","graph":"lj","policy":"bidijkstra","kernel":"bids","threads":1,"threshold":512,"schedule":"dynamic","delta":4096,"seconds":148.576625558,"qps":0.43075416311037606,"edges":3267026415,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"lj","policy":"bidijkstra","kernel":"bids","threads":1,"threshold":2048,"schedule":"dynamic","delta":4096,"seconds":148.670162868,"qps":0.4304831498491313,"edges":3267026415,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"lj","policy":"inter","kernel":"balanced","threads":8,"threshold":2048,"schedule":"dynamic","delta":4096,"seconds":0.328808717997,"qps":194.64204109266933,"edges":30106858,"deferred":0,"parallel_rounds":0,"runs":5},{"machine":"i7","graph":"lj","policy":"intra","kernel":"balanced","threads":8,"threshold":2048,"schedule":"dynamic","delta":4096,"seconds":0.567547991996,"qps":112.76579408715635,"edges":30250875,"deferred":0,"parallel_rounds":999,"runs":5}],"e5":[{"machine":"i7","graph":"rmat18","algorithm":"bids","rounds":624,"parallel_rounds":514,"median_frontier_edges":263272.5,"max_frontier_edges":8305185,"relaxation_seconds":11.592781,"merge_seconds":0.020641,"merge_share":0.002},{"machine":"i7","graph":"rmat18","algorithm":"balanced","rounds":630,"parallel_rounds":488,"median_frontier_edges":127765.5,"max_frontier_edges":7684578,"relaxation_seconds":7.584375,"merge_seconds":0.235167,"merge_share":0.03},{"machine":"i7","graph":"rmat18","algorithm":"adaptive","rounds":700,"parallel_rounds":477,"median_frontier_edges":59278.0,"max_frontier_edges":7558248,"relaxation_seconds":7.195588,"merge_seconds":0.223794,"merge_share":0.03},{"machine":"i7","graph":"rmat18","algorithm":"bitbfs","rounds":4,"parallel_rounds":2,"median_frontier_edges":247896.0,"max_frontier_edges":717432,"relaxation_seconds":0.028078,"merge_seconds":0.012029,"merge_share":0.3},{"machine":"i5","graph":"rmat18","algorithm":"bids","rounds":618,"parallel_rounds":511,"median_frontier_edges":296501.0,"max_frontier_edges":8302423,"relaxation_seconds":6.82039,"merge_seconds":0.446467,"merge_share":0.061},{"machine":"i5","graph":"rmat18","algorithm":"balanced","rounds":627,"parallel_rounds":488,"median_frontier_edges":134088,"max_frontier_edges":7469925,"relaxation_seconds":3.908172,"merge_seconds":0.143536,"merge_share":0.035},{"machine":"i5","graph":"rmat18","algorithm":"adaptive","rounds":702,"parallel_rounds":480,"median_frontier_edges":61576.5,"max_frontier_edges":7645895,"relaxation_seconds":4.488527,"merge_seconds":0.170587,"merge_share":0.037},{"machine":"i5","graph":"rmat18","algorithm":"bitbfs","rounds":4,"parallel_rounds":2,"median_frontier_edges":247896.0,"max_frontier_edges":717432,"relaxation_seconds":0.046487,"merge_seconds":0.000672,"merge_share":0.014},{"machine":"i7","graph":"lj","algorithm":"bids","rounds":1358,"parallel_rounds":1091,"median_frontier_edges":300739.5,"max_frontier_edges":29721870,"relaxation_seconds":78.000844,"merge_seconds":0.233249,"merge_share":0.003},{"machine":"i7","graph":"lj","algorithm":"balanced","rounds":1470,"parallel_rounds":519,"median_frontier_edges":529.0,"max_frontier_edges":358051,"relaxation_seconds":0.329465,"merge_seconds":0.026438,"merge_share":0.074},{"machine":"i7","graph":"lj","algorithm":"adaptive","rounds":1640,"parallel_rounds":519,"median_frontier_edges":286.0,"max_frontier_edges":358051,"relaxation_seconds":0.412078,"merge_seconds":0.027557,"merge_share":0.063},{"machine":"i7","graph":"lj","algorithm":"bitbfs","rounds":10,"parallel_rounds":8,"median_frontier_edges":73563.5,"max_frontier_edges":1167989,"relaxation_seconds":0.03786,"merge_seconds":0.083816,"merge_share":0.689}],"orionet":[{"workload":"p50","algorithm":"bids","threads":1,"delta":4096,"seconds":41.760346152,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"p50","algorithm":"orionet-bids","threads":4,"delta":4096,"seconds":8.570123293,"verified":true,"kernel":"balanced","guard":"runtime-verified"},{"workload":"p50","algorithm":"bids","threads":4,"delta":32768,"seconds":24.081315153,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"p50","algorithm":"orionet-bids","threads":1,"delta":32768,"seconds":35.049324075,"verified":true,"kernel":"balanced","guard":"runtime-verified"},{"workload":"p50","algorithm":"balanced","threads":4,"delta":4096,"seconds":0.249200353002,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"p50","algorithm":"orionet-bids","threads":4,"delta":32768,"seconds":12.177484741,"verified":true,"kernel":"balanced","guard":"runtime-verified"},{"workload":"p50","algorithm":"bids","threads":1,"delta":32768,"seconds":57.196616582,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"p50","algorithm":"balanced","threads":1,"delta":4096,"seconds":0.355132222998,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"p50","algorithm":"balanced","threads":4,"delta":32768,"seconds":4.767227085,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"p50","algorithm":"balanced","threads":1,"delta":32768,"seconds":9.764735969,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"p50","algorithm":"bids","threads":4,"delta":4096,"seconds":17.588118649,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"p50","algorithm":"orionet-bids","threads":1,"delta":4096,"seconds":23.451087103,"verified":true,"kernel":"balanced","guard":"runtime-verified"},{"workload":"batch32","algorithm":"orionet-bids","threads":4,"delta":32768,"seconds":27.686719491,"verified":true,"kernel":"balanced","guard":"runtime-verified"},{"workload":"batch32","algorithm":"orionet-bids","threads":1,"delta":32768,"seconds":77.868749582,"verified":true,"kernel":"balanced","guard":"runtime-verified"},{"workload":"batch32","algorithm":"inter","threads":1,"delta":4096,"seconds":0.475326651998,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"batch32","algorithm":"adaptive","threads":1,"delta":4096,"seconds":0.523179823998,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"batch32","algorithm":"orionet-multi","threads":1,"delta":32768,"seconds":163.188065355,"verified":true,"kernel":"balanced","guard":"runtime-verified"},{"workload":"batch32","algorithm":"inter","threads":4,"delta":4096,"seconds":0.170068879997,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"batch32","algorithm":"orionet-bids","threads":4,"delta":4096,"seconds":25.760547306,"verified":true,"kernel":"balanced","guard":"runtime-verified"},{"workload":"batch32","algorithm":"orionet-multi","threads":4,"delta":32768,"seconds":56.913815494,"verified":true,"kernel":"balanced","guard":"runtime-verified"},{"workload":"batch32","algorithm":"adaptive","threads":1,"delta":32768,"seconds":24.558629888,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"batch32","algorithm":"adaptive","threads":4,"delta":4096,"seconds":0.303525486001,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"batch32","algorithm":"adaptive","threads":4,"delta":32768,"seconds":10.426813136,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"batch32","algorithm":"inter","threads":1,"delta":32768,"seconds":24.432440581,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"batch32","algorithm":"inter","threads":4,"delta":32768,"seconds":11.313869118,"verified":true,"kernel":"balanced","guard":"none"},{"workload":"batch32","algorithm":"orionet-bids","threads":1,"delta":4096,"seconds":77.344750193,"verified":true,"kernel":"balanced","guard":"runtime-verified"}],"orionet_timeouts":[{"workload":"batch32","algorithm":"orionet-multi","threads":1,"delta":4096,"timeout_seconds":1200},{"workload":"batch32","algorithm":"orionet-multi","threads":4,"delta":4096,"timeout_seconds":1200}],"validation":{"weighted":{"passed":true,"queries":1000,"comparisons":12000,"algorithms":["adaptive","balanced","bidijkstra","bids","dijkstra","et","inter","intra","serial"]},"unit":{"passed":true,"queries":1000,"comparisons":6000,"algorithms":["bfs","bitbfs","dijkstra","msbfs"]},"sanitizers":{"asan_ubsan":{"passed":true,"compiler":"GCC 13.3.0","distance_checks":50281,"leak_detection":false,"reason_leaks_disabled":"LeakSanitizer is incompatible with ptrace in the managed runner"},"thread_sanitizer":{"passed":true,"compiler":"Clang 18.1.3","openmp_runtime":"LLVM libomp 18 with Archer","runner":"setarch x86_64 -R","options":"halt_on_error=1:ignore_noninstrumented_modules=1","project_warning_suppressions":false,"synchronized_control_passed":true,"intentional_race_control_detected":true,"scope":"4-thread concurrent frontier, packed masks, inter/adaptive scheduling, profiling; 3 repetitions"},"core_distance_checks":184873,"additional_1000_pair_validation_checks":114000,"full_scale_or_three_laptop_experiments_claimed":false},"acceptance":{"complete":true,"graph_validation":[{"graph":"rmat-weighted","queries":1000,"distance_comparisons":39000,"passed":true},{"graph":"rmat-unit","queries":1000,"distance_comparisons":18000,"passed":true},{"graph":"grid-weighted","queries":1000,"distance_comparisons":39000,"passed":true},{"graph":"grid-unit","queries":1000,"distance_comparisons":18000,"passed":true}],"workflow_smoke":true,"distance_comparisons":114000,"native_cli_and_workflow_checks":true}},"unverified":0};</script>
+<script>
+{
+const D = DATA;
+const PRINT = location.search.includes('print');
+if (PRINT) document.documentElement.classList.add('print');
+const tMs = v => v >= 1000 ? +(v / 1000).toPrecision(3) + ' s' : +v.toPrecision(3) + ' ms';
+const tX = v => +v.toPrecision(3) + '×';
+const tN = n => n >= 1e9 ? +(n / 1e9).toPrecision(3) + ' B' : n >= 1e6 ? +(n / 1e6).toPrecision(3) + ' M' : n >= 1e3 ? +(n / 1e3).toPrecision(3) + ' K' : String(n);
+const tS = v => tMs(v * 1000);
+const G = {rmat18:'RMAT-18', lj:'LiveJournal', roadca:'roadNet-CA'};
+const M = {i7:'i7-8650U', i5:'i5-13450HX'};
+const A = {
+  bidijkstra:{n:'Sequential BiDijkstra', s:'BiDijkstra', c:'var(--ref)', d:'5 4'},
+  et:{n:'ET, Δ-stepping (paper framework)', s:'ET', c:'var(--s3)'},
+  bids:{n:'BiDS, μ/2 pruning (paper)', s:'BiDS', c:'var(--s2)'},
+  balanced:{n:'C1 balanced bidirectional (ours)', s:'C1', c:'var(--s1)'},
+  bfs:{n:'Sequential BFS', s:'BFS', c:'var(--ref)', d:'5 4'},
+  msbfs:{n:'MS-BFS, 64 one-way searches per word', s:'MS-BFS', c:'var(--s3)'},
+  bitbfs:{n:'C2 bit-parallel bidirectional (ours)', s:'C2', c:'var(--s1)'},
+  serial:{n:'Sequential, one query at a time', s:'serial', c:'var(--ref)', d:'5 4'},
+  inter:{n:'Inter: one query per thread', s:'inter', c:'var(--s3)'},
+  intra:{n:'Intra: all threads per query', s:'intra', c:'var(--s2)'},
+  adaptive:{n:'C3 adaptive two-level (ours)', s:'C3', c:'var(--s1)'}
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fS = s => s >= 100 ? s.toFixed(0) + ' s' : s >= 10 ? s.toFixed(1) + ' s' : s >= 1 ? s.toFixed(2) + ' s' : s * 1000 >= 100 ? (s * 1000).toFixed(0) + ' ms' : s * 1000 >= 10 ? (s * 1000).toFixed(1) + ' ms' : (s * 1000).toFixed(2) + ' ms';
+const fMs = ms => fS(ms / 1000);
+const fX = v => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + '×';
+const fN = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' B' : n >= 1e8 ? (n / 1e6).toFixed(0) + ' M' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + ' K' : String(Math.round(n));
+const comma = n => Math.round(n).toLocaleString('en-US');
+const med = a => { const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
+const $ = id => document.getElementById(id);
+
+/* ---------- data access ---------- */
+const e1 = (m, g, p, a, t) => D.e1.find(r => r.machine === m && r.graph === g && r.percentile === p && r.algorithm === a && (t == null || r.threads === t));
+const e1all = (m, g, p, a) => D.e1.filter(r => r.machine === m && r.graph === g && r.percentile === p && r.algorithm === a).sort((x, y) => x.threads - y.threads);
+const threadsOf = (m, g) => [...new Set(D.e1.filter(r => r.machine === m && r.graph === g && r.algorithm !== 'bidijkstra').map(r => r.threads))].sort((a, b) => a - b);
+const PCT = ['p01', 'p50', 'p99'];
+const PAR = ['et', 'bids', 'balanced'];
+const algsOf = (m, g) => PAR.filter(a => D.e1.some(r => r.machine === m && r.graph === g && r.algorithm === a));
+
+/* ---------- tooltip ---------- */
+const tip = document.createElement('div'); tip.id = 'tip'; tip.hidden = true; document.body.append(tip);
+function showTip(text, x, y) {
+  tip.textContent = text; tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let L = x + 14, T = y + 14;
+  if (L + r.width > innerWidth - 8) L = x - r.width - 14;
+  if (T + r.height > innerHeight - 8) T = y - r.height - 14;
+  tip.style.left = Math.max(8, L) + 'px'; tip.style.top = Math.max(8, T) + 'px';
+}
+document.addEventListener('pointermove', e => {
+  const t = e.target.closest && e.target.closest('[data-t]');
+  if (t) showTip(t.getAttribute('data-t'), e.clientX, e.clientY);
+  else if (!(e.target.closest && e.target.closest('.xh'))) tip.hidden = true;
+});
+document.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+/* ---------- scales ---------- */
+const logS = (d0, d1, r0, r1) => { const a = Math.log10(d0), b = Math.log10(d1); return v => r0 + (Math.log10(v) - a) / (b - a) * (r1 - r0); };
+const linS = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+function logDom(vals) {
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  let a = 10 ** Math.floor(Math.log10(lo)), b = 10 ** Math.ceil(Math.log10(hi));
+  if (lo / a >= 5) a *= 5; else if (lo / a >= 2) a *= 2;
+  if (b / hi >= 5) b /= 5; else if (b / hi >= 2) b /= 2;
+  return [a, b];
+}
+function logTicks([a, b]) {
+  const t = [], decades = Math.log10(b / a);
+  for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(b)); e++)
+    for (const m of decades <= 1.5 ? [1, 2, 5] : decades <= 3 ? [1, 3] : [1]) { const v = m * 10 ** e; if (v >= a * 0.999 && v <= b * 1.001) t.push(v); }
+  return t;
+}
+function linTicks(max, n = 5) {
+  const raw = max / n, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
+  const t = []; for (let v = 0; v <= max + 1e-9; v += step) t.push(+v.toFixed(6)); return t;
+}
+
+/* ---------- figure mounting ---------- */
+const redraws = [];
+function mount(id, draw) {
+  const el = $(id); if (!el) return;
+  let w = -1;
+  const run = force => { const W = Math.round(el.clientWidth); if (!force && W === w) return; w = W; try { draw(el, W); } catch (err) { el.innerHTML = '<p class="err">Figure failed: ' + esc(err.message) + '</p>'; console.error(err); } };
+  redraws.push(() => run(true));
+  new ResizeObserver(() => run(false)).observe(el);
+}
+function legend(id, keys, extra = '') {
+  $(id).innerHTML = keys.map(k => `<span style="color:${A[k].c}"><i class="${A[k].d ? 'dash' : ''}"></i><span style="color:var(--ink2)">${esc(A[k].n)}</span></span>`).join('') + extra;
+}
+
+/* ---------- small-multiple line chart ---------- */
+function lineChart(el, W, cfg) {
+  const n = cfg.panels.length;
+  const cols = Math.max(1, Math.min(n, Math.floor(W / (cfg.minPanel || 250))));
+  const rows = Math.ceil(n / cols), pw = W / cols, ph = cfg.height || 240;
+  const m = {l: 48, r: 58, t: 24, b: 32};
+  const ys = cfg.panels.flatMap(p => p.series.flatMap(s => s.pts.map(q => q[1])).concat(p.ref ? [p.ref.y] : []));
+  const dom = cfg.yLog ? logDom(ys) : [0, cfg.yMax || Math.max(...ys) * 1.08];
+  const ticks = cfg.yLog ? logTicks(dom) : linTicks(dom[1]);
+  const xs = cfg.xs;
+  let svg = `<svg viewBox="0 0 ${W} ${rows * ph}" role="img" aria-label="${esc(cfg.label)}">`;
+  const geo = [];
+  cfg.panels.forEach((p, i) => {
+    const ox = (i % cols) * pw, oy = Math.floor(i / cols) * ph;
+    const x0 = ox + m.l, x1 = ox + pw - m.r, y0 = oy + ph - m.b, y1 = oy + m.t;
+    const X = v => x0 + (Math.log2(v) - Math.log2(xs[0])) / Math.max(1, Math.log2(xs[xs.length - 1]) - Math.log2(xs[0])) * (x1 - x0);
+    const Y = cfg.yLog ? logS(dom[0], dom[1], y0, y1) : linS(dom[0], dom[1], y0, y1);
+    geo.push({ox, x0, x1, y0, y1, X, p});
+    svg += `<text class="ttl" x="${x0}" y="${oy + 15}">${esc(p.title)}</text>`;
+    ticks.forEach(t => { const y = Y(t); svg += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--rule)"/><text x="${x0 - 6}" y="${y + 4}" text-anchor="end">${esc((cfg.yTick || cfg.yFmt)(t))}</text>`; });
+    xs.forEach(t => { svg += `<text x="${X(t)}" y="${y0 + 17}" text-anchor="middle">${t}</text>`; });
+    svg += `<text x="${(x0 + x1) / 2}" y="${y0 + 31}" text-anchor="middle">threads</text>`;
+    svg += `<line x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}" stroke="var(--axis)"/>`;
+    if (cfg.ideal) svg += `<path d="M${X(xs[0])},${Y(xs[0])} L${X(xs[xs.length - 1])},${Y(Math.min(xs[xs.length - 1], dom[1]))}" stroke="var(--axis)" stroke-dasharray="2 4" fill="none"/><text x="${X(xs[xs.length - 1]) - 4}" y="${Y(Math.min(xs[xs.length - 1], dom[1])) - 6}" text-anchor="end">ideal</text>`;
+    if (p.ref) { const y = Y(p.ref.y); svg += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${cfg.refEnd ? x1 - 4 : x0 + 4}" y="${y - 6}"${cfg.refEnd ? ' text-anchor="end"' : ''}>${esc(p.ref.label)}</text>`; }
+    const ends = [];
+    p.series.forEach(s => {
+      if (!s.pts.length) return;
+      svg += `<path d="${s.pts.map((q, j) => (j ? 'L' : 'M') + X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"${s.d ? ` stroke-dasharray="${s.d}"` : ''}/>`;
+      s.pts.forEach(q => { svg += `<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="3.6" fill="${s.c}" stroke="var(--bg)" stroke-width="2"/>`; });
+      const last = s.pts[s.pts.length - 1]; ends.push({y: Y(last[1]), x: X(last[0]), t: s.label, c: s.c});
+    });
+    ends.sort((a, b) => a.y - b.y);
+    for (let j = 1; j < ends.length; j++) if (ends[j].y - ends[j - 1].y < 14) ends[j].y = ends[j - 1].y + 14;
+    ends.forEach(e => { svg += `<text class="k" x="${e.x + 8}" y="${e.y + 4}">${esc(e.t)}</text>`; });
+    svg += `<line class="guide" x1="0" x2="0" y1="${y1}" y2="${y0}" stroke="var(--ink2)" stroke-width="1" visibility="hidden"/>`;
+    svg += `<rect class="xh" x="${x0 - 10}" y="${y1}" width="${x1 - x0 + 20}" height="${y0 - y1}" fill="transparent" data-i="${i}"/>`;
+  });
+  svg += '</svg>';
+  el.innerHTML = svg;
+  const root = el.firstChild;
+  root.querySelectorAll('.xh').forEach(r => {
+    const g = geo[+r.dataset.i];
+    const guide = root.querySelectorAll('.guide')[+r.dataset.i];
+    r.addEventListener('pointermove', e => {
+      const box = root.getBoundingClientRect(), sx = W / box.width, px = (e.clientX - box.left) * sx;
+      let best = xs[0]; xs.forEach(t => { if (Math.abs(g.X(t) - px) < Math.abs(g.X(best) - px)) best = t; });
+      guide.setAttribute('x1', g.X(best)); guide.setAttribute('x2', g.X(best)); guide.setAttribute('visibility', 'visible');
+      const lines = g.p.series.map(s => { const q = s.pts.find(q => q[0] === best); return q ? `${s.label}: ${cfg.yFmt(q[1], true)}` : null; }).filter(Boolean);
+      if (g.p.ref) lines.push(`${g.p.ref.label}: ${cfg.yFmt(g.p.ref.y, true)}`);
+      showTip(`${g.p.title}, ${best} thread${best > 1 ? 's' : ''}\n` + lines.join('\n'), e.clientX, e.clientY);
+    });
+    r.addEventListener('pointerleave', () => { guide.setAttribute('visibility', 'hidden'); tip.hidden = true; });
+  });
+}
+
+/* ---------- dot plot (rows x log axis) ---------- */
+function dotPlot(el, W, cfg) {
+  const narrow = W < 560, lw = narrow ? 84 : 150, rp = 60, rh = PRINT ? 15 : 24, gh = PRINT ? 14 : 22, top = 8, axisH = PRINT ? 30 : 34;
+  const vals = cfg.rows.flatMap(r => r.pts.map(p => p.v)).concat(cfg.refX ? [cfg.refX] : []);
+  const dom = cfg.domain || logDom(vals);
+  const x0 = lw, x1 = W - rp, X = logS(dom[0], dom[1], x0, x1);
+  let y = top, body = '';
+  let lastGroup = null;
+  const rowsY = [];
+  cfg.rows.forEach(r => {
+    if (r.group !== lastGroup) { y += lastGroup === null ? 0 : 6; body += `<text class="ttl" x="0" y="${y + 15}">${esc(r.group)}</text>`; y += gh; lastGroup = r.group; }
+    const cy = y + rh / 2; rowsY.push(cy);
+    body += `<text x="${narrow ? 8 : 16}" y="${cy + 4}">${esc(r.label)}</text>`;
+    const xsV = r.pts.map(p => X(p.v));
+    body += `<line x1="${Math.min(...xsV)}" x2="${Math.max(...xsV)}" y1="${cy}" y2="${cy}" stroke="var(--axis)" stroke-width="1.5"/>`;
+    r.pts.forEach(p => { body += `<circle cx="${X(p.v).toFixed(1)}" cy="${cy}" r="5.5" fill="${A[p.k].c}" stroke="var(--bg)" stroke-width="2"/><circle cx="${X(p.v).toFixed(1)}" cy="${cy}" r="11" fill="transparent" data-t="${esc(p.t)}"/>`; });
+    const lab = r.pts.find(p => p.k === cfg.labelKey);
+    if (lab) {
+      const vs = r.pts.map(p => p.v), txt = cfg.fmt(lab.v), tw = txt.length * 7 + 4, lx = X(lab.v);
+      if (lab.v >= Math.max(...vs)) body += `<text class="k" x="${lx + 10}" y="${cy + 4}">${esc(txt)}</text>`;
+      else if (lab.v <= Math.min(...vs) && lx - 10 - tw > x0) body += `<text class="k" x="${lx - 10}" y="${cy + 4}" text-anchor="end">${esc(txt)}</text>`;
+      else body += `<text class="k" x="${X(Math.max(...vs)) + 10}" y="${cy + 4}">${esc(A[lab.k].s + ' ' + txt)}</text>`;
+    }
+    y += rh;
+  });
+  const y0 = y + 4;
+  let grid = '';
+  logTicks(dom).forEach(t => { grid += `<line x1="${X(t)}" x2="${X(t)}" y1="${top}" y2="${y0}" stroke="var(--rule)"/><text x="${X(t)}" y="${y0 + 17}" text-anchor="middle">${esc((cfg.tick || cfg.fmt)(t))}</text>`; });
+  if (cfg.refX) grid += `<line x1="${X(cfg.refX)}" x2="${X(cfg.refX)}" y1="${top}" y2="${y0}" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  grid += `<text x="${x1}" y="${y0 + 32}" text-anchor="end">${esc(cfg.axis)}</text>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${y0 + axisH + 4}" role="img" aria-label="${esc(cfg.label)}">${grid}${body}</svg>`;
+}
+
+/* ---------- table helper ---------- */
+function table(head, rows, numeric) {
+  return '<div class="scroll"><table class="t"><tr>' + head.map((h, i) => `<th${numeric(i) ? ' class="n"' : ''}>${esc(h)}</th>`).join('') + '</tr>' +
+    rows.map(r => '<tr>' + r.map((c, i) => `<td${numeric(i) ? ' class="n"' : ''}>${esc(c)}</td>`).join('') + '</tr>').join('') + '</table></div>';
+}
+const tables = {};
+document.querySelectorAll('.tbtn[data-table]').forEach(b => b.addEventListener('click', () => {
+  const id = b.dataset.table, box = $(id + '-table'), on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', on); box.hidden = !on; if (on) box.innerHTML = tables[id]();
+}));
+const refreshTable = id => { const box = $(id + '-table'); if (box && !box.hidden) box.innerHTML = tables[id](); };
+
+/* ---------- segmented controls ---------- */
+const state = {f2: {graph: 'rmat18', machine: 'i7', metric: 'time'}, f5: {batch: '64', simd: 'avx2'}};
+const onState = {};
+function syncSeg() {
+  document.querySelectorAll('.seg').forEach(seg => {
+    const st = state[seg.dataset.fig];
+    seg.querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', String(st[seg.dataset.k]) === b.dataset.v);
+      if (seg.dataset.fig === 'f2' && seg.dataset.k === 'machine') b.disabled = b.dataset.v === 'i5' && st.graph !== 'rmat18';
+    });
+  });
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  const seg = b.parentElement, f = seg.dataset.fig;
+  state[f][seg.dataset.k] = b.dataset.v;
+  if (f === 'f2' && state.f2.graph !== 'rmat18') state.f2.machine = 'i7';
+  syncSeg(); onState[f]();
+}));
+
+/* ---------- key numbers ---------- */
+const sp = (m, g, p, a, t) => e1(m, g, p, a, t).speedup_vs_sequential;
+const ms = (m, g, p, a, t) => e1(m, g, p, a, t).median_ms;
+const edges = (m, g, p, a, t) => e1(m, g, p, a, t).edges_scanned;
+const self = (m, g, p, a, t) => ms(m, g, p, a, 1) / ms(m, g, p, a, t);
+const orion = (w, a, t) => { const r = D.orionet.filter(r => r.workload === w && r.algorithm === a && r.threads === t); return r.length ? Math.min(...r.map(r => r.seconds)) : null; };
+const ljC1 = sp('i7', 'lj', 'p50', 'balanced', 8);
+const ljWork = edges('i7', 'lj', 'p50', 'bidijkstra', 1) / edges('i7', 'lj', 'p50', 'balanced', 8);
+const ljSelf = self('i7', 'lj', 'p50', 'balanced', 8);
+const c1VsOrig4 = orion('p50', 'orionet-bids', 4) / orion('p50', 'balanced', 4);
+const origVsOurs = [orion('p50', 'bids', 1) / orion('p50', 'orionet-bids', 1), orion('p50', 'bids', 4) / orion('p50', 'orionet-bids', 4)];
+$('tiles').innerHTML = [
+  [fX(ljC1), 'C1 vs sequential BiDijkstra, LiveJournal median queries, 8 threads', true],
+  [fX(ljWork), `fewer edges scanned by C1 on the same queries (${fN(edges('i7', 'lj', 'p50', 'bidijkstra', 1))} → ${fN(edges('i7', 'lj', 'p50', 'balanced', 8))})`],
+  [fX(ljSelf), 'what 8 threads add to C1 itself on LiveJournal (4-core laptop)'],
+  [fX(c1VsOrig4), `C1 vs the authors' BiDS at 4 threads; their BiDS beats ours by ${fX(origVsOurs[1])}`]
+].map(([v, l, hot]) => `<div class="tile"><div class="v${hot ? ' hot' : ''}">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');
+$('lede').textContent = `On LiveJournal (4.8 M vertices, 42.8 M edges) our balanced bidirectional search C1 answers the median-distance queries ${fX(ljC1)} faster than sequential bidirectional Dijkstra on an 8-thread laptop and ${fX(ms('i7', 'lj', 'p50', 'bids', 8) / ms('i7', 'lj', 'p50', 'balanced', 8))} faster than our OpenMP version of the paper's BiDS. Most of the gain is algorithmic: C1 scans ${fX(ljWork)} fewer edges, and 8 threads add only ${fX(ljSelf)}. On the road network the advantage falls to ${fX(sp('i7', 'roadca', 'p99', 'balanced', 8))}. The authors' own BiDS is ${fX(origVsOurs[0])}–${fX(origVsOurs[1])} faster than our reimplementation and ${fX(c1VsOrig4)} slower than C1. Every distance in every timed run matched Dijkstra.`;
+
+/* ---------- Figure 1 ---------- */
+const HERO = [['i7', 'rmat18'], ['i7', 'lj'], ['i7', 'roadca']];
+const heroRows = () => HERO.flatMap(([m, g]) => PCT.map(p => ({group: G[g], label: p, pts: algsOf(m, g).map(a => { const r = e1(m, g, p, a, 8); return {k: a, v: r.speedup_vs_sequential, t: `${G[g]} ${p}, 8 threads\n${A[a].n}\n${fX(r.speedup_vs_sequential)} vs BiDijkstra\n${fMs(r.median_ms)} for 20 queries (BiDijkstra ${fMs(ms(m, g, p, 'bidijkstra', 1))})`}; })})));
+legend('f1-legend', ['et', 'bids', 'balanced'], `<span style="color:var(--ref)"><i class="dot"></i><span style="color:var(--ink2)">Sequential BiDijkstra (dashed line = 1×)</span></span>`);
+mount('f1-fig', (el, W) => dotPlot(el, W, {rows: heroRows(), refX: 1, fmt: fX, tick: tX, labelKey: 'balanced', axis: 'speedup →', label: 'Speedup dot plot'}));
+tables.f1 = () => table(['Graph', 'Set', 'ET speedup', 'BiDS speedup', 'C1 speedup', 'BiDijkstra time', 'BiDijkstra edges', 'ET edges', 'BiDS edges', 'C1 edges'], HERO.flatMap(([m, g]) => PCT.map(p => [G[g], p, ...['et', 'bids', 'balanced'].map(a => e1(m, g, p, a, 8) ? fX(sp(m, g, p, a, 8)) : '–'), fMs(ms(m, g, p, 'bidijkstra', 1)), fN(edges(m, g, p, 'bidijkstra', 1)), ...['et', 'bids', 'balanced'].map(a => e1(m, g, p, a, 8) ? fN(edges(m, g, p, a, 8)) : '–')])), i => i > 1);
+
+/* ---------- Figure 2 ---------- */
+function drawF2() {
+  const {graph: g, machine: m, metric} = state.f2;
+  const xs = threadsOf(m, g), algs = algsOf(m, g);
+  const val = (r, a, p) => metric === 'time' ? r.median_ms : metric === 'speedup' ? r.speedup_vs_sequential : ms(m, g, p, a, 1) / r.median_ms;
+  const panels = PCT.map(p => ({title: p === 'p01' ? 'p01, nearby pairs' : p === 'p50' ? 'p50, median distance' : 'p99, far pairs',
+    series: algs.map(a => ({label: A[a].s, c: A[a].c, pts: e1all(m, g, p, a).map(r => [r.threads, val(r, a, p)])})),
+    ref: metric === 'time' ? {y: ms(m, g, p, 'bidijkstra', 1), label: 'BiDijkstra, 1 thread'} : metric === 'speedup' ? {y: 1, label: 'BiDijkstra'} : null}));
+  const fmt = metric === 'time' ? fMs : v => fX(v);
+  mount2('f2-fig', (el, W) => lineChart(el, W, {panels, xs, yLog: metric !== 'self', yMax: metric === 'self' ? Math.max(...xs) : null, ideal: metric === 'self', yFmt: fmt, yTick: metric === 'time' ? tMs : tX, label: 'Thread scaling', height: PRINT ? 146 : 250, minPanel: PRINT ? 220 : 250}));
+  $('f2-title').textContent = metric === 'time' ? `Figure 2. ${G[g]} on the ${M[m]}: time for 20 queries as threads increase` : metric === 'speedup' ? `Figure 2. ${G[g]} on the ${M[m]}: speedup over sequential BiDijkstra` : `Figure 2. ${G[g]} on the ${M[m]}: each algorithm against its own 1-thread time`;
+  $('f2-cap').textContent = (metric === 'self' ? 'Linear scale; the dotted diagonal is ideal scaling. ' : 'Log scale. ') + `Each point is the median of 5 timed runs at the faster of Δ = 2^12 and 2^15. ${m === 'i5' ? 'The i5 has 6 performance and 4 efficiency cores; 16 threads adds SMT siblings and the slower cores. ' : 'The i7 has 4 cores; 8 threads uses hyper-threading. '}${g === 'roadca' ? 'roadNet-CA was measured on 1 and 8 threads at Δ = 2^15; ET was not run on it. ' : ''}Use the buttons to switch graph, machine and measure.`;
+  legend('f2-legend', algs, metric === 'self' ? '' : `<span style="color:var(--ref)"><i class="dash"></i><span style="color:var(--ink2)">Sequential BiDijkstra</span></span>`);
+  refreshTable('f2');
+}
+const mounted = {};
+function mount2(id, draw) { mounted[id] = draw; if (!mounted[id + '_on']) { mounted[id + '_on'] = true; mount(id, (el, W) => mounted[id](el, W)); } else { const el = $(id); mounted[id](el, Math.round(el.clientWidth)); } }
+tables.f2 = () => { const {graph: g, machine: m} = state.f2; const xs = threadsOf(m, g);
+  return table(['Set', 'Algorithm', 'Δ at max threads', ...xs.map(t => t + ' thr'), 'Speedup', 'Self-rel.', 'Edges'], PCT.flatMap(p => algsOf(m, g).map(a => { const rs = e1all(m, g, p, a), last = rs[rs.length - 1];
+    return [p, A[a].s, '2^' + Math.log2(last.best_delta), ...xs.map(t => { const r = rs.find(r => r.threads === t); return r ? fMs(r.median_ms) : '–'; }), fX(last.speedup_vs_sequential), fX(rs[0].median_ms / last.median_ms), fN(last.edges_scanned)]; }).concat([[p, 'BiDijkstra', '–', fMs(ms(m, g, p, 'bidijkstra', 1)), ...xs.slice(1).map(() => ''), '1×', '', fN(edges(m, g, p, 'bidijkstra', 1))]])), i => i > 2); };
+onState.f2 = drawF2; drawF2();
+
+/* ---------- Table 1: self-relative speedup ---------- */
+{
+  const s8 = [['i7', 'rmat18'], ['i5', 'rmat18'], ['i7', 'lj']].flatMap(([m, g]) => PAR.filter(a => e1(m, g, 'p50', a, 8)).map(a => med(PCT.map(p => self(m, g, p, a, 8)))));
+  $('s6-point').textContent = `C1's large wins come from doing less work; 8 threads add ${fX(Math.min(...s8))}–${fX(Math.max(...s8))} on top, and almost nothing on the road network.`;
+}
+{
+  const cfgs = [['i7', 'rmat18', 8], ['i5', 'rmat18', 8], ['i5', 'rmat18', 16], ['i7', 'lj', 8], ['i7', 'roadca', 8]];
+  const rows = cfgs.map(([m, g, t]) => [`${G[g]}, ${M[m]}`, t, ...PAR.map(a => e1(m, g, 'p50', a, t) ? fX(med(PCT.map(p => self(m, g, p, a, t)))) : '–')]);
+  $('t-self').innerHTML = '<tr><th>Graph, machine</th><th class="n">Threads</th>' + PAR.map(a => `<th class="n">${A[a].s}</th>`).join('') + '</tr>' + rows.map(r => '<tr>' + r.map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('') + '</tr>').join('');
+}
+const rmSelf = PCT.flatMap(p => PAR.map(a => self('i7', 'rmat18', p, a, 8)));
+$('e1-text').innerHTML = `The paper's BiDS needs threads just to break even: at 8 threads it runs at ${fX(sp('i7', 'rmat18', 'p99', 'bids', 8))}–${fX(sp('i7', 'rmat18', 'p01', 'bids', 8))} of sequential BiDijkstra's speed on RMAT-18 and ${fX(sp('i7', 'lj', 'p01', 'bids', 8))}–${fX(sp('i7', 'lj', 'p99', 'bids', 8))} on LiveJournal. C1 is fastest everywhere except nearby RMAT-18 pairs, where ET stops as soon as it settles <i>t</i> (${fMs(ms('i7', 'rmat18', 'p01', 'et', 8))} against ${fMs(ms('i7', 'rmat18', 'p01', 'balanced', 8))}). On the 4-core i7 the three methods gain ${fX(Math.min(...rmSelf))}–${fX(Math.max(...rmSelf))} from 8 threads on RMAT-18 (Table 1); C1 gains only ${fX(ljSelf)} on LiveJournal because its frontiers are tiny (Section 6.6), and nothing scales on roadNet-CA, whose frontiers rarely reach the 2,048-edge parallel threshold. The i5 scales further (BiDS ${fX(self('i5', 'rmat18', 'p50', 'bids', 8))}, C1 ${fX(self('i5', 'rmat18', 'p50', 'balanced', 8))} on p50 at 8 threads), but 16 threads is mostly slower than 8: every round ends in a barrier, so the slowest SMT sibling or efficiency core sets the pace, and under WSL 2 the repeats at 16 threads vary several-fold with identical work counters.`;
+
+/* ---------- Figure 3 ---------- */
+const workRows = () => HERO.flatMap(([m, g]) => PCT.map(p => ({group: G[g], label: p, pts: ['bidijkstra', ...algsOf(m, g)].map(a => { const r = a === 'bidijkstra' ? e1(m, g, p, a, 1) : e1(m, g, p, a, 8); return {k: a, v: r.edges_scanned, t: `${G[g]} ${p}\n${A[a].n}\n${comma(r.edges_scanned)} edges scanned\n${fX(r.edges_scanned / edges(m, g, p, 'bidijkstra', 1))} of BiDijkstra`}; })})));
+A.bidijkstra.c = 'var(--ref)';
+mount('f3-fig', (el, W) => dotPlot(el, W, {rows: workRows(), fmt: fN, tick: tN, labelKey: 'balanced', axis: 'edges scanned →', label: 'Edges scanned dot plot'}));
+{
+  const ratio = (g, p, a) => edges('i7', g, p, a, 8) / edges('i7', g, p, 'bidijkstra', 1);
+  const algo = ms('i7', 'lj', 'p50', 'bidijkstra', 1) / ms('i7', 'lj', 'p50', 'balanced', 1);
+  $('e2-text').innerHTML = `BiDS scans ${fX(Math.min(...['rmat18', 'lj'].flatMap(g => PCT.map(p => ratio(g, p, 'bids')))))}–${fX(Math.max(...['rmat18', 'lj'].flatMap(g => PCT.map(p => ratio(g, p, 'bids')))))} more edges than BiDijkstra on the scale-free graphs: Δ-stepping relaxes vertices several times inside a bucket and forces both directions to the same radius, so its threads first repay extra work. C1 removes work instead: on LiveJournal it scans ${fX(1 / ratio('lj', 'p01', 'balanced'))}, ${fX(1 / ratio('lj', 'p50', 'balanced'))} and ${fX(1 / ratio('lj', 'p99', 'balanced'))} fewer edges than BiDijkstra for p01, p50 and p99, and ${fX(1 / ratio('rmat18', 'p99', 'balanced'))} fewer on RMAT-18 p99. It is not free: on RMAT-18 p01 it scans ${fX(ratio('rmat18', 'p01', 'balanced'))} as many, and on roadNet-CA it saves only ${Math.round((1 - ratio('roadca', 'p99', 'balanced')) * 100)}% because there are no hubs to avoid. C1's LiveJournal p50 speedup splits into ${fX(algo)} from the algorithm at one thread and ${fX(ljSelf)} from eight threads. BiDijkstra alternates by smaller distance, so a sequential search with C1's edge-volume rule would likely capture much of the algorithmic part; we did not run that ablation.`;
+}
+
+/* ---------- Figure 4: Orionet ---------- */
+const OR = [
+  {w: 'p50', a: 'orionet-bids', l: "Authors' BiDS", c: 'var(--orig)'},
+  {w: 'p50', a: 'bids', l: 'Our BiDS', c: A.bids.c},
+  {w: 'p50', a: 'balanced', l: 'Our C1', c: A.balanced.c},
+  {w: 'batch32', a: 'orionet-multi', l: "Authors' Multi-BiDS", c: 'var(--orig)'},
+  {w: 'batch32', a: 'orionet-bids', l: "Authors' BiDS per query", c: 'var(--orig)'},
+  {w: 'batch32', a: 'adaptive', l: 'Our C3, C1 kernel', c: A.adaptive.c},
+  {w: 'batch32', a: 'inter', l: 'Our inter, C1 kernel', c: A.balanced.c}
+];
+const orDelta = (w, a, t) => { const r = D.orionet.filter(r => r.workload === w && r.algorithm === a && r.threads === t).sort((x, y) => x.seconds - y.seconds)[0]; return r ? r.delta : null; };
+function drawF4(el, W) {
+  const narrow = W < 560, lw = narrow ? 128 : 190, rp = narrow ? 92 : 150, rh = PRINT ? 15 : 26, gh = PRINT ? 14 : 24, axisH = PRINT ? 32 : 36;
+  const vals = OR.flatMap(o => [orion(o.w, o.a, 1), orion(o.w, o.a, 4)]).filter(v => v);
+  const dom = logDom(vals), X = logS(dom[0], dom[1], lw, W - rp);
+  let y = 6, body = '', last = null;
+  OR.forEach(o => {
+    if (o.w !== last) { y += last ? 8 : 0; body += `<text class="ttl" x="0" y="${y + 15}">${o.w === 'p50' ? '20 median-distance queries (p50)' : 'Batch of 32 queries'}</text>`; y += gh; last = o.w; }
+    const cy = y + rh / 2, t1 = orion(o.w, o.a, 1), t4 = orion(o.w, o.a, 4);
+    body += `<text x="${narrow ? 4 : 12}" y="${cy + 4}" class="k">${esc(o.l)}</text>`;
+    if (t1 && t4) body += `<line x1="${X(t4)}" x2="${X(t1)}" y1="${cy}" y2="${cy}" stroke="${o.c}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
+    if (t1) body += `<circle cx="${X(t1)}" cy="${cy}" r="6" fill="var(--bg)" stroke="${o.c}" stroke-width="2.5"/><circle cx="${X(t1)}" cy="${cy}" r="12" fill="transparent" data-t="${esc(o.l + ', 1 thread\n' + fS(t1) + ' at Δ = 2^' + Math.log2(orDelta(o.w, o.a, 1)))}"/>`;
+    if (t4) body += `<circle cx="${X(t4)}" cy="${cy}" r="6" fill="${o.c}" stroke="var(--bg)" stroke-width="2"/><circle cx="${X(t4)}" cy="${cy}" r="12" fill="transparent" data-t="${esc(o.l + ', 4 threads\n' + fS(t4) + ' at Δ = 2^' + Math.log2(orDelta(o.w, o.a, 4)))}"/>`;
+    const tx = X(Math.max(t1 || 0, t4 || 0)) + 12;
+    body += `<text x="${tx}" y="${cy + 4}">${t4 ? esc(fS(t4)) : ''}${t1 && t4 ? ' / ' : ''}${t1 ? esc(fS(t1)) : ''}</text>`;
+    y += rh;
+  });
+  const y0 = y + 4;
+  let grid = '';
+  logTicks(dom).forEach(t => { grid += `<line x1="${X(t)}" x2="${X(t)}" y1="6" y2="${y0}" stroke="var(--rule)"/><text x="${X(t)}" y="${y0 + 17}" text-anchor="middle">${esc(tS(t))}</text>`; });
+  grid += `<text x="${W - rp}" y="${y0 + 32}" text-anchor="end">← faster   time (4 threads / 1 thread)</text>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${y0 + axisH}" role="img" aria-label="Comparison with the authors' code">${grid}${body}</svg>`;
+}
+$('f4-legend').innerHTML = `<span style="color:var(--orig)"><i class="dot"></i><span style="color:var(--ink2)">Authors' code (Orionet)</span></span><span style="color:var(--s2)"><i class="dot"></i><span style="color:var(--ink2)">Our paper baseline</span></span><span style="color:var(--s1)"><i class="dot"></i><span style="color:var(--ink2)">Our contributions</span></span><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--ink2)"></span>1 thread</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ink2)"></span>4 threads</span>`;
+mount('f4-fig', drawF4);
+tables.f4 = () => table(['Workload', 'Program', 'Δ', '1 thread', '4 threads'], OR.map(o => [o.w, o.l, '2^' + Math.log2(orDelta(o.w, o.a, 4) || orDelta(o.w, o.a, 1)), orion(o.w, o.a, 1) ? fS(orion(o.w, o.a, 1)) : 't.o.', orion(o.w, o.a, 4) ? fS(orion(o.w, o.a, 4)) : 't.o.']), i => i > 2);
+{
+  const multiTO = D.orionet_timeouts.filter(t => t.algorithm === 'orionet-multi').map(t => t.threads);
+  $('orionet-text').innerHTML = `Both programs ran on our graph file, queries and machine, pinned to the same cores, with the same Δ sweep and distance checks. On the 20 median queries the authors' BiDS takes ${fS(orion('p50', 'orionet-bids', 1))} on one thread and ${fS(orion('p50', 'orionet-bids', 4))} on four, against ${fS(orion('p50', 'bids', 1))} and ${fS(orion('p50', 'bids', 4))} for ours: their engineering is ${fX(origVsOurs[0])}–${fX(origVsOurs[1])} better, plausibly through ParlayLib's scheduler and 32-bit distances (we did not profile it). C1 answers the same queries in ${fS(orion('p50', 'balanced', 1))} and ${fS(orion('p50', 'balanced', 4))}, ${fX(orion('p50', 'orionet-bids', 1) / orion('p50', 'balanced', 1))} and ${fX(c1VsOrig4)} faster than their BiDS. For the 32-query batch their Multi-BiDS did not finish within 1,200 s at Δ = 2<sup>12</sup> on ${multiTO.join(' or ')} thread${multiTO.length > 1 ? 's' : ''} and took ${fS(orion('batch32', 'orionet-multi', 1))} and ${fS(orion('batch32', 'orionet-multi', 4))} at Δ = 2<sup>15</sup>, slower than their BiDS once per query (${fS(orion('batch32', 'orionet-bids', 1))}, ${fS(orion('batch32', 'orionet-bids', 4))}). Our inter scheduler with the C1 kernel needs ${fS(orion('batch32', 'inter', 1))} and ${fS(orion('batch32', 'inter', 4))}, a gap due to C1, not to batching.`;
+}
+
+/* ---------- Figure 5: C2 ---------- */
+const E3P = [['i7', 'rmat18'], ['i5', 'rmat18'], ['i7', 'lj'], ['i7', 'roadca']];
+const e3 = (m, g, b, a, s) => D.e3.filter(r => r.machine === m && r.graph === g && String(r.batch) === String(b) && r.algorithm === a && (a === 'bfs' || r.simd === s)).sort((x, y) => x.threads - y.threads);
+function drawF5() {
+  const {batch: b, simd: s} = state.f5;
+  const xsAll = [1, 2, 4, 8, 16];
+  const panels = E3P.map(([m, g]) => ({title: `${G[g]}, ${M[m]}`, series: ['msbfs', 'bitbfs'].map(a => ({label: A[a].s, c: A[a].c, pts: e3(m, g, b, a, s).map(r => [r.threads, r.speedup_vs_sequential_bfs])})), ref: {y: 1, label: 'sequential BFS'}}));
+  mount2('f5-fig', (el, W) => lineChart(el, W, {panels, xs: xsAll, yLog: true, yFmt: v => fX(v), yTick: tX, label: 'C2 speedup over BFS', height: PRINT ? 112 : 230, minPanel: PRINT ? 300 : 270}));
+  legend('f5-legend', ['msbfs', 'bitbfs'], `<span style="color:var(--ref)"><i class="dash"></i><span style="color:var(--ink2)">Sequential BFS = 1×</span></span>`);
+  $('f5-cap').textContent = `Speedup over sequential BFS (one query at a time, stopping at the target) for a batch of ${b} unit-weight queries with the ${s === 'avx2' ? 'AVX2' : 'scalar'} commit, log scale. roadNet-CA was measured on 1 and 8 threads. Switch batch size and SIMD mode with the buttons.`;
+  refreshTable('f5');
+}
+tables.f5 = () => { const {batch: b, simd: s} = state.f5; return table(['Graph, machine', 'Method', '1', '2', '4', '8', '16', 'Best vs BFS'], E3P.flatMap(([m, g]) => ['bfs', 'msbfs', 'bitbfs'].map(a => { const rs = e3(m, g, b, a, s); return [`${G[g]}, ${M[m]}`, A[a].s, ...[1, 2, 4, 8, 16].map(t => { const r = rs.find(r => r.threads === t); return r ? fMs(r.median_ms) : ''; }), fX(Math.max(...rs.map(r => r.speedup_vs_sequential_bfs)))]; })), i => i > 1); };
+onState.f5 = drawF5; drawF5();
+{
+  const best = (m, g, b) => Math.max(...D.e3.filter(r => r.machine === m && r.graph === g && r.algorithm === 'bitbfs' && (b == null || String(r.batch) === String(b))).map(r => r.speedup_vs_sequential_bfs));
+  const one = (m, g, b, a, s, t) => e3(m, g, b, a, s).find(r => r.threads === t);
+  const simdGain = g => one('i7', g, 64, 'bitbfs', 'scalar', 1).median_ms / one('i7', g, 64, 'bitbfs', 'avx2', 1).median_ms;
+  const lv = (m, g) => (D.e5.find(r => r.machine === m && r.graph === g && r.algorithm === 'bitbfs') || {}).rounds;
+  {
+    const lo = Math.min(best('i7', 'lj'), best('i7', 'rmat18')), hi = best('i5', 'rmat18'), road = best('i7', 'roadca');
+    $('f5-title').textContent = `Figure 4. C2 is ${fX(lo)}–${fX(hi)} faster than sequential BFS on low-diameter graphs and at best ${fX(1 / road)} slower on the road network`;
+  }
+  $('e3-text').innerHTML = `On RMAT-18 and LiveJournal C2 is ${fX(Math.min(best('i7', 'lj'), best('i7', 'rmat18')))}–${fX(best('i5', 'rmat18'))} faster than sequential BFS and ${fX(one('i7', 'rmat18', 64, 'msbfs', 'avx2', 1).median_ms / one('i7', 'rmat18', 64, 'bitbfs', 'avx2', 1).median_ms)} faster than one-way MS-BFS on RMAT-18 at one thread: bidirectional levels meet within a few hops (${lv('i7', 'rmat18')} levels on RMAT-18, ${lv('i7', 'lj')} on LiveJournal) and 32 queries share every edge scan. Threads add little (LiveJournal, 64 queries: ${fMs(one('i7', 'lj', 64, 'bitbfs', 'avx2', 1).median_ms)} at 1 thread, ${fMs(one('i7', 'lj', 64, 'bitbfs', 'avx2', 8).median_ms)} at 8) and AVX2 only ${fX(Math.min(simdGain('rmat18'), simdGain('lj')))}–${fX(Math.max(simdGain('rmat18'), simdGain('lj')))}. The reason is that every level sweeps all <i>n</i> vertex words three times, two of them serially, whatever the frontier size; on LiveJournal these sweeps already outweigh the edge scans. On roadNet-CA each 32-query group needs about 700 levels, so the memory-bound sweeps take over 85% of the time and C2 is ${fX(1 / one('i7', 'roadca', 64, 'bitbfs', 'avx2', 1).speedup_vs_sequential_bfs)} slower than BFS, and slower still at 8 threads, where idle OpenMP threads spin through the serial sweeps. Fusing the sweeps into the parallel commit, or a sparse frontier for small levels, would fix this.`;
+}
+
+/* ---------- Figure 6: C3 ---------- */
+const e4 = (g, p, k, t) => D.e4.filter(r => r.graph === g && r.policy === p && (k == null || r.kernel === k) && (t == null || r.threads === t));
+const bestQ = rs => rs.reduce((a, b) => (b.qps > a.qps ? b : a), rs[0]);
+function drawF6(el, W) {
+  const xs = [1, 2, 4, 8];
+  const series = ['inter', 'intra', 'adaptive'].map(p => ({label: A[p].s, c: A[p].c, pts: xs.map(t => { const r = bestQ(e4('rmat18', p, null, t)); return r ? [t, r.qps] : null; }).filter(Boolean)}));
+  const serial = bestQ(e4('rmat18', 'serial', null, 1));
+  lineChart(el, W, {panels: [{title: 'RMAT-18, 64 queries', series, ref: {y: serial.qps, label: 'sequential'}}], xs, yLog: false, yFmt: (v, full) => full ? v.toFixed(1) + ' q/s' : v.toFixed(0), label: 'Batch policies', height: PRINT ? 138 : 250, refEnd: true, minPanel: 200});
+}
+mount('f6-fig', drawF6);
+legend('f6-legend', ['inter', 'intra', 'adaptive'], `<span style="color:var(--ref)"><i class="dash"></i><span style="color:var(--ink2)">Sequential BiDijkstra</span></span>`);
+{
+  const lj = ['inter', 'intra', 'adaptive'].map(p => ({p, r: bestQ(e4('lj', p, null, 8))}));
+  const max = Math.max(...lj.map(o => o.r.qps));
+  $('f6-bars').innerHTML = '<div class="bars"><div class="grp">LiveJournal, 64 queries, 8 threads</div>' + lj.map(({p, r}) => `<div class="lab">${esc(A[p].s)} <small>${r.deferred ? esc(r.deferred + ' deferred') : ''}</small></div><div class="trk"><div style="width:${(r.qps / max * 100).toFixed(1)}%;background:${A[p].c}" data-t="${esc(A[p].n + '\n' + r.qps.toFixed(1) + ' queries/s (' + fS(r.seconds) + ')\nschedule ' + r.schedule + ', threshold ' + r.threshold)}"></div></div><div class="val">${r.qps.toFixed(0)} q/s</div>`).join('') +
+    `<div class="lab">sequential</div><div class="trk"><div style="width:${Math.max(0.6, bestQ(e4('lj', 'bidijkstra', null, 1)).qps / max * 100).toFixed(1)}%;background:var(--ref)"></div></div><div class="val">${bestQ(e4('lj', 'bidijkstra', null, 1)).qps.toFixed(2)} q/s</div></div>`;
+}
+tables.f6 = () => table(['Graph', 'Policy', 'Kernel', 'Threads', 'Schedule', 'Threshold', 'Time', 'Queries/s', 'Deferred'], ['rmat18', 'lj'].flatMap(g => ['serial', 'bidijkstra', 'inter', 'intra', 'adaptive'].flatMap(p => [...new Set(e4(g, p).map(r => r.threads))].map(t => { const r = bestQ(e4(g, p, null, t)); return [G[g], p, r.kernel, t, r.schedule, r.threshold, fS(r.seconds), r.qps.toFixed(1), r.deferred]; }))), i => i >= 3);
+{
+  const r8 = p => bestQ(e4('rmat18', p, null, 8)), r4 = p => bestQ(e4('rmat18', p, null, 4)), l8 = p => bestQ(e4('lj', p, null, 8));
+  const ser = bestQ(e4('rmat18', 'serial', null, 1));
+  const ljAd = e4('lj', 'adaptive', null, 8).map(r => r.seconds);
+  const perQ = bestQ(e4('rmat18', 'bidijkstra', null, 1)).edges / 64, perQlj = l8('inter').edges / 64;
+  const allDeferred = D.e4.filter(r => r.policy === 'adaptive').every(r => r.deferred === 64);
+  $('e4-text').innerHTML = `With 64 independent queries, inter keeps every thread busy without a barrier per round: on RMAT-18 it reaches ${r4('inter').qps.toFixed(1)} queries/s at 4 threads (${fX(r4('inter').qps / ser.qps)} the sequential rate), and on LiveJournal ${l8('inter').qps.toFixed(0)} against ${l8('intra').qps.toFixed(0)} for intra. C3 did not help because of a parameter we set badly: ${allDeferred ? 'in every run all 64 queries exceeded' : 'most queries exceeded'} the 20,000-edge cap, so C3 always reran every query with all threads after wasting the capped prefix. A typical query scans about ${fN(perQ)} edges with BiDijkstra on RMAT-18 and ${fN(perQlj)} with C1 on LiveJournal, so a useful cap would be 20–200× larger. Schedule and threshold change C3's LiveJournal time by only ${Math.round((Math.max(...ljAd) / Math.min(...ljAd) - 1) * 100)}%. The RMAT-18 runs used Δ = 2<sup>15</sup>, where C1 and BiDS scan 1.1–5× more edges than at 2<sup>12</sup>, so they understate intra and C3 on that graph.`;
+}
+
+/* ---------- Figure 7: E5 ---------- */
+const E5P = [['i7', 'rmat18'], ['i5', 'rmat18'], ['i7', 'lj']];
+const e5name = {bids: 'BiDS', balanced: 'C1', adaptive: 'C3', bitbfs: 'C2'};
+$('f7-bars').innerHTML = '<div class="bars">' + E5P.map(([m, g]) => `<div class="grp">${esc(G[g] + ', ' + M[m])}</div>` + D.e5.filter(r => r.machine === m && r.graph === g).map(r => {
+  const tot = r.relaxation_seconds + r.merge_seconds, a = r.relaxation_seconds / tot * 100;
+  const t = `${e5name[r.algorithm]}: ${r.rounds} rounds, ${r.parallel_rounds} parallel\nmedian frontier ${comma(r.median_frontier_edges)} edges, max ${comma(r.max_frontier_edges)}\nrelaxation ${fS(r.relaxation_seconds)}, merge ${fS(r.merge_seconds)}`;
+  return `<div class="lab">${esc(e5name[r.algorithm])} <small>${r.parallel_rounds}/${r.rounds} parallel rounds, median frontier ${esc(fN(r.median_frontier_edges))}</small></div><div class="trk" data-t="${esc(t)}"><div style="width:${a.toFixed(1)}%;background:var(--p1)"></div><div style="width:${(100 - a).toFixed(1)}%;background:var(--p2)"></div></div><div class="val">${(100 - a).toFixed(1)}% merge</div>`;
+}).join('')).join('') + '</div>';
+tables.f7 = () => table(['Graph, machine', 'Method', 'Rounds', 'Parallel', 'Median frontier', 'Max frontier', 'Relaxation', 'Merge'], D.e5.map(r => [`${G[r.graph]}, ${M[r.machine]}`, e5name[r.algorithm], r.rounds, r.parallel_rounds, comma(r.median_frontier_edges), comma(r.max_frontier_edges), fS(r.relaxation_seconds), fS(r.merge_seconds)]), i => i > 1);
+{
+  const f = (m, g, a) => D.e5.find(r => r.machine === m && r.graph === g && r.algorithm === a);
+  const b = f('i7', 'lj', 'bids'), c = f('i7', 'lj', 'balanced'), x = f('i7', 'lj', 'bitbfs');
+  $('e5-text').innerHTML = `Weighted searches spend their time relaxing edges, with compare-and-swap updates to a distance array far larger than the cache, so four cores are bounded by memory traffic, not by the cheap merge. C1 on LiveJournal shows a second limit: its median frontier is ${comma(c.median_frontier_edges)} edges against ${comma(b.median_frontier_edges)} for BiDS, so only ${c.parallel_rounds} of its ${c.rounds} rounds reach the 2,048-edge threshold and run in parallel. The serial rest caps its thread speedup at ${fX(ljSelf)} (Amdahl's law), while its total relaxation time is ${fS(c.relaxation_seconds)} against ${fS(b.relaxation_seconds)}. For C2 the profile covers only the parallel parts, and on LiveJournal the commit sweep already outweighs the edge scans (${fS(x.merge_seconds)} against ${fS(x.relaxation_seconds)}).`;
+}
+
+/* ---------- limitations & conclusion ---------- */
+$('limits').innerHTML = [
+  `C1's speedups are mostly algorithmic (own thread scaling ${fX(ljSelf)} on LiveJournal, about 1× on roadNet-CA), and our BiDS is ${fX(origVsOurs[0])}–${fX(origVsOurs[1])} slower than the authors', which flatters C1 against our BiDS by that factor (Figure 3 compares C1 with theirs).`,
+  'C2 sweeps all vertices at every level, two sweeps serially, so it loses to BFS on high-diameter graphs; C3 deferred every query because its 20,000-edge cap was far too small, and RMAT-18 E4 used Δ = 2^15, not C1\'s best Δ there.',
+  'Two laptops with turbo and thermal limits, one under WSL 2 with hybrid cores (16-thread results are noisy); only two Δ values; RMAT at scale 18 only; the Orionet comparison covers LiveJournal p50 and one 32-query batch on 1 and 4 threads.'
+].map(t => `<li>${esc(t)}</li>`).join('');
+$('concl').textContent = `We rebuilt the paper's parallel ET and BiDS in OpenMP, verified every answer, and measured them on two laptops and three graphs. On a laptop the paper's BiDS barely beats sequential bidirectional Dijkstra, because Δ-stepping does several times more edge work that the threads must first repay. C1 lets each direction advance at its own pace, expands the cheaper side and stops on an exact radius-sum rule; it is the fastest method on all three graphs and ${fX(c1VsOrig4)} faster than the authors' own BiDS on LiveJournal, mainly because it scans ${fX(ljWork)} fewer edges. C2 wins on social graphs and loses on road networks because of its dense level sweeps, and C3 did not pay off with our work cap. Next: a sparse frontier for C2, a per-query work estimate for C3's cap, and C1's side rule inside the authors' ParlayLib framework.`;
+
+/* ---------- correctness numbers ---------- */
+$('core-checks').textContent = $('core-checks2').textContent = comma(D.validation.sanitizers.core_distance_checks);
+$('val-algs').textContent = `Weighted: ${D.validation.weighted.algorithms.join(', ')}. Unit: ${D.validation.unit.algorithms.join(', ')}. All equal.`;
+$('val-n').textContent = $('val-n2').textContent = comma(D.validation.weighted.comparisons + D.validation.unit.comparisons);
+$('unverified').textContent = D.unverified === 0 ? 'all; 0 unverified' : D.unverified + ' unverified';
+$('bits').innerHTML = Array.from({length: 64}, (_, i) => `<i class="${i >= 32 ? 'b' : ''}"></i>`).join('');
+
+/* ---------- Appendix A ---------- */
+{
+  let h = '';
+  const sec = (title, inner) => { h += `<details${PRINT ? ' open' : ''}><summary>${esc(title)}</summary>${inner}</details>`; };
+  for (const [m, g] of [['i7', 'rmat18'], ['i5', 'rmat18'], ['i7', 'lj'], ['i7', 'roadca']]) {
+    const xs = threadsOf(m, g);
+    sec(`A.1 E1/E2 ${G[g]}, ${M[m]}: time for 20 queries by threads`, table(['Set', 'Method', 'Best Δ', ...xs.map(t => t + ' thr'), 'Speedup', 'Self-rel.', 'Edges (max thr)'], PCT.flatMap(p => [[p, 'BiDijkstra', '–', fMs(ms(m, g, p, 'bidijkstra', 1)), ...xs.slice(1).map(() => ''), '1×', '', fN(edges(m, g, p, 'bidijkstra', 1))]].concat(algsOf(m, g).map(a => { const rs = e1all(m, g, p, a), last = rs[rs.length - 1];
+      return [p, A[a].s, rs.map(r => '2^' + Math.log2(r.best_delta)).filter((v, i, s) => s.indexOf(v) === i).join('/'), ...xs.map(t => { const r = rs.find(r => r.threads === t); return r ? fMs(r.median_ms) : ''; }), fX(last.speedup_vs_sequential), fX(rs[0].median_ms / last.median_ms), fN(last.edges_scanned)]; }))), i => i > 2));
+  }
+  for (const [m, g] of E3P) {
+    const xs = [...new Set(D.e3.filter(r => r.machine === m && r.graph === g && r.algorithm !== 'bfs').map(r => r.threads))].sort((a, b) => a - b);
+    sec(`A.2 E3 ${G[g]}, ${M[m]}: batch BFS time by threads`, table(['Batch', 'Method', 'SIMD', ...xs.map(t => t + ' thr'), 'Best vs BFS'], [32, 64, 256].flatMap(b => [['' + b, 'BFS', '–', fMs(e3(m, g, b, 'bfs').find(r => r.threads === 1).median_ms), ...xs.slice(1).map(() => ''), '1×']].concat(['msbfs', 'bitbfs'].flatMap(a => ['scalar', 'avx2'].map(s => { const rs = e3(m, g, b, a, s); return ['' + b, A[a].s, s, ...xs.map(t => { const r = rs.find(r => r.threads === t); return r ? fMs(r.median_ms) : ''; }), fX(Math.max(...rs.map(r => r.speedup_vs_sequential_bfs)))]; })))), i => i > 2));
+  }
+  sec('A.3 E4 every scheduling configuration (64 queries, i7-8650U)', table(['Graph', 'Policy', 'Kernel', 'Δ', 'Threads', 'Threshold', 'Schedule', 'Time', 'Queries/s', 'Edges', 'Deferred', 'Par. rounds'], D.e4.map(r => [G[r.graph], r.policy, r.kernel, '2^' + Math.log2(r.delta), r.threads, r.threshold, r.schedule, fS(r.seconds), r.qps.toFixed(1), fN(r.edges), r.deferred, r.parallel_rounds]), i => i >= 4 && i !== 6));
+  sec('A.4 E5 profile', tables.f7());
+  sec("A.5 Comparison with the authors' code (LiveJournal, i7-8650U)", table(['Workload', 'Program', 'Threads', 'Δ', 'Median time', 'Checked'], D.orionet.slice().sort((a, b) => a.workload.localeCompare(b.workload) || a.algorithm.localeCompare(b.algorithm) || a.threads - b.threads || a.delta - b.delta).map(r => [r.workload, r.algorithm, r.threads, '2^' + Math.log2(r.delta), fS(r.seconds), r.verified ? 'yes' : 'no']).concat(D.orionet_timeouts.map(t => [t.workload, t.algorithm, t.threads, '2^' + Math.log2(t.delta), 't.o. (>' + t.timeout_seconds + ' s)', '–'])), i => i >= 2 && i <= 4));
+  $('appendix').innerHTML = h;
+}
+
+syncSeg();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => redraws.forEach(f => f()));
+if (PRINT) document.querySelectorAll('details').forEach(d => d.open = true);
+addEventListener('beforeprint', () => { document.querySelectorAll('details').forEach(d => d.open = true); redraws.forEach(f => f()); });
+}
+</script>
+</body>
+</html>

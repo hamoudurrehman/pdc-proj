@@ -1,5 +1,13 @@
 # Team guide: remaining work (Paper 34, Parallel PPSP)
 
+> **Status, 7 Dec 2026: only the slides and the demo are left. No more runs are needed.**
+> - **Report:** done. It is generated from `results/` by `scripts/build_report.py` into `docs/report/report.pdf` (6-page body) and `report.html` (interactive). Do not hand-edit these files; send corrections to Abdul.
+> - **README.md:** done.
+> - **Abbas:** slides (5–7). Take numbers and figures from `docs/report/report.pdf`; screenshots of `report.html` work well. Name machines by CPU (i7-8650U, i5-13450HX), never M1/M2/M3.
+> - **Abdul:** demo recording and the submission ZIP.
+>
+> The sections below are the original plan, kept for reference.
+
 The code is finished and tested. What remains is **experiment runs on each laptop, the README, the report and the slides**. This file says who does what, the exact commands, and the rules.
 
 | Who | Machine | Runs | Writing |
