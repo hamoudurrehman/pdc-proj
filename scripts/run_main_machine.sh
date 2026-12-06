@@ -23,9 +23,11 @@
 # - Fair Orionet comparison (not in the proposal; added for fairness): same
 #   graph, queries, machine, pinning and timing scope; both sides sweep Delta in
 #   {W/64, W/8} and each keeps its best; 1 and 4 threads (physical cores).
-# - Sized from measured LiveJournal timings: LiveJournal and roadNet-CA use
-#   Delta = W/8 (Orionet's default) for E1-E5; LiveJournal's E4 sweeps T and the
-#   three schedules with one work cap.
+# - LiveJournal E1-E5 use Delta = 2^12 (W/64): in the comparison sweep it was the
+#   fastest value for every algorithm on LiveJournal (C1: 0.36 s against 9.8 s
+#   at 2^15 for 20 p50 queries). roadNet-CA sweeps both values, since its best
+#   Delta was not measured. LiveJournal's E4 sweeps T and the three schedules at
+#   8 threads with one work cap.
 # Proposal graph uses: RMAT for C1, C2 and scaling; soc-LiveJournal1 for C1, C2
 # and C3; a road graph as the contrast case for C1 and C2 (roadNet-CA, since
 # the DIMACS road graphs are no longer downloadable).
@@ -58,7 +60,7 @@ fi
 
 DATA=${PDC_DATA:-$HOME/pdc-data}
 MACHINE=${MACHINE:-m1}
-BIG_DELTA=32768   # W/8 for weights in [1, 2^18]; Orionet's default
+LJ_DELTA=4096     # W/64: fastest for every algorithm in the LiveJournal comparison sweep
 COMPARE=(--threads 1,4 --repeat 5 --timeout 1200)   # 20 min per setting, then "t.o." (paper: 10 s per query)
 COMPARE_DELTAS=4096,32768
 logical=$(nproc)
@@ -143,10 +145,10 @@ experiments rmat18 E1,E2,E3,E4,E5 auto --caps 20000
 validate rmat18
 # 4. soc-LiveJournal1 (proposal: C1, C2, C3), in two parts so each is published:
 #    E1/E2 at all three percentiles, then E3, E4 (8 threads: schedules x T) and E5.
-experiments lj E1,E2 "$BIG_DELTA"
-experiments lj:lj-batch E3,E4,E5 "$BIG_DELTA" --caps 20000 --e4-fixed-kernels bids --e4-threads "$logical"
+experiments lj E1,E2 "$LJ_DELTA"
+experiments lj:lj-batch E3,E4,E5 "$LJ_DELTA" --caps 20000 --e4-fixed-kernels bids --e4-threads "$logical"
 # 5. Road graph (proposal: contrast case for C1 and C2): E2 and E3.
-experiments roadca E2,E3 "$BIG_DELTA"
+experiments roadca E2,E3 auto
 validate roadca
 # Optional, only if time remains (stop with --stop otherwise).
 orionet lj p01,p99,unit-batch32 "$COMPARE_DELTAS" "${COMPARE[@]}"

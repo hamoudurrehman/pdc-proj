@@ -81,11 +81,13 @@ def main():
                     continue
             add(u, v)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w") as out:
+    partial = args.output.with_name(args.output.name + ".part")  # never leave a truncated graph
+    with partial.open("w") as out:
         out.write(f"# generated kind={args.kind} seed={args.seed} connected_augmentation={args.connected}\n")
         out.write(f"{n} {len(edges)}\n")
         for (u, v), weight in sorted(edges.items()):
             out.write(f"{u} {v} {weight}\n")
+    partial.replace(args.output)
     # Separate RNG means query selection is stable across graph representations.
     query_rng = random.Random(args.seed ^ 0x51455259)
     args.query_output.parent.mkdir(parents=True, exist_ok=True)
