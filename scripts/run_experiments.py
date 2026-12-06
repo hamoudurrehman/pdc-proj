@@ -133,12 +133,17 @@ def main():
         with command_log.open("w") as stream:
             process = subprocess.run(command, text=True, stdout=stream, stderr=subprocess.STDOUT)
         if process.returncode:
-            tail = "".join(command_log.read_text().splitlines(True)[-20:])
-            raise RuntimeError(f"Experiment failed: {shlex.join(command)}\n{tail}")
-        execution["completed"] += 1
+            # Keep going: one failed experiment must not cost the others.
+            tail = "".join(command_log.read_text().splitlines(True)[-5:])
+            print(f"FAILED experiment {index + 1}: {shlex.join(command)}\n{tail}", flush=True)
+            execution.setdefault("failed", []).append(dict(index=index + 1, log=command_log.name))
+        else:
+            execution["completed"] += 1
         log.write_text(json.dumps(execution, indent=2) + "\n")
-    execution["complete"] = not args.plan
+    execution["complete"] = not args.plan and not execution.get("failed")
     log.write_text(json.dumps(execution, indent=2) + "\n")
+    if execution.get("failed"):
+        sys.exit(f"{len(execution['failed'])} experiment(s) failed; see execution.json")
     print("Plan written" if args.plan else "PASS E1-E5 workflow" + (" (smoke configuration)" if args.smoke else ""))
 
 

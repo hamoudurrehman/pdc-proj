@@ -78,15 +78,23 @@ plt.rcParams.update({
 
 
 def load(path):
+    """JSON results with timed-out configurations ("t.o.") left out of records."""
     path = pathlib.Path(path)
-    return json.loads(path.read_text()) if path.exists() else None
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text())
+    if isinstance(data, dict) and "records" in data:
+        data["timed_out_records"] = [r for r in data["records"] if not r.get("median_seconds")]
+        data["records"] = [r for r in data["records"] if r.get("median_seconds")]
+    return data
 
 
 def write_table(path, rows):
     if not rows:
         return
+    fields = list(dict.fromkeys(key for row in rows for key in row))  # rows may differ (t.o.)
     with pathlib.Path(path).open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=fields, restval="")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -140,7 +148,8 @@ def plot_e1_e2(folder, out):
             best = best_by_threads(records, algorithm)
             xs = list(best)
             ms = [best[t]["median_seconds"] * 1e3 for t in xs]
-            speedup = [baseline["median_seconds"] / best[t]["median_seconds"] for t in xs]
+            base = baseline["median_seconds"] if baseline else float("nan")  # nan: baseline timed out
+            speedup = [base / best[t]["median_seconds"] for t in xs]
             efficiency = [s / t for s, t in zip(speedup, xs)]
             for ax, ys in zip(axes, [ms, speedup, efficiency]):
                 ax.plot(xs, ys, color=COLOR[algorithm], marker="o", label=LABEL[algorithm])
@@ -347,7 +356,10 @@ def machines(args):
         cpu = next((line.split(":", 1)[1].strip() for line in machine.splitlines() if line.startswith("Model name")),
                    data.get("cpu_model", folder.name))
         name = f"{folder.parent.name}: {cpu}" if folder.parent.name else cpu
-        baseline = next(r for r in data["records"] if r["algorithm"] == data["baseline_algorithm"])
+        baseline = next((r for r in data["records"] if r["algorithm"] == data["baseline_algorithm"]), None)
+        if baseline is None:
+            print(f"skip {folder}: sequential baseline timed out")
+            continue
         best = best_by_threads(data["records"], args.algorithm)
         xs = list(best)
         speedup = [baseline["median_seconds"] / best[t]["median_seconds"] for t in xs]
@@ -376,6 +388,8 @@ def orionet(args):
         data = load(path)
         for c in (data or {}).get("like_for_like", []):
             rows.append(dict(workload=path.stem, **c))
+    write_table(out / "orionet-like-for-like-all.csv", rows)  # includes timed-out pairings
+    rows = [r for r in rows if r.get("ratio_original_over_ours")]
     if not rows:
         sys.exit(f"No like_for_like comparisons in {folder}")
     write_table(out / "orionet-like-for-like.csv", rows)

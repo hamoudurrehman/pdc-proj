@@ -5,7 +5,9 @@ Example: python3 scripts/benchmark.py --graph /tmp/pdc.graph --queries /tmp/pdc.
     --threads 1,2,4,8 --deltas auto --output results/tuning.csv
 --deltas auto scales the sweep to the graph's largest weight (see pdc_common.py).
 The first case is verified against Dijkstra/BFS; every run of every later case
-is checked against those saved distances. No Python packages required.
+is checked against those saved distances. A configuration that exceeds
+--timeout is recorded as timed out ("t.o.") and the sweep continues.
+No Python packages required.
 """
 import argparse
 import csv
@@ -90,7 +92,16 @@ def main():
                            "--warmup", str(args.warmup), *oracle.flags(), "--json"]
                 if args.unit:
                     command.append("--unit")
-                process = subprocess.run(command, text=True, capture_output=True, env=env, timeout=args.timeout)
+                try:
+                    process = subprocess.run(command, text=True, capture_output=True, env=env, timeout=args.timeout)
+                except subprocess.TimeoutExpired:
+                    records.append(dict(algorithm=algorithm, batch_kernel=batch_kernel, threads=threads, delta=delta,
+                                        threshold=threshold, work_cap=cap, schedule=schedule, simd=simd, timed_out=True,
+                                        timeout_seconds=args.timeout, median_seconds=None, seconds=[], stats=[],
+                                        command=command))
+                    print(f"{algorithm:11} kernel={batch_kernel:8} p={threads:<2} delta={delta:<5} threshold={threshold:<6} "
+                          f"cap={cap:<7} t.o. (over {args.timeout}s)", flush=True)
+                    continue
                 if process.returncode:
                     raise RuntimeError(f"Benchmark failed: {command}\n{process.stderr}")
                 result = json.loads(process.stdout)
@@ -99,7 +110,7 @@ def main():
                     oracle.record(expected)
                 if result["distances"] != expected:
                     raise RuntimeError("Cross-algorithm correctness mismatch")
-                if baseline is None:
+                if baseline is None and algorithm == baseline_name:
                     baseline = result["median_seconds"]
                 for i, seconds in enumerate(result["seconds"]):
                     writer.writerow(dict(algorithm=algorithm, batch_kernel=batch_kernel, threads=threads, delta=delta, threshold=threshold,
@@ -110,18 +121,18 @@ def main():
                 result["command"] = command
                 result["simd"] = simd
                 result["baseline_algorithm"] = baseline_name
-                result["speedup_vs_reference"] = baseline / result["median_seconds"] if result["median_seconds"] else 0
-                result["relative_efficiency_vs_reference"] = result["speedup_vs_reference"] / threads
+                result["speedup_vs_reference"] = baseline / result["median_seconds"] if baseline and result["median_seconds"] else None
+                result["relative_efficiency_vs_reference"] = result["speedup_vs_reference"] / threads if result["speedup_vs_reference"] else None
                 result["queries_per_second"] = result["queries"] / result["median_seconds"] if result["median_seconds"] else 0
                 records.append(result)
-                speedup = baseline / result["median_seconds"] if result["median_seconds"] else 0
+                speedup = baseline / result["median_seconds"] if baseline and result["median_seconds"] else 0
                 print(f"{algorithm:11} kernel={batch_kernel:8} p={threads:<2} delta={delta:<5} threshold={threshold:<6} cap={cap:<7} "
                       f"{result['median_seconds']:.6f}s speedup_vs_{baseline_name}={speedup:.2f}x", flush=True)
     oracle.close()
     # Separate algorithmic gains from scaling the SAME algorithm on more workers.
     def key(record):
         return tuple(record[k] for k in ["algorithm", "batch_kernel", "delta", "threshold", "work_cap", "schedule", "simd"])
-    one_thread = {key(r): r["median_seconds"] for r in records if r["threads"] == 1}
+    one_thread = {key(r): r["median_seconds"] for r in records if r["threads"] == 1 and r["median_seconds"]}
     for record in records:
         if key(record) in one_thread and record["median_seconds"]:
             record["thread_speedup"] = one_thread[key(record)] / record["median_seconds"]
@@ -145,7 +156,10 @@ def main():
         metadata["cpu_model"] = next((line.split(":", 1)[1].strip() for line in cpuinfo.read_text().splitlines()
                                       if line.startswith("model name")), "unknown")
     args.output.with_suffix(".json").write_text(json.dumps(metadata, indent=2) + "\n")
-    fastest = min(records, key=lambda r: r["median_seconds"])
+    finished = [r for r in records if r["median_seconds"]]
+    if not finished:
+        raise SystemExit("Every configuration timed out")
+    fastest = min(finished, key=lambda r: r["median_seconds"])
     print(f"Fastest measured: {fastest['algorithm']}, kernel={fastest['batch_kernel']}, threads={fastest['threads']}, "
           f"median={fastest['median_seconds']:.6f}s; raw runs: {args.output}")
 

@@ -59,7 +59,7 @@ fi
 DATA=${PDC_DATA:-$HOME/pdc-data}
 MACHINE=${MACHINE:-m1}
 BIG_DELTA=32768   # W/8 for weights in [1, 2^18]; Orionet's default
-COMPARE=(--threads 1,4 --repeat 5)
+COMPARE=(--threads 1,4 --repeat 5 --timeout 1200)   # 20 min per setting, then "t.o." (paper: 10 s per query)
 COMPARE_DELTAS=4096,32768
 logical=$(nproc)
 THREADS=1
@@ -97,7 +97,9 @@ experiments() {  # experiments DATASET[:FOLDER] EXPERIMENTS DELTAS [extra run_ex
         python3 scripts/plot_results.py experiments "$out" || log "Plotting $out failed"
         publish "$out" "Add $MACHINE $2 results on $1 ($folder)"
     else
-        log "FAILED E-run on $1 (see $out/command-*.log)"
+        log "FAILED part of E-run on $1 (see $out/execution.json); publishing what finished"
+        python3 scripts/plot_results.py experiments "$out" || log "Plotting $out failed"
+        publish "$out" "Add $MACHINE $2 results on $1 ($folder; partial, see execution.json)"
     fi
 }
 

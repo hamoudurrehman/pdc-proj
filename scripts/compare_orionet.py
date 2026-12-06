@@ -23,6 +23,8 @@ Original kernels run with --upstream-range runtime-verified: inputs beyond
 Orionet's static uint32 bound (paper weights on large graphs) are admitted
 because every answer of every run is checked; records show the guard used.
 --deltas auto scales the sweep to the graph's largest weight.
+A setting that exceeds --timeout is recorded as timed out ("t.o.", as in the
+paper's tables) and the sweep continues; summaries use completed settings.
 """
 import argparse
 import csv
@@ -151,6 +153,10 @@ def main():
             if previous.get(key) != metadata.get(key):
                 parser.error(f"Cannot resume after changing {key}")
         for record in previous["records"]:
+            if record.get("timed_out"):
+                records.append(record)
+                completed.add(case_key(record))
+                continue
             if len(record["seconds"]) != args.repeat or len(record["command"]) == 0:
                 parser.error("Cannot resume with different repetitions")
             if record["affinity_cpus"] != cpus[:record["threads"]]:
@@ -177,7 +183,16 @@ def main():
         affinity = cpus[:workers]
         if hasattr(os, "sched_setaffinity"):
             command = ["taskset", "-c", ",".join(map(str, affinity)), *command]
-        process = subprocess.run(command, text=True, capture_output=True, env=dict(env, PARLAY_NUM_THREADS=str(workers)), timeout=args.timeout)
+        try:
+            process = subprocess.run(command, text=True, capture_output=True, env=dict(env, PARLAY_NUM_THREADS=str(workers)), timeout=args.timeout)
+        except subprocess.TimeoutExpired:
+            records.append(dict(algorithm=algorithm, threads=workers, delta=delta, upstream_step=step, simd_mode=simd,
+                timed_out=True, timeout_seconds=args.timeout, median_seconds=None, seconds=[], upstream_partitions=0,
+                affinity_cpus=affinity, command=command, distance_sha256=None))
+            args.output.write_text(json.dumps(metadata, indent=2) + "\n")
+            print(f"{index+1:2}/{len(tasks)} {algorithm:14} p={workers} delta={delta:<5} step={step:6} "
+                  f"t.o. (over {args.timeout}s for {args.warmup}+{args.repeat} runs)", flush=True)
+            continue
         if process.returncode:
             raise RuntimeError(f"Direct benchmark failed: {command}\n{process.stdout}\n{process.stderr}")
         record = json.loads(process.stdout)
@@ -200,7 +215,9 @@ def main():
         print(f"{index+1:2}/{len(tasks)} {algorithm:14} p={workers} delta={delta:<5} step={step:6} "
               f"median={record['median_seconds']*1000:.3f}ms verified", flush=True)
     oracle.close()
-    selection = [r for r in records if case_key(r) in set(tasks)]
+    selection = [r for r in records if case_key(r) in set(tasks) and not r.get("timed_out")]
+    metadata["timed_out"] = [dict(algorithm=r["algorithm"], threads=r["threads"], delta=r["delta"],
+                                  timeout_seconds=r["timeout_seconds"]) for r in records if r.get("timed_out")]
     def fastest(names, workers):
         found = [r for r in selection if r["threads"] == workers and r["algorithm"] in names]
         return min(found, key=lambda r: r["median_seconds"]) if found else None
@@ -209,6 +226,19 @@ def main():
         for workers in threads:
             ours, original = fastest(ours_names, workers), fastest(original_names, workers)
             if not ours or not original:
+                # Keep the pairing when one side only timed out: that is a result too.
+                timed = lambda names: [r for r in records if r.get("timed_out") and r["threads"] == workers
+                                       and r["algorithm"] in names]
+                if (ours or timed(ours_names)) and (original or timed(original_names)):
+                    comparisons.append(dict(comparison=label, threads=workers, uses_smt=workers > physical_cores,
+                        our_algorithm=ours["algorithm"] if ours else "t.o.",
+                        our_seconds=ours["median_seconds"] if ours else None,
+                        original_algorithm=original["algorithm"] if original else "t.o.",
+                        original_seconds=original["median_seconds"] if original else None,
+                        ratio_original_over_ours=None,
+                        note=("ours timed out at every Delta" if not ours else "original timed out at every Delta")
+                             + f" (limit {args.timeout}s per setting)"))
+                    print(f"{label:22} p={workers:<2} {comparisons[-1]['note']}", flush=True)
                 continue
             comparisons.append(dict(comparison=label, threads=workers, uses_smt=workers > physical_cores,
                 our_algorithm=ours["algorithm"], our_delta=ours["delta"], our_seconds=ours["median_seconds"],
