@@ -240,7 +240,7 @@ table.setup td small{color:var(--ink2);font-size:13.5px}
 <!-- 5. Results: single queries -->
 <section class="slide">
   <p class="kicker">Results · single queries</p>
-  <h2>C1 wins on every graph, mostly by scanning fewer edges</h2>
+  <h2>C1 wins in 8 of 9 cases, mostly by scanning fewer edges</h2>
   <div class="band" id="eqband"></div>
   <div class="grid" style="grid-template-columns:640px 1fr;gap:36px">
     <div>
@@ -263,7 +263,7 @@ table.setup td small{color:var(--ink2);font-size:13.5px}
 <!-- 6. Results: authors' code and batches -->
 <section class="slide">
   <p class="kicker">Results · the authors' code and batches</p>
-  <h2>C1 beats the authors' code; C2 wins only on social graphs</h2>
+  <h2 id="s6title">C1 beats the authors' code; C2 and C3 add far less</h2>
   <div class="grid" style="grid-template-columns:600px 1fr;gap:40px">
     <div>
       <h3>Same laptop, same queries: authors' code vs ours</h3>
@@ -274,8 +274,8 @@ table.setup td small{color:var(--ink2);font-size:13.5px}
     <div>
       <h3>C2: speedup over sequential BFS</h3>
       <p class="find" id="c2find"></p>
-      <div class="legend"><span><i style="background:var(--ours)"></i>C2 (ours)</span><span><i style="background:var(--other)"></i>MS-BFS, one-way</span></div>
-      <svg id="c2" width="500" height="196" role="img" aria-label="C2 speedup over BFS"></svg>
+      <div class="legend"><span><i style="background:var(--ours)"></i>C2 (ours)</span><span><i style="background:var(--other)"></i>MS-BFS, one-way batch</span><span><i style="background:var(--ref)"></i>sequential bidirectional</span></div>
+      <svg id="c2" width="500" height="214" role="img" aria-label="C2 speedup over BFS"></svg>
       <h3 style="margin-top:14px">C3: LiveJournal, 64 queries, 8 threads</h3>
       <p class="find" id="c3find"></p>
       <div id="c3"></div>
@@ -414,7 +414,7 @@ $('tiles').innerHTML = [
 {
   const v = D.validation;
   $('checks').innerHTML = [
-    [comma(v.sanitizers.core_distance_checks), 'test distances match Floyd–Warshall, 1 to 8 threads', ''],
+    [comma(v.sanitizers.core_distance_checks), 'test distances checked against Floyd–Warshall or BFS, 1 to 8 threads', ''],
     [D.unverified === 0 ? '0' : String(D.unverified), 'timed runs with a wrong answer; every run checked against Dijkstra / BFS', 'ok'],
     ['Clean', 'AddressSanitizer, UBSan and ThreadSanitizer (Archer)', 'ok']
   ].map(([n, l, c]) => `<div><div class="v ${c}">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
@@ -522,18 +522,24 @@ $('orfind').innerHTML = `Their BiDS beats our BiDS by <b>${fX(origVsOurs[0])}–
   $('orio').setAttribute('viewBox', `0 0 ${W} ${y0 + 46}`); $('orio').setAttribute('height', y0 + 46);
   $('orio').innerHTML = grid + body;
 }
-$('c2find').innerHTML = `<b>${Math.round(c2lo)}–${Math.round(c2hi)}×</b> faster on low-diameter graphs; <b>${fX1(1 / c2road)} slower</b> on roads (≈700 levels, each sweeping every vertex). Best configuration.`;
+const chk = (g, a, t) => D.c2check.find(r => r.graph === g && r.algorithm === a && (t == null || r.threads === t));
+const bfs32 = g => D.e3.find(r => r.machine === 'i7' && r.graph === g && String(r.batch) === '32' && r.algorithm === 'bfs' && r.threads === 1).median_ms / 1000;
+const biOverBfs = g => bfs32(g) / chk(g, 'bidijkstra').seconds;
+const c2OverBi = ['rmat18', 'lj'].map(g => chk(g, 'bidijkstra').seconds / chk(g, 'bitbfs', 8).seconds);
+$('s6title').textContent = `C1 beats the authors' code; C2 adds ${c2OverBi[1].toFixed(1)}–${c2OverBi[0].toFixed(1)}×, C3 nothing`;
+$('c2find').innerHTML = `${Math.round(c2lo)}–${Math.round(c2hi)}× over one-way BFS, but a sequential bidirectional search already gets ~${Math.round(Math.min(biOverBfs('rmat18'), biOverBfs('lj')))}×: <b>C2 adds only ${c2OverBi[1].toFixed(1)}–${c2OverBi[0].toFixed(1)}×</b>. <b>${fX1(1 / c2road)} slower</b> than BFS on roads.`;
 {
   const rows = [['i7', 'rmat18'], ['i5', 'rmat18'], ['i7', 'lj'], ['i7', 'roadca']];
-  const W = 500, lw = 178, rp = 58, rh = 40, bh = 11;
+  const W = 500, lw = 178, rp = 58, rh = 46, bh = 10;
   const dom = [0.1, 300], X = logS(dom[0], dom[1], lw, W - rp), x1 = X(1);
   let h = '';
   [0.1, 1, 10, 100].forEach(t => { h += `<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${rows.length * rh}" stroke="${C.rule}"/><text x="${X(t)}" y="${rows.length * rh + 18}" text-anchor="middle">${t}×</text>`; });
   rows.forEach(([m, g], i) => {
     const y = i * rh + 7;
-    h += `<text x="0" y="${y + 12}" class="k">${G[g]}</text><text x="0" y="${y + 29}" style="font-size:13px">${M[m]}</text>`;
-    [['bitbfs', C.ours, 0], ['msbfs', C.other, bh + 3]].forEach(([a, c, dy]) => {
-      const v = e3best(m, g, a), xv = X(v);
+    h += `<text x="0" y="${y + 14}" class="k">${G[g]}</text><text x="0" y="${y + 31}" style="font-size:13px">${M[m]}</text>`;
+    [['bitbfs', C.ours, 0], ['msbfs', C.other, bh + 3], ['bidir', C.ref, 2 * (bh + 3)]].forEach(([a, c, dy]) => {
+      if (a === 'bidir' && (m !== 'i7' || g === 'roadca')) return;
+      const v = a === 'bidir' ? biOverBfs(g) : e3best(m, g, a), xv = X(v);
       const x = Math.min(xv, x1), w = Math.abs(xv - x1);
       h += `<rect x="${x}" y="${y + dy}" width="${Math.max(w, 1)}" height="${bh}" rx="3" fill="${c}"/>`;
       h += `<text x="${v >= 1 ? xv + 6 : xv - 6}" y="${y + dy + 10}" ${v >= 1 ? '' : 'text-anchor="end"'} style="font-size:13px" class="${a === 'bitbfs' ? 'k' : ''}">${fX1(v)}</text>`;
@@ -558,12 +564,12 @@ $('c2find').innerHTML = `<b>${Math.round(c2lo)}–${Math.round(c2hi)}×</b> fast
   const road = ['p01', 'p50', 'p99'].map(p => e1('i7', 'roadca', p, 'balanced', 8).speedup_vs_sequential);
   const ad = D.e4.filter(r => r.policy === 'adaptive');
   $('lims').innerHTML = [
-    [fX(ljSelf), 'Threads add little', `All that 8 threads add to C1 on LiveJournal: only ${comma(c.parallel_rounds)} of ${comma(c.rounds)} rounds are big enough to run in parallel.`, 'Measure on a many-core server'],
+    [fX(ljSelf), 'Threads add little', `All that 8 threads add to C1 on LiveJournal. In a profiled 32-query batch only ${comma(c.parallel_rounds)} of ${comma(c.rounds)} rounds were big enough to run in parallel.`, 'Measure on a many-core server'],
     [`${Math.min(...road).toFixed(1)}–${Math.max(...road).toFixed(1)}×`, 'Road networks', `C1's gain on roadNet-CA: no hubs to avoid. C2 is ${fX1(1 / c2road)} slower than BFS there.`, 'Sparse frontier for C2'],
     [`${Math.min(...ad.map(r => r.deferred))} / 64`, "C3's cap was too small", 'Queries deferred in every C3 run, so each one was restarted. A useful cap is 20–200× larger.', 'Set the cap from sample queries'],
     [`${origVsOurs[0].toFixed(1)}–${origVsOurs[1].toFixed(1)}×`, 'Their engineering is better', "How much faster the authors' BiDS is than ours: 32-bit distances, local queues, work stealing.", "Move C1's rule into their framework"]
   ].map(([v, h, p, f]) => `<div class="lim"><div class="v">${esc(v)}</div><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="fix">Next: ${esc(f)}</div></div>`).join('');
-  $('concl').innerHTML = `<p>C1 is the fastest method on all three graphs, <em>${range(...c1VsOrig)}</em> faster than the authors' own BiDS on LiveJournal, with every answer verified.</p><div class="next"><b>Why:</b> it scans ${fX1(ljWork)} fewer edges than sequential BiDijkstra on LiveJournal; threads add the last ${fX(ljSelf)}.</div>`;
+  $('concl').innerHTML = `<p>C1 is the fastest method in 8 of 9 graph and distance classes, <em>${range(...c1VsOrig)}</em> faster than the authors' own BiDS on LiveJournal, with every answer verified.</p><div class="next"><b>Why:</b> it scans ${fX1(ljWork)} fewer edges than sequential BiDijkstra on LiveJournal; threads add the last ${fX(ljSelf)}.</div>`;
 }
 }
 </script>

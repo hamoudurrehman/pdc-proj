@@ -306,7 +306,7 @@ B[fwd] = {0: s}; B[bwd] = {0: t}; μ = ∞
  <figcaption id="f2-cap"></figcaption>
 </figure>
 <div class="scroll"><table class="t" id="t-self"></table></div>
-<p class="tcap" style="margin-top:-6px">Table 1. Self-relative speedup <i>T</i><sub>1</sub>/<i>T</i><sub>P</sub> of each algorithm's own code, median over p01/p50/p99.</p>
+<p class="tcap" style="margin-top:-6px">Table 1. Self-relative speedup <i>T</i><sub>1</sub>/<i>T</i><sub>P</sub> of each algorithm's own code, median over p01/p50/p99, followed by parallel efficiency <i>E</i> = (<i>T</i><sub>1</sub>/<i>T</i><sub>P</sub>)/<i>P</i>.</p>
 <p id="e1-text"></p>
 
 <h3>6.2 E2: work, measured as edges scanned (Figure 1, right)</h3>
@@ -356,7 +356,7 @@ B[fwd] = {0: s}; B[bwd] = {0: t}; μ = ∞
  <div class="legend"><span style="color:var(--p1)"><i class="dot"></i>Relaxation (edge scans, CAS updates)</span><span style="color:var(--p2)"><i class="dot"></i>Merge (frontier merge or bitset commit)</span></div>
  <div id="f7-bars"></div>
  <div class="tview" id="f7-table" hidden></div>
- <figcaption>Share of profiled time per phase in one profiled run over the 32-query batch: 8 threads on the i7, 16 on the i5; Δ = 2<sup>15</sup> on RMAT-18 and 2<sup>12</sup> on LiveJournal. C3 runs with a 64-edge cap here so that every query takes the deferred path. Labels give parallel rounds out of all rounds and the median frontier per round.</figcaption>
+ <figcaption>Share of profiled time per phase in one profiled run over the 32-query batch, 8 threads on the i7 (the i5 profile is in Appendix A.4); Δ = 2<sup>15</sup> on RMAT-18 and 2<sup>12</sup> on LiveJournal. C3 runs with a 64-edge cap here so that every query takes the deferred path. Labels give parallel rounds out of all rounds and the median frontier per round.</figcaption>
 </figure>
 <p id="e5-text"></p>
 
@@ -663,7 +663,7 @@ function drawF2() {
     series: algs.map(a => ({label: A[a].s, c: A[a].c, pts: e1all(m, g, p, a).map(r => [r.threads, val(r, a, p)])})),
     ref: metric === 'time' ? {y: ms(m, g, p, 'bidijkstra', 1), label: 'BiDijkstra, 1 thread'} : metric === 'speedup' ? {y: 1, label: 'BiDijkstra'} : null}));
   const fmt = metric === 'time' ? fMs : v => fX(v);
-  mount2('f2-fig', (el, W) => lineChart(el, W, {panels, xs, yLog: metric !== 'self', yMax: metric === 'self' ? Math.max(...xs) : null, ideal: metric === 'self', yFmt: fmt, yTick: metric === 'time' ? tMs : tX, label: 'Thread scaling', height: PRINT ? 146 : 250, minPanel: PRINT ? 220 : 250}));
+  mount2('f2-fig', (el, W) => lineChart(el, W, {panels, xs, yLog: metric !== 'self', yMax: metric === 'self' ? Math.max(...xs) : null, ideal: metric === 'self', yFmt: fmt, yTick: metric === 'time' ? tMs : tX, label: 'Thread scaling', height: PRINT ? 128 : 250, minPanel: PRINT ? 220 : 250}));
   $('f2-title').textContent = metric === 'time' ? `Figure 2. ${G[g]} on the ${M[m]}: time for 20 queries as threads increase` : metric === 'speedup' ? `Figure 2. ${G[g]} on the ${M[m]}: speedup over sequential BiDijkstra` : `Figure 2. ${G[g]} on the ${M[m]}: each algorithm against its own 1-thread time`;
   $('f2-cap').textContent = (metric === 'self' ? 'Linear scale; the dotted diagonal is ideal scaling. ' : 'Log scale. ') + `Each point is the median of 5 timed runs at the faster of Δ = 2^12 and 2^15. ${m === 'i5' ? 'The i5 has 6 performance and 4 efficiency cores; 16 threads adds SMT siblings and the slower cores. ' : 'The i7 has 4 cores; 8 threads uses hyper-threading. '}${g === 'roadca' ? 'roadNet-CA was measured on 1 and 8 threads at Δ = 2^15; ET was not run on it. ' : ''}Use the buttons to switch graph, machine and measure.`;
   legend('f2-legend', algs, metric === 'self' ? '' : `<span style="color:var(--ref)"><i class="dash"></i><span style="color:var(--ink2)">Sequential BiDijkstra</span></span>`);
@@ -683,7 +683,7 @@ onState.f2 = drawF2; drawF2();
 }
 {
   const cfgs = [['i7', 'rmat18', 8], ['i5', 'rmat18', 8], ['i5', 'rmat18', 16], ['i7', 'lj', 8], ['i7', 'roadca', 8]];
-  const rows = cfgs.map(([m, g, t]) => [`${G[g]}, ${M[m]}`, t, ...PAR.map(a => e1(m, g, 'p50', a, t) ? fX(med(PCT.map(p => self(m, g, p, a, t)))) : '–')]);
+  const rows = cfgs.map(([m, g, t]) => [`${G[g]}, ${M[m]}`, t, ...PAR.map(a => { if (!e1(m, g, 'p50', a, t)) return '–'; const s = med(PCT.map(p => self(m, g, p, a, t))); return `${fX(s)} · ${Math.round(s / t * 100)}%`; })]);
   $('t-self').innerHTML = '<tr><th>Graph, machine</th><th class="n">Threads</th>' + PAR.map(a => `<th class="n">${A[a].s}</th>`).join('') + '</tr>' + rows.map(r => '<tr>' + r.map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('') + '</tr>').join('');
 }
 const rmSelf = PCT.flatMap(p => PAR.map(a => self('i7', 'rmat18', p, a, 8)));
@@ -747,9 +747,9 @@ function drawF5() {
   const {batch: b, simd: s} = state.f5;
   const xsAll = [1, 2, 4, 8, 16];
   const panels = E3P.map(([m, g]) => ({title: `${G[g]}, ${M[m]}`, series: ['msbfs', 'bitbfs'].map(a => ({label: A[a].s, c: A[a].c, pts: e3(m, g, b, a, s).map(r => [r.threads, r.speedup_vs_sequential_bfs])})), ref: {y: 1, label: 'sequential BFS'}}));
-  mount2('f5-fig', (el, W) => lineChart(el, W, {panels, xs: xsAll, yLog: true, yFmt: v => fX(v), yTick: tX, label: 'C2 speedup over BFS', height: PRINT ? 112 : 230, minPanel: PRINT ? 300 : 270}));
+  mount2('f5-fig', (el, W) => lineChart(el, W, {panels, xs: xsAll, yLog: true, yFmt: v => fX(v), yTick: tX, label: 'C2 speedup over BFS', height: PRINT ? 100 : 230, minPanel: PRINT ? 300 : 270}));
   legend('f5-legend', ['msbfs', 'bitbfs'], `<span style="color:var(--ref)"><i class="dash"></i><span style="color:var(--ink2)">Sequential BFS = 1×</span></span>`);
-  $('f5-cap').textContent = `Speedup over sequential BFS (one query at a time, stopping at the target) for a batch of ${b} unit-weight queries with the ${s === 'avx2' ? 'AVX2' : 'scalar'} commit, log scale. roadNet-CA was measured on 1 and 8 threads. Switch batch size and SIMD mode with the buttons.`;
+  $('f5-cap').textContent = `Speedup over sequential one-way BFS (one query at a time, stopping at the target) for a batch of ${b} unit-weight queries with the ${s === 'avx2' ? 'AVX2' : 'scalar'} commit, log scale. roadNet-CA was measured on 1 and 8 threads. Switch batch size and SIMD mode with the buttons.`;
   refreshTable('f5');
 }
 tables.f5 = () => { const {batch: b, simd: s} = state.f5; return table(['Graph, machine', 'Method', '1', '2', '4', '8', '16', 'Best vs BFS'], E3P.flatMap(([m, g]) => ['bfs', 'msbfs', 'bitbfs'].map(a => { const rs = e3(m, g, b, a, s); return [`${G[g]}, ${M[m]}`, A[a].s, ...[1, 2, 4, 8, 16].map(t => { const r = rs.find(r => r.threads === t); return r ? fMs(r.median_ms) : ''; }), fX(Math.max(...rs.map(r => r.speedup_vs_sequential_bfs)))]; })), i => i > 1); };
@@ -759,11 +759,13 @@ onState.f5 = drawF5; drawF5();
   const one = (m, g, b, a, s, t) => e3(m, g, b, a, s).find(r => r.threads === t);
   const simdGain = g => one('i7', g, 64, 'bitbfs', 'scalar', 1).median_ms / one('i7', g, 64, 'bitbfs', 'avx2', 1).median_ms;
   const lv = (m, g) => (D.e5.find(r => r.machine === m && r.graph === g && r.algorithm === 'bitbfs') || {}).rounds;
+  const chk = (g, a, t) => D.c2check.find(r => r.graph === g && r.algorithm === a && (t == null || r.threads === t));
+  const c2bi = ['rmat18', 'lj'].map(g => chk(g, 'bidijkstra').seconds / chk(g, 'bitbfs', 8).seconds);
   {
     const lo = Math.min(best('i7', 'lj'), best('i7', 'rmat18')), hi = best('i5', 'rmat18'), road = best('i7', 'roadca');
-    $('f5-title').textContent = `Figure 4. C2 is ${fX(lo)}–${fX(hi)} faster than sequential BFS on low-diameter graphs and at best ${fX(1 / road)} slower on the road network`;
+    $('f5-title').textContent = `Figure 4. C2 is ${fX(lo)}–${fX(hi)} faster than one-way sequential BFS on low-diameter graphs, but only ${fX(Math.min(...c2bi))}–${fX(Math.max(...c2bi))} faster than sequential bidirectional search, and at best ${fX(1 / road)} slower on the road network`;
   }
-  $('e3-text').innerHTML = `On RMAT-18 and LiveJournal C2 is ${fX(Math.min(best('i7', 'lj'), best('i7', 'rmat18')))}–${fX(best('i5', 'rmat18'))} faster than sequential BFS and ${fX(one('i7', 'rmat18', 64, 'msbfs', 'avx2', 1).median_ms / one('i7', 'rmat18', 64, 'bitbfs', 'avx2', 1).median_ms)} faster than one-way MS-BFS on RMAT-18 at one thread: bidirectional levels meet within a few hops (${lv('i7', 'rmat18')} levels on RMAT-18, ${lv('i7', 'lj')} on LiveJournal) and 32 queries share every edge scan. Threads add little (LiveJournal, 64 queries: ${fMs(one('i7', 'lj', 64, 'bitbfs', 'avx2', 1).median_ms)} at 1 thread, ${fMs(one('i7', 'lj', 64, 'bitbfs', 'avx2', 8).median_ms)} at 8) and AVX2 only ${fX(Math.min(simdGain('rmat18'), simdGain('lj')))}–${fX(Math.max(simdGain('rmat18'), simdGain('lj')))}. The reason is that every level sweeps all <i>n</i> vertex words three times, two of them serially, whatever the frontier size; on LiveJournal these sweeps already outweigh the edge scans. On roadNet-CA each 32-query group needs about 700 levels, so the memory-bound sweeps take over 85% of the time and C2 is ${fX(1 / one('i7', 'roadca', 64, 'bitbfs', 'avx2', 1).speedup_vs_sequential_bfs)} slower than BFS, and slower still at 8 threads, where idle OpenMP threads spin through the serial sweeps. Fusing the sweeps into the parallel commit, or a sparse frontier for small levels, would fix this.`;
+  $('e3-text').innerHTML = `On RMAT-18 and LiveJournal C2 is ${fX(Math.min(best('i7', 'lj'), best('i7', 'rmat18')))}–${fX(best('i5', 'rmat18'))} faster than sequential BFS and ${fX(one('i7', 'rmat18', 64, 'msbfs', 'avx2', 1).median_ms / one('i7', 'rmat18', 64, 'bitbfs', 'avx2', 1).median_ms)} faster than one-way MS-BFS on RMAT-18 at one thread: bidirectional levels meet within a few hops (${lv('i7', 'rmat18')} levels on RMAT-18, ${lv('i7', 'lj')} on LiveJournal) and 32 queries share every edge scan. Threads add little (LiveJournal, 64 queries: ${fMs(one('i7', 'lj', 64, 'bitbfs', 'avx2', 1).median_ms)} at 1 thread, ${fMs(one('i7', 'lj', 64, 'bitbfs', 'avx2', 8).median_ms)} at 8) and AVX2 only ${fX(Math.min(simdGain('rmat18'), simdGain('lj')))}–${fX(Math.max(simdGain('rmat18'), simdGain('lj')))}. The reason is that every level sweeps all <i>n</i> vertex words three times, two of them serially, whatever the frontier size; on LiveJournal these sweeps already outweigh the edge scans. On roadNet-CA each 32-query group needs about 700 levels, so the memory-bound sweeps take over 85% of the time and C2 is ${fX(1 / one('i7', 'roadca', 64, 'bitbfs', 'avx2', 1).speedup_vs_sequential_bfs)} slower than BFS, and slower still at 8 threads, where idle OpenMP threads spin through the serial sweeps. Fusing the sweeps into the parallel commit, or a sparse frontier for small levels, would fix this. The BFS baseline is one-way, so most of C2's gain comes from searching both ends: against sequential bidirectional Dijkstra on the same 32 queries, C2 at 8 threads is only ${fX(c2bi[0])} faster on RMAT-18 and ${fX(c2bi[1])} on LiveJournal.`;
 }
 
 /* ---------- Figure 6: C3 ---------- */
@@ -773,7 +775,7 @@ function drawF6(el, W) {
   const xs = [1, 2, 4, 8];
   const series = ['inter', 'intra', 'adaptive'].map(p => ({label: A[p].s, c: A[p].c, pts: xs.map(t => { const r = bestQ(e4('rmat18', p, null, t)); return r ? [t, r.qps] : null; }).filter(Boolean)}));
   const serial = bestQ(e4('rmat18', 'serial', null, 1));
-  lineChart(el, W, {panels: [{title: 'RMAT-18, 64 queries', series, ref: {y: serial.qps, label: 'sequential'}}], xs, yLog: false, yFmt: (v, full) => full ? v.toFixed(1) + ' q/s' : v.toFixed(0), label: 'Batch policies', height: PRINT ? 138 : 250, refEnd: true, minPanel: 200});
+  lineChart(el, W, {panels: [{title: 'RMAT-18, 64 queries', series, ref: {y: serial.qps, label: 'sequential'}}], xs, yLog: false, yFmt: (v, full) => full ? v.toFixed(1) + ' q/s' : v.toFixed(0), label: 'Batch policies', height: PRINT ? 118 : 250, refEnd: true, minPanel: 200});
 }
 mount('f6-fig', drawF6);
 legend('f6-legend', ['inter', 'intra', 'adaptive'], `<span style="color:var(--ref)"><i class="dash"></i><span style="color:var(--ink2)">Sequential BiDijkstra</span></span>`);
@@ -787,16 +789,15 @@ tables.f6 = () => table(['Graph', 'Policy', 'Kernel', 'Threads', 'Schedule', 'Th
 {
   const r8 = p => bestQ(e4('rmat18', p, null, 8)), r4 = p => bestQ(e4('rmat18', p, null, 4)), l8 = p => bestQ(e4('lj', p, null, 8));
   const ser = bestQ(e4('rmat18', 'serial', null, 1));
-  const ljAd = e4('lj', 'adaptive', null, 8).map(r => r.seconds);
   const perQ = bestQ(e4('rmat18', 'bidijkstra', null, 1)).edges / 64, perQlj = l8('inter').edges / 64;
   const allDeferred = D.e4.filter(r => r.policy === 'adaptive').every(r => r.deferred === 64);
-  $('e4-text').innerHTML = `With 64 independent queries, inter keeps every thread busy without a barrier per round: on RMAT-18 it reaches ${r4('inter').qps.toFixed(1)} queries/s at 4 threads (${fX(r4('inter').qps / ser.qps)} the sequential rate), and on LiveJournal ${l8('inter').qps.toFixed(0)} against ${l8('intra').qps.toFixed(0)} for intra. C3 did not help because of a parameter we set badly: ${allDeferred ? 'in every run all 64 queries exceeded' : 'most queries exceeded'} the 20,000-edge cap, so C3 always reran every query with all threads after wasting the capped prefix. A typical query scans about ${fN(perQ)} edges with BiDijkstra on RMAT-18 and ${fN(perQlj)} with C1 on LiveJournal, so a useful cap would be 20–200× larger. Schedule and threshold change C3's LiveJournal time by only ${Math.round((Math.max(...ljAd) / Math.min(...ljAd) - 1) * 100)}%. The RMAT-18 runs used Δ = 2<sup>15</sup>, where C1 and BiDS scan 1.1–5× more edges than at 2<sup>12</sup>, so they understate intra and C3 on that graph.`;
+  $('e4-text').innerHTML = `With 64 independent queries, inter keeps every thread busy without a barrier per round: on RMAT-18 it reaches ${r4('inter').qps.toFixed(1)} queries/s at 4 threads (${fX(r4('inter').qps / ser.qps)} the sequential rate), and on LiveJournal ${l8('inter').qps.toFixed(0)} against ${l8('intra').qps.toFixed(0)} for intra. C3 did not help because of a parameter we set badly: ${allDeferred ? 'in every run all 64 queries exceeded' : 'most queries exceeded'} the 20,000-edge cap, so C3 always reran every query with all threads after wasting the capped prefix. A typical query scans about ${fN(perQ)} edges with BiDijkstra on RMAT-18 and ${fN(perQlj)} with C1 on LiveJournal, so a useful cap would be 20–200× larger. The RMAT-18 runs used Δ = 2<sup>15</sup>, where C1 and BiDS scan 1.1–5× more edges than at 2<sup>12</sup>, so they understate intra and C3 on that graph.`;
 }
 
 /* ---------- Figure 7: E5 ---------- */
 const E5P = [['i7', 'rmat18'], ['i5', 'rmat18'], ['i7', 'lj']];
 const e5name = {bids: 'BiDS', balanced: 'C1', adaptive: 'C3', bitbfs: 'C2'};
-$('f7-bars').innerHTML = '<div class="bars">' + E5P.map(([m, g]) => `<div class="grp">${esc(G[g] + ', ' + M[m])}</div>` + D.e5.filter(r => r.machine === m && r.graph === g).map(r => {
+$('f7-bars').innerHTML = '<div class="bars">' + (PRINT ? E5P.filter(([m]) => m === 'i7') : E5P).map(([m, g]) => `<div class="grp">${esc(G[g] + ', ' + M[m])}</div>` + D.e5.filter(r => r.machine === m && r.graph === g).map(r => {
   const tot = r.relaxation_seconds + r.merge_seconds, a = r.relaxation_seconds / tot * 100;
   const t = `${e5name[r.algorithm]}: ${r.rounds} rounds, ${r.parallel_rounds} parallel\nmedian frontier ${comma(r.median_frontier_edges)} edges, max ${comma(r.max_frontier_edges)}\nrelaxation ${fS(r.relaxation_seconds)}, merge ${fS(r.merge_seconds)}`;
   return `<div class="lab">${esc(e5name[r.algorithm])} <small>${r.parallel_rounds}/${r.rounds} parallel rounds, median frontier ${esc(fN(r.median_frontier_edges))}</small></div><div class="trk" data-t="${esc(t)}"><div style="width:${a.toFixed(1)}%;background:var(--p1)"></div><div style="width:${(100 - a).toFixed(1)}%;background:var(--p2)"></div></div><div class="val">${(100 - a).toFixed(1)}% merge</div>`;
@@ -805,16 +806,16 @@ tables.f7 = () => table(['Graph, machine', 'Method', 'Rounds', 'Parallel', 'Medi
 {
   const f = (m, g, a) => D.e5.find(r => r.machine === m && r.graph === g && r.algorithm === a);
   const b = f('i7', 'lj', 'bids'), c = f('i7', 'lj', 'balanced'), x = f('i7', 'lj', 'bitbfs');
-  $('e5-text').innerHTML = `Weighted searches spend their time relaxing edges, with compare-and-swap updates to a distance array far larger than the cache, so four cores are bounded by memory traffic, not by the cheap merge. C1 on LiveJournal shows a second limit: its median frontier is ${comma(c.median_frontier_edges)} edges against ${comma(b.median_frontier_edges)} for BiDS, so only ${c.parallel_rounds} of its ${c.rounds} rounds reach the 2,048-edge threshold and run in parallel. The serial rest caps its thread speedup at ${fX(ljSelf)} (Amdahl's law), while its total relaxation time is ${fS(c.relaxation_seconds)} against ${fS(b.relaxation_seconds)}. For C2 the profile covers only the parallel parts, and on LiveJournal the commit sweep already outweighs the edge scans (${fS(x.merge_seconds)} against ${fS(x.relaxation_seconds)}).`;
+  $('e5-text').innerHTML = `Weighted searches spend their time relaxing edges, with compare-and-swap updates to a distance array far larger than the cache, so four cores are bounded by memory traffic, not by the cheap merge. C1 on LiveJournal shows a second limit: its median frontier is ${comma(c.median_frontier_edges)} edges against ${comma(b.median_frontier_edges)} for BiDS, so only ${c.parallel_rounds} of its ${c.rounds} rounds reach the 2,048-edge threshold and run in parallel. The serial rest caps its thread speedup at ${fX(ljSelf)} (Amdahl's law), while its total relaxation time is ${fS(c.relaxation_seconds)} against ${fS(b.relaxation_seconds)}.`;
 }
 
 /* ---------- limitations & conclusion ---------- */
 $('limits').innerHTML = [
   `C1's speedups are mostly algorithmic (own thread scaling ${fX(ljSelf)} on LiveJournal, about 1× on roadNet-CA), and our BiDS is ${fX(origVsOurs[0])}–${fX(origVsOurs[1])} slower than the authors', which flatters C1 against our BiDS by that factor (Figure 3 compares C1 with theirs).`,
-  'C2 sweeps all vertices at every level, two sweeps serially, so it loses to BFS on high-diameter graphs; C3 deferred every query because its 20,000-edge cap was far too small, and RMAT-18 E4 used Δ = 2^15, not C1\'s best Δ there.',
+  `C2 gains only 2–3× over sequential bidirectional search, and its full-vertex sweeps lose to BFS on high-diameter graphs; C3 deferred every query because its 20,000-edge cap was far too small, and RMAT-18 E4 used Δ = 2^15, not C1's best Δ there.`,
   'Two laptops with turbo and thermal limits, one under WSL 2 with hybrid cores (16-thread results are noisy); only two Δ values; RMAT at scale 18 only; the Orionet comparison covers LiveJournal p50 and one 32-query batch on 1 and 4 threads.'
 ].map(t => `<li>${esc(t)}</li>`).join('');
-$('concl').textContent = `We rebuilt the paper's parallel ET and BiDS in OpenMP, verified every answer, and measured them on two laptops and three graphs. On a laptop the paper's BiDS barely beats sequential bidirectional Dijkstra, because Δ-stepping does several times more edge work that the threads must first repay. C1 lets each direction advance at its own pace, expands the cheaper side and stops on an exact radius-sum rule; it is the fastest method on all three graphs and ${fX(c1VsOrig4)} faster than the authors' own BiDS on LiveJournal, mainly because it scans ${fX(ljWork)} fewer edges. C2 wins on social graphs and loses on road networks because of its dense level sweeps, and C3 did not pay off with our work cap. Next: a sparse frontier for C2, a per-query work estimate for C3's cap, and C1's side rule inside the authors' ParlayLib framework.`;
+$('concl').textContent = `We rebuilt the paper's ET and BiDS in OpenMP, verified every answer, and measured them on two laptops and three graphs. On a laptop the paper's BiDS barely beats sequential bidirectional Dijkstra, because Δ-stepping adds edge work. C1 expands the cheaper side and stops on an exact radius-sum rule; it is fastest in 8 of 9 graph and distance classes and ${fX(c1VsOrig4)} faster than the authors' BiDS, mainly because it scans ${fX(ljWork)} fewer edges. C2 adds only 2–3× over sequential bidirectional search and C3 did not pay off; a sparse frontier and a data-driven cap are next.`;
 
 /* ---------- correctness numbers ---------- */
 $('core-checks').textContent = $('core-checks2').textContent = comma(D.validation.sanitizers.core_distance_checks);

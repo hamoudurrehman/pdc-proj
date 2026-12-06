@@ -90,6 +90,23 @@ def orionet_rows():
     return rows, timeouts
 
 
+def c2_check_rows():
+    """Sequential bidirectional Dijkstra vs C2 on the same unit-weight 32-query batches (i7)."""
+    rows = []
+    for graph in ("rmat18", "lj"):
+        path = RESULTS / "m1" / "c2-bidir-check" / f"{graph}-batch32.csv"
+        if not path.exists():
+            sys.exit(f"missing {path}")
+        groups = {}
+        for row in read_csv(path):
+            groups.setdefault((row["algorithm"], row["threads"]), []).append(row)
+        for (algorithm, threads), runs in sorted(groups.items()):
+            rows.append({"machine": "i7", "graph": graph, "batch": 32, "algorithm": algorithm,
+                         "threads": threads, "seconds": statistics.median(r["seconds"] for r in runs),
+                         "edges": runs[0]["edges_scanned"]})
+    return rows
+
+
 def validation():
     out = {}
     for kind in ("weighted", "unit"):
@@ -119,7 +136,7 @@ def build_data():
     orionet, timeouts = orionet_rows()
     return {"e1": tagged(E1_SOURCES, "E1-E2.csv"), "e3": tagged(E3_SOURCES, "E3.csv"),
             "e4": e4_rows(), "e5": tagged(E5_SOURCES, "E5.csv"), "orionet": orionet,
-            "orionet_timeouts": timeouts, "validation": validation(),
+            "orionet_timeouts": timeouts, "c2check": c2_check_rows(), "validation": validation(),
             "unverified": unverified_runs()}
 
 

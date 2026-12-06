@@ -1,0 +1,16 @@
+algorithm,batch_kernel,threads,delta,threshold,work_cap,schedule,simd,avx2,run,seconds,edges_scanned,vertices_expanded,rounds,parallel_rounds,deferred_queries
+bidijkstra,bids,1,1,2048,20000,dynamic,scalar,False,0,0.631426659,25104955,241317,0,0,0
+bidijkstra,bids,1,1,2048,20000,dynamic,scalar,False,1,0.627929847999,25104955,241317,0,0,0
+bidijkstra,bids,1,1,2048,20000,dynamic,scalar,False,2,0.634243747,25104955,241317,0,0,0
+bidijkstra,bids,1,1,2048,20000,dynamic,scalar,False,3,0.631471831,25104955,241317,0,0,0
+bidijkstra,bids,1,1,2048,20000,dynamic,scalar,False,4,0.648256449,25104955,241317,0,0,0
+bitbfs,bids,1,1,2048,20000,dynamic,auto,True,0,0.282466674001,2096188,21081,10,0,0
+bitbfs,bids,1,1,2048,20000,dynamic,auto,True,1,0.280516135001,2096188,21081,10,0,0
+bitbfs,bids,1,1,2048,20000,dynamic,auto,True,2,0.312131088,2096188,21081,10,0,0
+bitbfs,bids,1,1,2048,20000,dynamic,auto,True,3,0.287963029999,2096188,21081,10,0,0
+bitbfs,bids,1,1,2048,20000,dynamic,auto,True,4,0.289433512999,2096188,21081,10,0,0
+bitbfs,bids,8,1,2048,20000,dynamic,auto,True,0,0.291314128001,2096188,21081,10,8,0
+bitbfs,bids,8,1,2048,20000,dynamic,auto,True,1,0.292497289,2096188,21081,10,8,0
+bitbfs,bids,8,1,2048,20000,dynamic,auto,True,2,0.288328117001,2096188,21081,10,8,0
+bitbfs,bids,8,1,2048,20000,dynamic,auto,True,3,0.305296439,2096188,21081,10,8,0
+bitbfs,bids,8,1,2048,20000,dynamic,auto,True,4,0.320159114,2096188,21081,10,8,0
