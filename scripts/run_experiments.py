@@ -54,6 +54,8 @@ def main():
     parser.add_argument("--e4-batch", type=int, choices=[32, 64, 256], default=64)
     parser.add_argument("--e4-kernels", default="bids", help="C3 inner kernels: bids and/or balanced")
     parser.add_argument("--e4-fixed-kernels", default="bids,balanced", help="Kernels for the fixed batch policies")
+    parser.add_argument("--e4-fixed-policies", default="serial,inter,intra",
+                        help="Fixed policies; serial repeats the sequential baseline and can be left out")
     parser.add_argument("--e4-delta", type=int, help="Single Delta for E4 (default: W/8, Orionet's scale)")
     parser.add_argument("--e4-threads", help="Thread counts for E4 (default: --threads)")
     parser.add_argument("--experiments", default=",".join(EXPERIMENTS))
@@ -101,7 +103,7 @@ def main():
         # E4 compares batch policies, so it uses one Delta; E1/E2 cover the Delta sweep.
         batch, e4_delta = f"batch{args.e4_batch}.queries", str(args.e4_delta or profile_delta)
         e4_threads = None if args.smoke else args.e4_threads
-        benchmark("E4-fixed", args.prepared, batch, "serial,inter,intra",
+        benchmark("E4-fixed", args.prepared, batch, args.e4_fixed_policies,
                   ["--batch-kernels", args.e4_fixed_kernels], e4_delta, e4_threads)
         benchmark("E4-adaptive", args.prepared, batch, "adaptive",
                   ["--batch-kernels", args.e4_kernels, "--schedules", "static,dynamic,guided",

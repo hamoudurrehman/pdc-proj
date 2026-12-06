@@ -1,0 +1,18 @@
+bfs         kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   16.889647s speedup_vs_bfs=1.00x
+msbfs       kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   3.467676s speedup_vs_bfs=4.87x
+msbfs       kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   3.445875s speedup_vs_bfs=4.90x
+msbfs       kernel=bids     p=2  delta=4096  threshold=2048   cap=20000   2.580637s speedup_vs_bfs=6.54x
+msbfs       kernel=bids     p=2  delta=4096  threshold=2048   cap=20000   2.588298s speedup_vs_bfs=6.53x
+msbfs       kernel=bids     p=4  delta=4096  threshold=2048   cap=20000   1.759546s speedup_vs_bfs=9.60x
+msbfs       kernel=bids     p=4  delta=4096  threshold=2048   cap=20000   1.764223s speedup_vs_bfs=9.57x
+msbfs       kernel=bids     p=8  delta=4096  threshold=2048   cap=20000   1.481596s speedup_vs_bfs=11.40x
+msbfs       kernel=bids     p=8  delta=4096  threshold=2048   cap=20000   1.479506s speedup_vs_bfs=11.42x
+bitbfs      kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   0.269820s speedup_vs_bfs=62.60x
+bitbfs      kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   0.245785s speedup_vs_bfs=68.72x
+bitbfs      kernel=bids     p=2  delta=4096  threshold=2048   cap=20000   0.248862s speedup_vs_bfs=67.87x
+bitbfs      kernel=bids     p=2  delta=4096  threshold=2048   cap=20000   0.245767s speedup_vs_bfs=68.72x
+bitbfs      kernel=bids     p=4  delta=4096  threshold=2048   cap=20000   0.239363s speedup_vs_bfs=70.56x
+bitbfs      kernel=bids     p=4  delta=4096  threshold=2048   cap=20000   0.239138s speedup_vs_bfs=70.63x
+bitbfs      kernel=bids     p=8  delta=4096  threshold=2048   cap=20000   0.264353s speedup_vs_bfs=63.89x
+bitbfs      kernel=bids     p=8  delta=4096  threshold=2048   cap=20000   0.260389s speedup_vs_bfs=64.86x
+Fastest measured: bitbfs, kernel=bids, threads=4, median=0.239138s; raw runs: results/m1/lj-batch/E3-batch32.csv

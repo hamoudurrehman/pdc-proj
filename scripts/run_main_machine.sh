@@ -144,9 +144,14 @@ experiments rmat18 E1,E2,E3,E4,E5 auto --caps 20000
 # 3. Proposal 5.1 on RMAT-18: every variant against Dijkstra/BFS on 1,000 random pairs.
 validate rmat18
 # 4. soc-LiveJournal1 (proposal: C1, C2, C3), in two parts so each is published:
-#    E1/E2 at all three percentiles, then E3, E4 (8 threads: schedules x T) and E5.
+#    E1/E2 at all three percentiles, then E3, then E4 (8 threads: schedules x T) and E5.
 experiments lj E1,E2 "$LJ_DELTA"
-experiments lj:lj-batch E3,E4,E5 "$LJ_DELTA" --caps 20000 --e4-fixed-kernels bids --e4-threads "$logical"
+#    E3 ran into results/m1/lj-batch. E4/E5 use the C1 kernel in every policy:
+#    with the BiDS kernel one LiveJournal batch took ~15 min per setting, so the
+#    T x schedule sweep would not fit the time budget. "serial" is left out: it
+#    repeats the sequential BiDijkstra baseline that every sweep already runs.
+experiments lj:lj-e4 E4,E5 "$LJ_DELTA" --caps 20000 --e4-kernels balanced --e4-fixed-kernels balanced \
+    --e4-fixed-policies inter,intra --e4-threads "$logical"
 # 5. Road graph (proposal: contrast case for C1 and C2): E2 and E3.
 experiments roadca E2,E3 auto
 validate roadca
