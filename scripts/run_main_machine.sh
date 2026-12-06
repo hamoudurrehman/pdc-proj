@@ -153,8 +153,10 @@ experiments lj E1,E2 "$LJ_DELTA"
 experiments lj:lj-e4 E4,E5 "$LJ_DELTA" --caps 20000 --e4-kernels balanced --e4-fixed-kernels balanced \
     --e4-fixed-policies inter,intra --e4-threads "$logical"
 # 5. Road graph (proposal: contrast case for C1 and C2): E2 and E3.
-experiments roadca E2,E3 auto
-validate roadca
+#    One Delta (2^15: fewer rounds on a high-diameter graph) on 1 and all threads;
+#    E2 measures work and time, not scaling. Its 1,000-pair validation is left out
+#    for time (every result here is still checked against Dijkstra).
+experiments roadca E2,E3 32768 --threads "1,$logical"
 # Optional, only if time remains (stop with --stop otherwise).
 orionet lj p01,p99,unit-batch32 "$COMPARE_DELTAS" "${COMPARE[@]}"
 # Cross-machine E1 figure, once the teammates' results are in.
