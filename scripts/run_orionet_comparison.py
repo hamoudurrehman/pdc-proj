@@ -15,10 +15,11 @@ timed the same way; every distance is checked. Differences we cannot remove
 (the paper used 96 cores and billion-edge graphs) must be stated in the report.
 
 Workloads (one compare_orionet.py run each, JSON + CSV per workload):
-  p01, p50, p99   single queries: original ET/BiDS against our ET/BiDS/C1
-  batch64         mixed batch: original BiDS and Multi-BiDS against our
-                  one-at-a-time BiDS, across-queries and C3 adaptive
-  unit-batch64    unit weights: original BiDS/Multi-BiDS against C2 and MS-BFS
+  p01, p50, p99            single queries: original BiDS against our BiDS and C1
+                           (--with-et adds both early-termination variants)
+  batch32, batch64         mixed batch: original BiDS and Multi-BiDS against our
+                           across-queries and C3 adaptive
+  unit-batch32/64          unit weights: original BiDS/Multi-BiDS against C2, MS-BFS
 """
 import argparse
 import os
@@ -26,12 +27,17 @@ import pathlib
 import subprocess
 import sys
 
+SINGLE = "orionet-bids,bids,balanced"
+BATCH = "orionet-bids,orionet-multi,inter,adaptive"
+UNIT = "orionet-bids,orionet-multi,msbfs,bitbfs"
 WORKLOADS = {
-    "p01": ("weighted", "p01.queries", "orionet-et,orionet-bids,et,bids,balanced"),
-    "p50": ("weighted", "p50.queries", "orionet-et,orionet-bids,et,bids,balanced"),
-    "p99": ("weighted", "p99.queries", "orionet-et,orionet-bids,et,bids,balanced"),
-    "batch64": ("weighted", "batch64.queries", "orionet-bids,orionet-multi,bids,inter,adaptive"),
-    "unit-batch64": ("unit", "batch64.queries", "orionet-bids,orionet-multi,msbfs,bitbfs"),
+    "p01": ("weighted", "p01.queries", SINGLE),
+    "p50": ("weighted", "p50.queries", SINGLE),
+    "p99": ("weighted", "p99.queries", SINGLE),
+    "batch32": ("weighted", "batch32.queries", BATCH),
+    "batch64": ("weighted", "batch64.queries", BATCH),
+    "unit-batch32": ("unit", "batch32.queries", UNIT),
+    "unit-batch64": ("unit", "batch64.queries", UNIT),
 }
 
 
@@ -52,7 +58,8 @@ def main():
     parser.add_argument("--dataset", type=pathlib.Path, required=True, help="Folder holding weighted/ and unit/")
     parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--binary", type=pathlib.Path, default=pathlib.Path("build/ppsp-orionet"))
-    parser.add_argument("--workloads", default=",".join(WORKLOADS))
+    parser.add_argument("--workloads", default="p01,p50,p99,batch64,unit-batch64")
+    parser.add_argument("--with-et", action="store_true", help="Also compare early termination (slow)")
     parser.add_argument("--threads", default=default_threads(), help="Default: 1, physical cores, logical CPUs")
     parser.add_argument("--deltas", default="auto")
     parser.add_argument("--repeat", type=int, default=5)
@@ -67,6 +74,8 @@ def main():
         if name not in WORKLOADS:
             sys.exit(f"Unknown workload {name}; choose from {', '.join(WORKLOADS)}")
         kind, queries, algorithms = WORKLOADS[name]
+        if args.with_et and algorithms == SINGLE:
+            algorithms = "orionet-et,et," + algorithms
         folder = dataset / kind
         output = args.output / f"{name}.json"
         command = [sys.executable, str(scripts / "compare_orionet.py"), "--binary", str(args.binary),

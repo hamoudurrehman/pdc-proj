@@ -53,6 +53,7 @@ def main():
     parser.add_argument("--caps", default="20000,1000000", help="C3 work caps (edges) before deferral")
     parser.add_argument("--e4-batch", type=int, choices=[32, 64, 256], default=64)
     parser.add_argument("--e4-kernels", default="bids", help="C3 inner kernels: bids and/or balanced")
+    parser.add_argument("--e4-fixed-kernels", default="bids,balanced", help="Kernels for the fixed batch policies")
     parser.add_argument("--e4-delta", type=int, help="Single Delta for E4 (default: W/8, Orionet's scale)")
     parser.add_argument("--experiments", default=",".join(EXPERIMENTS))
     parser.add_argument("--timeout", type=int, default=7200, help="Seconds per single ppsp configuration")
@@ -99,7 +100,7 @@ def main():
         # E4 compares batch policies, so it uses one Delta; E1/E2 cover the Delta sweep.
         batch, e4_delta = f"batch{args.e4_batch}.queries", str(args.e4_delta or profile_delta)
         benchmark("E4-fixed", args.prepared, batch, "serial,inter,intra",
-                  ["--batch-kernels", "bids,balanced"], e4_delta)
+                  ["--batch-kernels", args.e4_fixed_kernels], e4_delta)
         benchmark("E4-adaptive", args.prepared, batch, "adaptive",
                   ["--batch-kernels", args.e4_kernels, "--schedules", "static,dynamic,guided",
                    "--thresholds", "2048" if args.smoke else args.thresholds,

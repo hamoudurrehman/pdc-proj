@@ -38,15 +38,16 @@ def max_weight(graph, unit=False):
 def auto_deltas(weight):
     """Delta sweep scaled to the weight range, as powers of two.
 
-    W/64, W/8, W and 8W. For the paper's weights W = 2^18 this gives
-    2^12, 2^15 (Orionet's own default), 2^18 and 2^21. Unit weights use 1.
+    W/64 and W/8. For the paper's weights W = 2^18 this gives 2^12 and 2^15
+    (Orionet's own default). Unit weights use 1. Larger values (W, 8W) were
+    dropped after measurement: on RMAT-18 they behaved like Bellman-Ford and
+    were never faster (ET: 13.2 s at W/64, 16.7 s at W/8, 17.2 s at W and 8W).
     """
     if weight <= 1:
         return [1]
     def power_of_two(x):
         return 1 << max(0, round(x).bit_length() - 1)
-    return sorted({power_of_two(max(1, weight / 64)), power_of_two(max(1, weight / 8)),
-                   power_of_two(weight), power_of_two(weight * 8)})
+    return sorted({power_of_two(max(1, weight / 64)), power_of_two(max(1, weight / 8))})
 
 
 def parse_deltas(text, graph, unit=False):

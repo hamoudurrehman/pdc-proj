@@ -37,6 +37,10 @@ Hamoud owns the GitHub repository and must add Abbas and Abdul as collaborators 
 
 Before running:
 - Plug in the charger and set the power mode to **Best performance**.
+- **Turn off automatic sleep** — Abdul's laptop suspended overnight and lost 6 hours:
+  - Ubuntu: Settings → Power → **Automatic Suspend: Off** (both "On Battery" and "Plugged In").
+  - Windows (WSL): Settings → System → Power & battery → Screen and sleep → **Never** for "put my device to sleep".
+  - Don't close the lid.
 - Close the browser and other programs. Don't use the laptop while it runs: anything else running makes the timings wrong.
 - On WSL 2, Linux sees only half of the Windows RAM by default. Hamoud: create `C:\Users\<you>\.wslconfig` with these two lines, then run `wsl --shutdown` in PowerShell and reopen Ubuntu.
   ```
@@ -58,7 +62,7 @@ The script runs these steps:
 3. Runs E1, E2, E3 and E5 with 1, 2, 4, … threads up to your CPU's thread count. E4 (the slow scheduling sweep) runs on Abdul's machine only, because the proposal repeats only E1 on all three machines.
 4. Writes the plots.
 
-Expected time: **about 3–5 hours** (measured: one RMAT-18 query set takes 3–17 s per run, and every configuration runs 6 times). Turn off sleep and screen lock (Settings → Power), keep the charger in, and leave it running, e.g. overnight. If it stops halfway, just run the same command again.
+Expected time: **about 2–3 hours** (measured: one RMAT-18 query set takes 3–17 s per run, and every configuration runs 6 times). Leave it running, e.g. overnight. If it stops halfway, just run the same command again.
 
 When it prints `DONE`:
 ```bash
@@ -79,11 +83,11 @@ Every `results/<machine>/<dataset>/` folder contains:
 ### Abdul's runs (for reference; the report uses them)
 
 `scripts/run_main_machine.sh` runs the proposal's commitments on M1 unattended and pushes each result as it finishes:
-1. The Orionet like-for-like comparison on LiveJournal (p50 and batch64) → `results/orionet/lj/`
+1. The Orionet like-for-like comparison on LiveJournal (p50 queries and a 32-query batch; 1 and 4 threads; Δ = 2^15, Orionet's default; 3 timed runs) → `results/orionet/lj/`
 2. RMAT-18 E1–E5 → `results/m1/rmat18/`
-3. LiveJournal E1–E5 (C1, C2, C3, as the proposal says) → `results/m1/lj/`
+3. LiveJournal E1–E5 (C1, C2, C3, as the proposal says; one Δ) → `results/m1/lj/`
 4. roadNet-CA E1–E3 (the road "contrast case for C1 and C2") → `results/m1/roadca/`
-5. The rest of the LiveJournal comparison (p01, p99, unit weights)
+5. The rest of the LiveJournal comparison (p01, p99, unit weights), if time allows
 6. The cross-machine E1 figure, once `results/m2` and `results/m3` exist → `results/plots/`
 
 ## 2. README.md (Abbas)
