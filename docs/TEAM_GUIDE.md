@@ -82,13 +82,15 @@ Every `results/<machine>/<dataset>/` folder contains:
 
 ### Abdul's runs (for reference; the report uses them)
 
-`scripts/run_main_machine.sh` runs the proposal's commitments on M1 unattended and pushes each result as it finishes:
-1. The Orionet like-for-like comparison on LiveJournal (p50 queries and a 32-query batch; 1 and 4 threads; Δ = 2^15, Orionet's default; 3 timed runs) → `results/orionet/lj/`
+`scripts/run_main_machine.sh` runs every remaining proposal item on M1 unattended (one warm-up and five timed runs everywhere, as proposal §5.3 says) and pushes each result as it finishes:
+1. **Fair Orionet comparison** on LiveJournal (p50 queries and a 32-query batch): same graph, queries, machine and timing; both sides sweep Δ ∈ {2^12, 2^15} and keep their best; 1 and 4 threads → `results/orionet/lj/`
 2. RMAT-18 E1–E5 → `results/m1/rmat18/`
-3. LiveJournal E1–E5 (C1, C2, C3, as the proposal says; one Δ) → `results/m1/lj/`
+3. LiveJournal E1–E5 (C1, C2, C3; E4 sweeps T and the three schedules) → `results/m1/lj/`
 4. roadNet-CA E1–E3 (the road "contrast case for C1 and C2") → `results/m1/roadca/`
-5. The rest of the LiveJournal comparison (p01, p99, unit weights), if time allows
-6. The cross-machine E1 figure, once `results/m2` and `results/m3` exist → `results/plots/`
+5. **Proposal §5.1 validation:** every variant checked against Dijkstra (BFS for C2) on 1,000 random pairs per graph → `results/m1/<graph>/validation-*.json`
+6. RMAT-20 E1–E3 (proposal: scale 20–22, "C1, C2, scaling") → `results/m1/rmat20/`
+7. The rest of the Orionet comparison (p01, p99, unit weights)
+8. The cross-machine E1 figure, once `results/m2` and `results/m3` exist → `results/plots/`
 
 ## 2. README.md (Abbas)
 
@@ -124,7 +126,7 @@ Use `docs/proposal/Milestone2-Proposal-Paper34.pdf` as the starting point. Most 
 | 3 | Core technique and scope: what we built and what we left out | Abbas | proposal §2, plus "What changed" below |
 | 4 | Baseline and parallel design: pseudocode, data structures, decomposition, synchronisation; C1 and C3 | Hamoud | proposal §3–4.2; `src/parallel.cpp`, `src/batch.cpp` |
 | 4 | C2 design (bit layout, meeting test, AVX2 pass) | Abbas | proposal §3 C2; `src/batch.cpp` |
-| 5 | Correctness validation: hand graph, oracle checks, stress tests, sanitizers | Abbas | `make test` output; `results/milestone2/acceptance.json` and `sanitizers.json` |
+| 5 | Correctness validation: hand graph, oracle checks, stress tests, sanitizers | Abbas | `make test` output; `results/milestone2/acceptance.json` and `sanitizers.json`; the 1,000-pair checks per graph in `results/m1/*/validation-*.json` |
 | 6 | Experimental setup: CPU, RAM, OS, compiler, flags, graph sizes, thread counts | Hamoud | each `results/*/*/machine.txt`; graph sizes in each `manifest.json` |
 | 7 | Results and discussion: E1, E2, E4, E5 | Hamoud | `results/*/*/plots/` |
 | 7 | Results: E3 (C2) | Abbas | `results/*/*/plots/E3-*` |
@@ -163,7 +165,7 @@ The course guide (§10 and §12) says: only our own measurements, no copied numb
 ## What changed since the proposal (put these in report §3)
 
 - The original Orionet code is now also **run** as a comparison baseline, through adapters in `adapters/`, unmodified and with attribution. The proposal said it would be a reading reference only.
-- The DIMACS road graph is replaced by **roadNet-CA** (SNAP); RMAT runs on the laptops use **scale 18**. The proposal's risk table allowed a smaller scale.
+- The DIMACS road graph is replaced by **roadNet-CA** (SNAP); RMAT uses **scale 18** on all three laptops (so E1 is comparable across machines; M3's 12 GB rules out larger) and **scale 20** on M1, the bottom of the proposal's 20–22 range.
 - The machines are M1 = i7-8650U (4 cores / 8 threads, 31 GB), M2 = i5-8350U, M3 = i5-13450HX. M1 differs from the proposal's table.
 
 ## Code map (for reading; do not edit)

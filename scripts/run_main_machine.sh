@@ -5,6 +5,7 @@
 #
 #   setsid nohup scripts/run_main_machine.sh >> ~/pdc-data/m1-run.log 2>&1 < /dev/null &
 #   tail -f ~/pdc-data/m1-run.log            # watch progress
+#   scripts/run_main_machine.sh --stop       # stop it (start again to resume)
 #
 # - Resumable: finished steps are skipped, so after an interruption run it again.
 # - Each finished step is committed and pushed, so results reach the team as
@@ -13,16 +14,30 @@
 #   GNOME, whose on-battery idle suspend overrode it, so gnome-session-inhibit is
 #   used too. Closing the lid still suspends. machine.txt records whether the
 #   laptop was on battery (throttled timings) so the report can state it.
-# - Sized from measured LiveJournal timings (one Orionet BiDS setting on 20
-#   queries: 116 s per run): RMAT-18 sweeps Delta in {W/64, W/8} like the other
-#   machines; LiveJournal and roadNet-CA use W/8 (Orionet's default), the
-#   Orionet comparison uses 1 and 4 threads (physical cores) and 3 timed runs,
-#   and LiveJournal's E4 uses one threshold, one cap and the BiDS kernel.
+# - Every proposal item (Sections 5.1-5.5): E1-E5 on RMAT, LiveJournal and the
+#   road graph; RMAT at scale 18 (all three machines) and 20 (proposal range
+#   20-22, here only: it needs the RAM); 1,000-pair validation per graph; one
+#   warm-up and five timed runs everywhere, median.
+# - Fair Orionet comparison (not in the proposal; added for fairness): same
+#   graph, queries, machine, pinning and timing scope; both sides sweep Delta in
+#   {W/64, W/8} and each keeps its best; 1 and 4 threads (physical cores).
+# - Sized from measured LiveJournal timings: LiveJournal and roadNet-CA use
+#   Delta = W/8 (Orionet's default) for E1-E5; LiveJournal's E4 sweeps T and the
+#   three schedules with one work cap.
 # Proposal graph uses: RMAT for C1, C2 and scaling; soc-LiveJournal1 for C1, C2
 # and C3; a road graph as the contrast case for C1 and C2 (roadNet-CA, since
 # the DIMACS road graphs are no longer downloadable).
 set -uo pipefail   # no -e: one failed step must not stop the others
 cd "$(dirname "$0")/.."
+
+if [[ ${1:-} == --stop ]]; then
+    # Everything the plan starts. The inhibitors run the script in separate
+    # process groups, so match by command; skip this shell and its parent.
+    pids=$(pgrep -f 'run_main_machine\.sh|scripts/(compare_orionet|run_orionet_comparison|run_experiments|benchmark|validate|fetch_datasets)\.py|build/ppsp(-native|-orionet)? |Parallel PPSP benchmarks' \
+        | grep -vx -e "$$" -e "$PPID")
+    if [[ -n $pids ]]; then kill $pids 2>/dev/null; echo "Stop signal sent"; else echo "Nothing running"; fi
+    exit 0
+fi
 
 if [[ -z ${PDC_INHIBITED:-} ]] && command -v systemd-inhibit >/dev/null; then
     export PDC_INHIBITED=1
@@ -37,7 +52,8 @@ fi
 DATA=${PDC_DATA:-$HOME/pdc-data}
 MACHINE=${MACHINE:-m1}
 BIG_DELTA=32768   # W/8 for weights in [1, 2^18]; Orionet's default
-COMPARE=(--threads 1,4 --repeat 3)
+COMPARE=(--threads 1,4 --repeat 5)
+COMPARE_DELTAS=4096,32768
 logical=$(nproc)
 THREADS=1
 for (( t = 2; t < logical; t *= 2 )); do THREADS+=",$t"; done
@@ -77,6 +93,21 @@ experiments() {  # experiments DATASET EXPERIMENTS DELTAS [extra run_experiments
     fi
 }
 
+validate() {  # validate DATASET: proposal 5.1, every variant vs Dijkstra/BFS on 1,000 random pairs
+    local out="results/$MACHINE/$1" kind unit
+    fetch "$1" || { log "FAILED preparing $1"; return; }
+    for kind in weighted unit; do
+        [[ -f $out/validation-$kind.json ]] && { log "Skip $out/validation-$kind.json (done)"; continue; }
+        unit=(); [[ $kind == unit ]] && unit=(--unit)
+        log "Validation $1 ($kind, 1,000 random pairs) -> $out/validation-$kind.json"
+        python3 scripts/validate.py --binary build/ppsp-native --graph "$DATA/$1/$kind/graph.txt" \
+            --queries "$DATA/$1/$kind/random.queries" --threads "$logical" "${unit[@]}" \
+            --output "$out/validation-$kind.json" > "$DATA/validation-$1-$kind.log" 2>&1 \
+            || { log "FAILED validation $1 $kind (see $DATA/validation-$1-$kind.log)"; rm -f "$out/validation-$kind.json"; }
+    done
+    publish "$out/validation-*.json" "Add $MACHINE 1,000-pair validation on $1"
+}
+
 orionet() {  # orionet DATASET WORKLOADS DELTAS [extra run_orionet_comparison options]
     local out="results/orionet/$1"
     fetch "$1" || { log "FAILED preparing $1"; return; }
@@ -94,17 +125,24 @@ log "Start: machine=$MACHINE threads=$THREADS data=$DATA"
 mkdir -p "$DATA"
 make && make native && make orionet && make test || { log "Build or tests failed; stopping"; exit 1; }
 
-# 1. Fair comparison on the paper's own graph: single queries and a batch.
-orionet lj p50,batch32 "$BIG_DELTA" "${COMPARE[@]}"
-# 2. RMAT (proposal: C1, C2, scaling), full E1-E5, matching the other machines' E1.
+# 1. Fair Orionet comparison on the paper's own graph: single queries and a batch.
+orionet lj p50,batch32 "$COMPARE_DELTAS" "${COMPARE[@]}"
+# 2. RMAT-18 (proposal: C1, C2, scaling), full E1-E5, matching the other machines' E1.
 experiments rmat18 E1,E2,E3,E4,E5 auto
-# 3. soc-LiveJournal1 (proposal: C1, C2, C3): E1-E5 including E4 for C3.
-experiments lj E1,E2,E3,E4,E5 "$BIG_DELTA" --thresholds 2048 --caps 20000 --e4-fixed-kernels bids
+# 3. soc-LiveJournal1 (proposal: C1, C2, C3): E1-E5, E4 with the T sweep.
+experiments lj E1,E2,E3,E4,E5 "$BIG_DELTA" --caps 20000 --e4-fixed-kernels bids
 # 4. Road graph (proposal: contrast case for C1 and C2): E1-E3.
 experiments roadca E1,E2,E3 "$BIG_DELTA"
-# 5. Optional: the rest of the LiveJournal comparison (1st/99th percentile, unit weights).
-orionet lj p01,p99,unit-batch32 "$BIG_DELTA" "${COMPARE[@]}"
-# 6. Cross-machine E1 figure, once the teammates' results are in.
+# 5. Proposal 5.1: 1,000 random pairs per graph, every variant checked.
+validate rmat18
+validate lj
+validate roadca
+# 6. RMAT at the proposal's scale 20 (C1, C2, scaling) and its validation.
+experiments rmat20 E1,E2,E3 auto
+validate rmat20
+# 7. Rest of the Orionet comparison (1st/99th percentile, unit weights).
+orionet lj p01,p99,unit-batch32 "$COMPARE_DELTAS" "${COMPARE[@]}"
+# 8. Cross-machine E1 figure, once the teammates' results are in.
 git pull -q --rebase --autostash
 if [[ -d results/m2/rmat18 && -d results/m3/rmat18 ]]; then
     python3 scripts/plot_results.py machines "results/$MACHINE/rmat18" results/m2/rmat18 results/m3/rmat18 \
