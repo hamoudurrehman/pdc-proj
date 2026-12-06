@@ -1,0 +1,5 @@
+algorithm,rounds,parallel_rounds,median_frontier_edges,max_frontier_edges,relaxation_seconds,merge_seconds,merge_share
+bids,1358,1091,300739.5,29721870,78.000844,0.233249,0.003
+balanced,1470,519,529.0,358051,0.329465,0.026438,0.074
+adaptive,1640,519,286.0,358051,0.412078,0.027557,0.063
+bitbfs,10,8,73563.5,1167989,0.03786,0.083816,0.689

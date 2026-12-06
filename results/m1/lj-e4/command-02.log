@@ -1,0 +1,11 @@
+bidijkstra  kernel=bids     p=1  delta=4096  threshold=512    cap=20000   148.576626s speedup_vs_bidijkstra=1.00x
+adaptive    kernel=balanced p=8  delta=4096  threshold=512    cap=20000   0.581076s speedup_vs_bidijkstra=255.69x
+adaptive    kernel=balanced p=8  delta=4096  threshold=512    cap=20000   0.584363s speedup_vs_bidijkstra=254.25x
+adaptive    kernel=balanced p=8  delta=4096  threshold=512    cap=20000   0.589101s speedup_vs_bidijkstra=252.21x
+adaptive    kernel=balanced p=8  delta=4096  threshold=2048   cap=20000   0.602097s speedup_vs_bidijkstra=246.77x
+adaptive    kernel=balanced p=8  delta=4096  threshold=2048   cap=20000   0.590998s speedup_vs_bidijkstra=251.40x
+adaptive    kernel=balanced p=8  delta=4096  threshold=2048   cap=20000   0.605612s speedup_vs_bidijkstra=245.33x
+adaptive    kernel=balanced p=8  delta=4096  threshold=8192   cap=20000   0.657049s speedup_vs_bidijkstra=226.13x
+adaptive    kernel=balanced p=8  delta=4096  threshold=8192   cap=20000   0.655345s speedup_vs_bidijkstra=226.72x
+adaptive    kernel=balanced p=8  delta=4096  threshold=8192   cap=20000   0.654466s speedup_vs_bidijkstra=227.02x
+Fastest measured: adaptive, kernel=balanced, threads=8, median=0.581076s; raw runs: results/m1/lj-e4/E4-adaptive.csv

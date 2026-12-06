@@ -1,0 +1,4 @@
+bidijkstra  kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   148.670163s speedup_vs_bidijkstra=1.00x
+inter       kernel=balanced p=8  delta=4096  threshold=2048   cap=20000   0.328809s speedup_vs_bidijkstra=452.15x
+intra       kernel=balanced p=8  delta=4096  threshold=2048   cap=20000   0.567548s speedup_vs_bidijkstra=261.95x
+Fastest measured: inter, kernel=balanced, threads=8, median=0.328809s; raw runs: results/m1/lj-e4/E4-fixed.csv

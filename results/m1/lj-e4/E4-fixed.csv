@@ -1,0 +1,16 @@
+algorithm,batch_kernel,threads,delta,threshold,work_cap,schedule,simd,avx2,run,seconds,edges_scanned,vertices_expanded,rounds,parallel_rounds,deferred_queries
+bidijkstra,bids,1,4096,2048,20000,dynamic,scalar,False,0,148.818076354,3267026415,98746819,0,0,0
+bidijkstra,bids,1,4096,2048,20000,dynamic,scalar,False,1,148.622537604,3267026415,98746819,0,0,0
+bidijkstra,bids,1,4096,2048,20000,dynamic,scalar,False,2,148.670162868,3267026415,98746819,0,0,0
+bidijkstra,bids,1,4096,2048,20000,dynamic,scalar,False,3,148.681158186,3267026415,98746819,0,0,0
+bidijkstra,bids,1,4096,2048,20000,dynamic,scalar,False,4,148.587004066,3267026415,98746819,0,0,0
+inter,balanced,8,4096,2048,20000,dynamic,scalar,False,0,0.328808717997,30106858,134550,2786,0,0
+inter,balanced,8,4096,2048,20000,dynamic,scalar,False,1,0.332930402001,30106858,134550,2786,0,0
+inter,balanced,8,4096,2048,20000,dynamic,scalar,False,2,0.328418973004,30106858,134550,2786,0,0
+inter,balanced,8,4096,2048,20000,dynamic,scalar,False,3,0.339935117998,30106858,134550,2786,0,0
+inter,balanced,8,4096,2048,20000,dynamic,scalar,False,4,0.327127305005,30106858,134550,2786,0,0
+intra,balanced,8,4096,2048,20000,dynamic,scalar,False,0,0.586809196,30250875,135243,2786,999,0
+intra,balanced,8,4096,2048,20000,dynamic,scalar,False,1,0.567547991996,29898935,133943,2784,998,0
+intra,balanced,8,4096,2048,20000,dynamic,scalar,False,2,0.557054118006,29999642,134324,2788,1000,0
+intra,balanced,8,4096,2048,20000,dynamic,scalar,False,3,0.597036606006,30003392,134434,2787,1000,0
+intra,balanced,8,4096,2048,20000,dynamic,scalar,False,4,0.558984276002,29958949,134177,2788,999,0

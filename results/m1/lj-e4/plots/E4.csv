@@ -1,0 +1,4 @@
+policy,threads,kernel,schedule,threshold,work_cap,queries_per_second
+inter,8,balanced,dynamic,2048,20000,194.64
+intra,8,balanced,dynamic,2048,20000,112.77
+adaptive,8,balanced,static,512,20000,110.14
