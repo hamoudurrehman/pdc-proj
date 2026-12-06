@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPSP Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 7 slides, 1280x720 each, same palette and fonts as the report.
+   Blue = our contribution, orange = the paper's method, aqua = other baseline,
+   grey = sequential reference, slate = the authors' code, magenta = headline only. */
+:root{--band:#0b1f4b;--band2:#c3cde6;--ink:#121826;--ink2:#566074;--rule:#e3e7ee;--axis:#b9c0cc;--panel:#f4f6fa;
+--accent:#d10f58;--ours:#257de0;--paper:#f47230;--other:#00b894;--ref:#6b7280;--orig:#2b3447;--z:1}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#dfe3ea;color:var(--ink);font:20px/1.4 "Red Hat Text",system-ui,sans-serif;padding:24px 0}
+.slide{width:1280px;height:720px;margin:0 auto 24px;background:#fff;position:relative;overflow:hidden;padding:46px 64px 0;zoom:var(--z);box-shadow:0 6px 24px rgba(11,31,75,.12)}
+html.print body{background:#fff;padding:0}
+html.print .slide{margin:0;box-shadow:none;zoom:1;break-after:page}
+@page{size:1280px 720px;margin:0}
+@media print{body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide{margin:0;box-shadow:none;zoom:1;break-after:page}}
+.kicker{font:700 14px/1 "Red Hat Text",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h2{font:800 36px/1.12 "Red Hat Display",sans-serif;letter-spacing:-.015em;margin:0 0 22px;max-width:1100px}
+h3{font:700 19px/1.25 "Red Hat Display",sans-serif;margin:0 0 4px}
+.find{font-size:16px;color:var(--ink2);margin:0 0 8px;line-height:1.35}
+.find b{color:var(--ink)}
+.foot{position:absolute;left:64px;right:64px;bottom:20px;display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);border-top:1px solid var(--rule);padding-top:10px}
+.mono{font-family:"Red Hat Mono",ui-monospace,monospace}
+svg{display:block;overflow:visible}
+svg text{font-family:"Red Hat Text",sans-serif;font-size:14px;fill:var(--ink2)}
+svg text.k{fill:var(--ink);font-weight:500}
+svg text.b{fill:var(--ink);font-weight:700}
+svg text.g{fill:var(--ink);font-weight:700;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--ink2);margin:0 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%}
+.legend i.ln{width:18px;height:0;border-radius:0;border-top:2.5px dashed var(--ref)}
+.legend i.hollow{background:#fff!important;border:2.5px solid var(--ink2)}
+.grid{display:grid;gap:28px}
+.panel{background:var(--panel);border-radius:10px;padding:18px 20px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:15px;background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;margin:0 8px 8px 0;white-space:nowrap}
+.chip b{font-weight:700}
+
+/* title slide */
+.s1{background:var(--band);color:#fff;padding:60px 64px}
+.s1 .course{color:var(--band2);font-size:16px;letter-spacing:.02em;margin:0 0 26px}
+.s1 h1{font:800 56px/1.04 "Red Hat Display",sans-serif;letter-spacing:-.025em;margin:0 0 18px;max-width:700px}
+.s1 .sub{font-size:22px;line-height:1.4;color:#e6ebf7;max-width:640px;margin:0 0 30px}
+.s1 .who{display:flex;gap:28px;font-size:17px;color:#e6ebf7;margin:0 0 8px}
+.s1 .who b{color:#fff;font-weight:700;display:block}
+.s1 .who span{color:var(--band2);font-size:15px}
+.s1 .paper{font-size:15px;color:var(--band2);max-width:640px}
+.s1 .tiles{position:absolute;left:64px;right:64px;bottom:52px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#23396b;border:1px solid #23396b;border-radius:10px;overflow:hidden}
+.s1 .tile{background:#0f2659;padding:18px 22px}
+.s1 .tile .v{font:800 46px/1 "Red Hat Display",sans-serif;letter-spacing:-.02em}
+.s1 .tile .v.hot{color:#ff6b9c}
+.s1 .tile .l{font-size:15px;color:var(--band2);margin-top:8px;line-height:1.35}
+.s1 .net{position:absolute;right:-30px;top:24px;width:500px;height:420px}
+
+/* paper slide */
+.steps{display:flex;flex-direction:column;gap:18px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.step .n{width:44px;height:44px;border-radius:50%;background:var(--band);color:#fff;font:800 20px/44px "Red Hat Display",sans-serif;text-align:center}
+.step p{margin:2px 0 0;font-size:17px;color:var(--ink2);line-height:1.4}
+.claim{position:absolute;left:64px;right:64px;bottom:62px;display:grid;grid-template-columns:auto repeat(3,1fr);gap:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.claim>div{padding:12px 18px;border-left:1px solid var(--rule);font-size:15px;color:var(--ink2);line-height:1.3}
+.claim>div:first-child{border-left:0;background:var(--panel);color:var(--ink);font-weight:700;display:flex;align-items:center}
+.claim b{display:block;font:800 26px/1.1 "Red Hat Display",sans-serif;color:var(--orig)}
+
+/* design slide */
+.scope{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px;margin-bottom:20px}
+.scope div{border:1px solid var(--rule);border-radius:10px;padding:10px 16px;font-size:15px;color:var(--ink2);line-height:1.35}
+.scope div b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.scope .base{border-left:5px solid var(--paper)}
+.scope .orig{border-left:5px solid var(--orig)}
+.scope .out{border-left:5px solid var(--axis)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{border:1px solid var(--rule);border-top:5px solid var(--ours);border-radius:10px;padding:16px 18px 14px;height:398px;display:flex;flex-direction:column}
+.card .tag{font:800 15px/1 "Red Hat Display",sans-serif;color:var(--ours);letter-spacing:.04em;margin-bottom:6px}
+.card h3{font-size:21px;margin-bottom:10px}
+.card .vis{flex:1;display:flex;align-items:center;justify-content:center}
+.card .how{font-size:15.5px;color:var(--ink2);line-height:1.4;margin:8px 0 0}
+.card .how b{color:var(--ink)}
+.formula{font:500 15px "Red Hat Mono",monospace;background:var(--panel);border-radius:6px;padding:6px 10px;color:var(--ink);display:inline-block}
+.bitrow{display:grid;grid-template-columns:repeat(64,1fr);gap:1.5px;width:100%}
+.bitrow i{height:30px;border-radius:2px}
+
+/* implementation slide */
+.pipe{display:flex;align-items:stretch;gap:0;margin:2px 0 14px}
+.pipe .box{flex:1;border:1.5px solid var(--band);border-radius:10px;padding:16px 12px 14px;background:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.pipe .box b{font:700 16px/1.25 "Red Hat Display",sans-serif;display:block;color:var(--ink)}
+.pipe .box span{font-size:14px;color:var(--ink2);line-height:1.3;margin-top:4px;display:block}
+.pipe .box code{font:500 13.5px "Red Hat Mono",monospace;color:var(--ours)}
+.pipe .arr{width:34px;display:flex;align-items:center;justify-content:center;color:var(--band);font-size:24px;font-weight:700}
+.loopback{font-size:14px;color:var(--ink2);text-align:right;margin:-4px 0 18px}
+.two{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;margin-top:22px}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.big3>div{background:#fff;padding:18px 18px 20px}
+.big3 .v{font:800 44px/1 "Red Hat Display",sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.big3 .v.ok{color:var(--ours)}
+.big3 .l{font-size:14.5px;color:var(--ink2);margin-top:6px;line-height:1.35}
+table.setup{border-collapse:collapse;width:100%;font-size:15px}
+table.setup th{text-align:left;font-weight:700;padding:5px 10px 5px 0;border-bottom:1.5px solid var(--ink);font-size:14px}
+table.setup td{padding:5px 10px 5px 0;border-bottom:1px solid var(--rule);color:var(--ink)}
+table.setup td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.setup td small{color:var(--ink2);font-size:13.5px}
+
+/* results */
+.band{background:var(--band);color:#fff;border-radius:10px;padding:10px 18px;display:flex;align-items:center;gap:14px;font-size:17px;margin:-6px 0 16px}
+.band .eq{font:800 24px/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.band .eq em{font-style:normal;color:#ff6b9c}
+.band span{color:var(--band2)}
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:7px 12px;align-items:center;font-size:15px}
+.bars .lab{color:var(--ink)}
+.bars .lab small{color:var(--ink2)}
+.bars .trk{height:20px}
+.bars .trk div{height:100%;border-radius:0 4px 4px 0}
+.bars .val{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}
+
+/* limitations */
+.lims{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.lim{border:1px solid var(--rule);border-radius:10px;padding:20px 18px 18px;height:300px;display:flex;flex-direction:column}
+.lim .v{font:800 48px/1 "Red Hat Display",sans-serif;letter-spacing:-.02em;color:var(--paper);margin-bottom:10px}
+.lim h3{font-size:18px;margin-bottom:6px}
+.lim p{font-size:16.5px;color:var(--ink2);margin:0;line-height:1.4}
+.lim .fix{margin-top:auto;font-size:14.5px;color:var(--ours);font-weight:500;padding-top:10px}
+.scopeline{font-size:15.5px;color:var(--ink2);margin:18px 0 22px}
+.concl{background:var(--band);color:#fff;border-radius:12px;padding:24px 28px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.concl p{margin:0;font:700 24px/1.3 "Red Hat Display",sans-serif}
+.concl p em{font-style:normal;color:#ff6b9c}
+.concl .next{font-size:15px;color:var(--band2);line-height:1.5;max-width:400px}
+.concl .next b{color:#fff}
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide s1">
+  <svg class="net" id="net" viewBox="0 0 560 470" aria-hidden="true"></svg>
+  <p class="course">CS-3006 Parallel and Distributed Computing · Fall 2026 · Section D · Group DC X34</p>
+  <h1>Parallel Point-to-Point Shortest Paths in OpenMP</h1>
+  <p class="sub">We rebuilt the paper's parallel bidirectional search from scratch, added three ideas of our own, and measured them against the authors' code.</p>
+  <div class="who"><div><b>Abdul Hadi</b><span>23i-0676</span></div><div><b>Abbas Raza</b><span>23i-0512</span></div><div><b>Hamoud Ur Rehman</b><span>23i-0607</span></div></div>
+  <p class="paper">Base paper: X. Dong, A. Li, Y. Gu, Y. Sun. <i>Parallel Point-to-Point Shortest Paths and Batch Queries.</i> ACM SPAA 2025.</p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<!-- 2. Paper -->
+<section class="slide">
+  <p class="kicker">The paper</p>
+  <h2>Search from both ends and stop in the middle</h2>
+  <div class="grid" style="grid-template-columns:600px 1fr;gap:40px">
+    <svg id="idea" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="One-way versus bidirectional search"></svg>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Δ-stepping</h3><p>Group vertices into distance buckets of width Δ and relax a whole bucket in parallel.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Early termination (ET)</h3><p>Stop as soon as the target's distance is final.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Bidirectional search (BiDS)</h3><p>Search from <i>s</i> and <i>t</i> together; μ is the best path seen so far. Any vertex at distance ≥ μ/2 is pruned.</p></div></div>
+    </div>
+  </div>
+  <div class="claim">
+    <div>Paper's results<br>96 cores, 14 graphs</div>
+    <div><b>2.9×</b>BiDS vs GraphIt (one-way)</div>
+    <div><b>6.8×</b>BiDS vs MBQ (one-way)</div>
+    <div><b>~80%</b>of batch tests won by Multi-BiDS</div>
+  </div>
+  <div class="foot"><span>Parallel PPSP in OpenMP · Group DC X34</span><span>2 / 7</span></div>
+</section>
+
+<!-- 3. Scope and algorithms -->
+<section class="slide">
+  <p class="kicker">Scope and algorithms</p>
+  <h2>Paper baseline from scratch, plus three ideas of our own</h2>
+  <div class="scope">
+    <div class="base"><b>Paper baseline, our own code</b>ET and BiDS with μ/2 pruning on Δ-stepping, in C++17 / OpenMP</div>
+    <div class="orig"><b>Authors' code (Orionet)</b>Linked unmodified, used only to compare against</div>
+    <div class="out"><b>Left out on purpose</b>A* (no coordinates), vertex-cover batching, ρ-stepping, distributed memory</div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="tag">C1</div><h3>Balanced bidirectional stepping</h3>
+      <div class="vis"><svg id="c1vis" viewBox="0 0 330 170" width="330" height="170" aria-hidden="true"></svg></div>
+      <p class="how">Each side keeps its own buckets. <b>Expand the side with fewer edges next</b>, so a hub never blows up the search.</p>
+      <p class="how"><span class="formula">stop when r<sub>s</sub> + r<sub>t</sub> ≥ μ</span></p>
+    </div>
+    <div class="card">
+      <div class="tag">C2</div><h3>Bit-parallel batch BFS</h3>
+      <div class="vis" style="flex-direction:column;align-items:stretch;gap:6px">
+        <div style="font-size:14.5px;color:var(--ink2);text-align:center">3 words per vertex: <span class="mono">seen · current · next</span></div>
+        <div class="bitrow" id="bits"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;font-size:14px;text-align:center"><span style="color:var(--ours);font-weight:700">forward · bits 0–31</span><span style="color:#008a6e;font-weight:700">backward · bits 32–63</span></div>
+      </div>
+      <p class="how">Bit <i>i</i> is query <i>i</i>: <b>32 queries share every edge scan</b>, both directions, on unweighted graphs.</p>
+      <p class="how"><span class="formula">meet = seen &amp; (seen &gt;&gt; 32)</span></p>
+    </div>
+    <div class="card">
+      <div class="tag">C3</div><h3>Adaptive batch scheduling</h3>
+      <div class="vis"><svg id="c3vis" viewBox="0 0 330 180" width="330" height="180" aria-hidden="true"></svg></div>
+      <p class="how">Run whole queries in parallel under a <b>work cap</b>; rerun the heavy ones with all threads.</p>
+      <p class="how"><span class="formula">cap = 20,000 edges per query</span></p>
+    </div>
+  </div>
+  <div class="foot"><span>Parallel PPSP in OpenMP · Group DC X34</span><span>3 / 7</span></div>
+</section>
+
+<!-- 4. Implementation and correctness -->
+<section class="slide">
+  <p class="kicker">Implementation and correctness</p>
+  <h2>One parallel round in OpenMP, and how we checked every answer</h2>
+  <div class="pipe">
+    <div class="box"><b>Frontier</b><span>forward + backward vertices in this bucket</span></div><div class="arr">→</div>
+    <div class="box"><b>Split into tasks</b><span>≤ 1,024 edges each, so hubs are shared</span></div><div class="arr">→</div>
+    <div class="box"><b>Relax in parallel</b><span><code>omp for schedule(dynamic)</code></span></div><div class="arr">→</div>
+    <div class="box"><b>Lock-free updates</b><span>CAS write-min on distances, atomic min on μ</span></div><div class="arr">→</div>
+    <div class="box"><b>Merge</b><span>per-thread buffers, prefix-sum offsets</span></div>
+  </div>
+  <p class="loopback">↻ next frontier, until the stop rule fires</p>
+  <div style="margin:0 0 16px">
+    <span class="chip"><b>CSR</b> graph, 2 arcs per edge</span><span class="chip">forward/backward distance at <b class="mono">2v + side</b></span><span class="chip">&lt; 2,048 frontier edges → <b>serial round</b></span><span class="chip">reset only <b>touched</b> vertices</span><span class="chip"><b>AVX2</b> commit in C2</span>
+  </div>
+  <div class="two">
+    <div>
+      <h3 style="margin-bottom:10px">Correctness</h3>
+      <div class="big3" id="checks"></div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:6px">Setup</h3>
+      <table class="setup">
+        <tr><th>Graph</th><th class="n" style="text-align:right">Vertices</th><th style="text-align:right">Edges</th><th style="padding-left:14px">Machines</th></tr>
+        <tr><td>RMAT-18 <small>synthetic, scale-free</small></td><td class="n">178 K</td><td class="n">4.2 M</td><td style="padding-left:14px" rowspan="3">i7-8650U <small>4 cores / 8 threads</small><br>i5-13450HX <small>10 cores / 16 threads</small><br><small>median of 5 runs after a warm-up;<br>Δ = 2<sup>12</sup> or 2<sup>15</sup>, weights 1–2<sup>18</sup></small></td></tr>
+        <tr><td>LiveJournal <small>social network</small></td><td class="n">4.8 M</td><td class="n">42.8 M</td></tr>
+        <tr><td>roadNet-CA <small>road network</small></td><td class="n">2.0 M</td><td class="n">2.8 M</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>Parallel PPSP in OpenMP · Group DC X34</span><span>4 / 7</span></div>
+</section>
+
+<!-- 5. Results: single queries -->
+<section class="slide">
+  <p class="kicker">Results · single queries</p>
+  <h2>C1 wins on every graph, mostly by scanning fewer edges</h2>
+  <div class="band" id="eqband"></div>
+  <div class="grid" style="grid-template-columns:640px 1fr;gap:36px">
+    <div>
+      <h3>Speedup over sequential bidirectional Dijkstra</h3>
+      <p class="find">20 queries per distance class (nearby p01, median p50, far p99) · 8 threads · i7-8650U</p>
+      <div class="legend"><span><i style="background:var(--other)"></i>ET (paper)</span><span><i style="background:var(--paper)"></i>BiDS (paper)</span><span><i style="background:var(--ours)"></i>C1 (ours)</span><span><i class="ln"></i>sequential = 1×</span></div>
+      <svg id="dots" width="640" height="372" role="img" aria-label="Speedup dot plot"></svg>
+    </div>
+    <div>
+      <h3 style="margin-bottom:8px">Edges scanned · LiveJournal, median queries</h3>
+      <svg id="work" width="460" height="168" role="img" aria-label="Edges scanned"></svg>
+      <h3 style="margin-top:16px">What threads add</h3>
+      <p class="find">Each method against its own 1-thread time, median queries</p>
+      <svg id="scale" width="460" height="196" role="img" aria-label="Thread scaling"></svg>
+    </div>
+  </div>
+  <div class="foot"><span>Parallel PPSP in OpenMP · Group DC X34</span><span>5 / 7</span></div>
+</section>
+
+<!-- 6. Results: authors' code and batches -->
+<section class="slide">
+  <p class="kicker">Results · the authors' code and batches</p>
+  <h2>C1 beats the authors' code; C2 wins only on social graphs</h2>
+  <div class="grid" style="grid-template-columns:600px 1fr;gap:40px">
+    <div>
+      <h3>Same laptop, same queries: authors' code vs ours</h3>
+      <p class="find" id="orfind"></p>
+      <div class="legend"><span><i style="background:var(--orig)"></i>Authors' Orionet</span><span><i style="background:var(--paper)"></i>Our paper baseline</span><span><i style="background:var(--ours)"></i>Ours (C1 inside)</span><span><i class="hollow"></i>1 thread</span><span><i style="background:var(--ink2)"></i>4 threads</span></div>
+      <svg id="orio" width="600" height="380" role="img" aria-label="Comparison with the authors' code"></svg>
+    </div>
+    <div>
+      <h3>C2: speedup over sequential BFS</h3>
+      <p class="find" id="c2find"></p>
+      <div class="legend"><span><i style="background:var(--ours)"></i>C2 (ours)</span><span><i style="background:var(--other)"></i>MS-BFS, one-way</span></div>
+      <svg id="c2" width="500" height="196" role="img" aria-label="C2 speedup over BFS"></svg>
+      <h3 style="margin-top:14px">C3: LiveJournal, 64 queries, 8 threads</h3>
+      <p class="find" id="c3find"></p>
+      <div id="c3"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Parallel PPSP in OpenMP · Group DC X34</span><span>6 / 7</span></div>
+</section>
+
+<!-- 7. Limitations and conclusion -->
+<section class="slide">
+  <p class="kicker">Limitations and conclusion</p>
+  <h2>Where it falls short, and what we would do next</h2>
+  <div class="lims" id="lims"></div>
+  <p class="scopeline">Evidence covers two laptops (4 and 10 cores), three graphs, and the authors' code on LiveJournal only; the paper used 96 cores.</p>
+  <div class="concl" id="concl"></div>
+  <div class="foot"><span>Parallel PPSP in OpenMP · Group DC X34</span><span>7 / 7</span></div>
+</section>
+
+<script>
+const DATA = /*__DATA__*/null;
+{
+const D = DATA;
+if (location.search.includes('print')) document.documentElement.classList.add('print');
+const fit = () => document.documentElement.style.setProperty('--z', Math.min(1, (innerWidth - 32) / 1280));
+if (!document.documentElement.classList.contains('print')) { fit(); addEventListener('resize', fit); }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fX = v => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + '×';
+const fX1 = v => (v >= 10 ? v.toFixed(0) : v.toFixed(1)) + '×';
+const fS = s => s >= 100 ? s.toFixed(0) + ' s' : s >= 10 ? s.toFixed(1) + ' s' : s >= 1 ? s.toFixed(2) + ' s' : s * 1000 >= 10 ? (s * 1000).toFixed(0) + ' ms' : (s * 1000).toFixed(1) + ' ms';
+const fN = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' B' : n >= 1e8 ? (n / 1e6).toFixed(0) + ' M' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : (n / 1e3).toFixed(0) + ' K';
+const comma = n => Math.round(n).toLocaleString('en-US');
+const med = a => { const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
+const C = {ours: '#257de0', paper: '#f47230', other: '#00b894', ref: '#6b7280', orig: '#2b3447', ink: '#121826', ink2: '#566074', rule: '#e3e7ee', axis: '#b9c0cc', accent: '#d10f58', band: '#0b1f4b'};
+const ALG = {et: {s: 'ET', c: C.other}, bids: {s: 'BiDS', c: C.paper}, balanced: {s: 'C1', c: C.ours}, bidijkstra: {s: 'Sequential BiDijkstra', c: C.ref}};
+const G = {rmat18: 'RMAT-18', lj: 'LiveJournal', roadca: 'roadNet-CA'};
+const M = {i7: 'i7-8650U', i5: 'i5-13450HX'};
+
+/* data access */
+const e1 = (m, g, p, a, t) => D.e1.find(r => r.machine === m && r.graph === g && r.percentile === p && r.algorithm === a && r.threads === t);
+const ms = (m, g, p, a, t) => e1(m, g, p, a, t).median_ms;
+const self = (m, g, p, a, t) => ms(m, g, p, a, 1) / ms(m, g, p, a, t);
+const orion = (w, a, t) => { const r = D.orionet.filter(r => r.workload === w && r.algorithm === a && r.threads === t); return r.length ? Math.min(...r.map(r => r.seconds)) : null; };
+const e3best = (m, g, a) => Math.max(...D.e3.filter(r => r.machine === m && r.graph === g && r.algorithm === a).map(r => r.speedup_vs_sequential_bfs));
+const e4 = (g, p, t) => D.e4.filter(r => r.graph === g && r.policy === p && (t == null || r.threads === t));
+const bestQ = rs => rs.reduce((a, b) => (b.qps > a.qps ? b : a), rs[0]);
+
+/* scales */
+const logS = (d0, d1, r0, r1) => { const a = Math.log10(d0), b = Math.log10(d1); return v => r0 + (Math.log10(v) - a) / (b - a) * (r1 - r0); };
+function logTicks(a, b, mult) { const t = []; for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(b)); e++) for (const m of mult) { const v = m * 10 ** e; if (v >= a * 0.999 && v <= b * 1.001) t.push(v); } return t; }
+const tX = v => (v >= 1 ? +v.toPrecision(3) : +v.toFixed(1)) + '×';
+
+/* key numbers */
+const ljC1 = e1('i7', 'lj', 'p50', 'balanced', 8).speedup_vs_sequential;
+const ljAlgo = ms('i7', 'lj', 'p50', 'bidijkstra', 1) / ms('i7', 'lj', 'p50', 'balanced', 1);
+const ljSelf = self('i7', 'lj', 'p50', 'balanced', 8);
+const ljWork = e1('i7', 'lj', 'p50', 'bidijkstra', 1).edges_scanned / e1('i7', 'lj', 'p50', 'balanced', 8).edges_scanned;
+const c1VsOrig = [orion('p50', 'orionet-bids', 4) / orion('p50', 'balanced', 4), orion('p50', 'orionet-bids', 1) / orion('p50', 'balanced', 1)];
+const origVsOurs = [orion('p50', 'bids', 1) / orion('p50', 'orionet-bids', 1), orion('p50', 'bids', 4) / orion('p50', 'orionet-bids', 4)];
+const c2lo = Math.min(e3best('i7', 'lj', 'bitbfs'), e3best('i7', 'rmat18', 'bitbfs')), c2hi = e3best('i5', 'rmat18', 'bitbfs'), c2road = e3best('i7', 'roadca', 'bitbfs');
+const range = (a, b) => `${Math.round(Math.min(a, b))}–${Math.round(Math.max(a, b))}×`;
+
+/* ---------- slide 1 ---------- */
+$('tiles').innerHTML = [
+  [fX1(ljC1), 'C1 vs sequential bidirectional Dijkstra · LiveJournal, 8 threads', true],
+  [range(...c1VsOrig), "C1 vs the authors' own BiDS · same laptop, same queries"],
+  [D.unverified === 0 ? '0' : String(D.unverified), 'wrong answers · every timed run checked against Dijkstra']
+].map(([v, l, hot]) => `<div class="tile"><div class="v${hot ? ' hot' : ''}">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');
+{
+  // decorative network: seeded points, nearest-neighbour edges, two search balls meeting
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const P = []; for (let i = 0; i < 74; i++) P.push([40 + rnd() * 500, 30 + rnd() * 410]);
+  const s = [150, 250], t = [430, 190], mid = [(s[0] + t[0]) / 2, (s[1] + t[1]) / 2];
+  P.push(s, t, mid);
+  let h = '';
+  P.forEach((p, i) => { P.map((q, j) => [j, Math.hypot(p[0] - q[0], p[1] - q[1])]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 3).forEach(([j, d]) => { if (j > i || d > 0) h += `<line x1="${p[0]}" y1="${p[1]}" x2="${P[j][0]}" y2="${P[j][1]}" stroke="#ffffff" stroke-opacity=".13"/>`; }); });
+  const r = Math.hypot(t[0] - s[0], t[1] - s[1]) / 2;
+  h += `<circle cx="${s[0]}" cy="${s[1]}" r="${r}" fill="${C.ours}" fill-opacity=".22" stroke="${C.ours}" stroke-width="2"/>`;
+  h += `<circle cx="${t[0]}" cy="${t[1]}" r="${r}" fill="${C.other}" fill-opacity=".18" stroke="${C.other}" stroke-width="2"/>`;
+  P.slice(0, 74).forEach(p => { h += `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#ffffff" fill-opacity=".45"/>`; });
+  h += `<circle cx="${s[0]}" cy="${s[1]}" r="8" fill="#fff"/><text x="${s[0]}" y="${s[1] + 30}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:18px">s</text>`;
+  h += `<circle cx="${t[0]}" cy="${t[1]}" r="8" fill="#fff"/><text x="${t[0]}" y="${t[1] + 30}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:18px">t</text>`;
+  h += `<circle cx="${mid[0]}" cy="${mid[1]}" r="7" fill="#ff6b9c" stroke="#fff" stroke-width="2"/>`;
+  $('net').innerHTML = h;
+}
+
+/* ---------- slide 2: one-way vs two-way ---------- */
+{
+  const s = [215, 212], t = [395, 212], d = t[0] - s[0];
+  let h = `<circle cx="${s[0]}" cy="${s[1]}" r="${d}" fill="${C.ref}" fill-opacity=".07" stroke="${C.ref}" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+  h += `<circle cx="${s[0]}" cy="${s[1]}" r="${d / 2}" fill="${C.ours}" fill-opacity=".18" stroke="${C.ours}" stroke-width="2.5"/>`;
+  h += `<circle cx="${t[0]}" cy="${t[1]}" r="${d / 2}" fill="${C.other}" fill-opacity=".16" stroke="${C.other}" stroke-width="2.5"/>`;
+  h += `<line x1="${s[0]}" y1="${s[1]}" x2="${t[0]}" y2="${t[1]}" stroke="${C.ink}" stroke-width="2"/>`;
+  h += `<circle cx="${s[0]}" cy="${s[1]}" r="9" fill="${C.ink}"/><circle cx="${t[0]}" cy="${t[1]}" r="9" fill="${C.ink}"/>`;
+  h += `<circle cx="${(s[0] + t[0]) / 2}" cy="${s[1]}" r="8" fill="${C.accent}" stroke="#fff" stroke-width="2.5"/>`;
+  h += `<text x="${s[0] - 16}" y="${s[1] + 6}" text-anchor="end" class="b" style="font-size:20px">s</text><text x="${t[0] + 16}" y="${t[1] + 6}" class="b" style="font-size:20px">t</text>`;
+  h += `<text x="${(s[0] + t[0]) / 2}" y="${s[1] - 18}" text-anchor="middle" class="b" style="fill:${C.accent}">meet: μ</text>`;
+  h += `<text x="${s[0]}" y="${s[1] - d - 12}" text-anchor="middle" style="font-size:15px">one-way search from s explores this whole disc</text>`;
+  h += `<text x="${s[0]}" y="${s[1] + d / 2 + 26}" text-anchor="middle" style="fill:${C.ours};font-weight:700;font-size:15px">forward, radius μ/2</text>`;
+  h += `<text x="${t[0]}" y="${t[1] + d / 2 + 26}" text-anchor="middle" style="fill:#008a6e;font-weight:700;font-size:15px">backward, radius μ/2</text>`;
+  h += `<text x="${t[0] + d / 2 + 14}" y="${t[1] - 8}" class="k" style="font-size:15px">two half-size balls:</text><text x="${t[0] + d / 2 + 14}" y="${t[1] + 12}" class="k" style="font-size:15px">far less work</text>`;
+  $('idea').innerHTML = h;
+}
+
+/* ---------- slide 3 visuals ---------- */
+{
+  // C1: cheap side expands, hub side waits
+  const s = [80, 92], t = [250, 92];
+  let h = `<circle cx="${s[0]}" cy="${s[1]}" r="46" fill="${C.ours}" fill-opacity=".1" stroke="${C.ours}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  h += `<circle cx="${s[0]}" cy="${s[1]}" r="30" fill="${C.ours}" fill-opacity=".2" stroke="${C.ours}" stroke-width="2.5"/>`;
+  h += `<circle cx="${t[0]}" cy="${t[1]}" r="30" fill="${C.other}" fill-opacity=".16" stroke="${C.other}" stroke-width="2.5"/>`;
+  const hub = [t[0] - 8, t[1] - 52];
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; h += `<line x1="${hub[0]}" y1="${hub[1]}" x2="${hub[0] + Math.cos(a) * 30}" y2="${hub[1] + Math.sin(a) * 22}" stroke="${C.axis}" stroke-width="1.2"/>`; }
+  h += `<circle cx="${hub[0]}" cy="${hub[1]}" r="7" fill="${C.paper}"/><text x="${hub[0] + 34}" y="${hub[1] - 6}" style="font-size:13px">hub</text>`;
+  h += `<circle cx="${s[0]}" cy="${s[1]}" r="7" fill="${C.ink}"/><circle cx="${t[0]}" cy="${t[1]}" r="7" fill="${C.ink}"/>`;
+  h += `<text x="${s[0]}" y="${s[1] + 5}" dx="-16" text-anchor="end" class="b">s</text><text x="${t[0] + 16}" y="${t[1] + 5}" class="b">t</text>`;
+  h += `<path d="M${s[0] + 32},${s[1] - 4} l14,-10" stroke="${C.ours}" stroke-width="2.5" fill="none"/><path d="M${s[0] + 46},${s[1] - 14} l-8,0 m8,0 l-2,8" stroke="${C.ours}" stroke-width="2.5" fill="none"/>`;
+  h += `<text x="${s[0]}" y="${s[1] + 66}" text-anchor="middle" style="fill:${C.ours};font-weight:700;font-size:14px">fewer edges: expand</text>`;
+  h += `<text x="${t[0]}" y="${t[1] + 66}" text-anchor="middle" style="fill:#008a6e;font-weight:700;font-size:14px">hub ahead: wait</text>`;
+  $('c1vis').innerHTML = h;
+  $('bits').innerHTML = Array.from({length: 64}, (_, i) => `<i style="background:${i < 32 ? C.ours : C.other};opacity:${i % 5 === 1 || i % 7 === 3 ? 1 : .35}"></i>`).join('');
+  // C3 flow
+  const box = (x, y, w, hh, t1, t2, c) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" fill="#fff" stroke="${c}" stroke-width="2"/><text x="${x + w / 2}" y="${y + (t2 ? 22 : 28)}" text-anchor="middle" class="b" style="font-size:14.5px">${t1}</text>` + (t2 ? `<text x="${x + w / 2}" y="${y + 40}" text-anchor="middle" style="font-size:13px">${t2}</text>` : '');
+  let f = box(0, 62, 92, 52, '64 queries', '', C.axis);
+  f += box(118, 0, 150, 52, 'Inter phase', '1 query per thread', C.ours);
+  f += box(118, 124, 150, 52, 'Intra phase', 'all threads, 1 query', C.ours);
+  f += `<path d="M92,88 C104,88 104,26 118,26" stroke="${C.ink2}" stroke-width="1.8" fill="none"/>`;
+  f += `<path d="M193,52 L193,124" stroke="${C.paper}" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M187,116 l6,8 l6,-8" stroke="${C.paper}" stroke-width="2" fill="none"/>`;
+  f += `<text x="202" y="92" style="fill:${C.paper};font-weight:700;font-size:13.5px">over cap</text>`;
+  f += `<path d="M268,26 L300,26" stroke="${C.ink2}" stroke-width="1.8"/><path d="M268,150 L300,150" stroke="${C.ink2}" stroke-width="1.8"/><path d="M300,26 L300,150" stroke="${C.ink2}" stroke-width="1.8"/>`;
+  f += `<text x="318" y="92" text-anchor="middle" class="b" style="font-size:14px" transform="rotate(90 318 92)">answers</text>`;
+  $('c3vis').innerHTML = f;
+}
+
+/* ---------- slide 4 ---------- */
+{
+  const v = D.validation;
+  $('checks').innerHTML = [
+    [comma(v.sanitizers.core_distance_checks), 'test distances match Floyd–Warshall, 1 to 8 threads', ''],
+    [D.unverified === 0 ? '0' : String(D.unverified), 'timed runs with a wrong answer; every run checked against Dijkstra / BFS', 'ok'],
+    ['Clean', 'AddressSanitizer, UBSan and ThreadSanitizer (Archer)', 'ok']
+  ].map(([n, l, c]) => `<div><div class="v ${c}">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
+}
+
+/* ---------- slide 5 ---------- */
+$('eqband').innerHTML = `<span>LiveJournal, median queries:</span><span class="eq"><em>${fX1(ljC1)}</em> = ${fX1(ljAlgo)} <span style="color:#c3cde6;font-size:16px;font-weight:500">algorithm</span> × ${fX(ljSelf)} <span style="color:#c3cde6;font-size:16px;font-weight:500">8 threads</span></span><span>C1 scans ${fX1(ljWork)} fewer edges than sequential BiDijkstra</span>`;
+{
+  const W = 640, lw = 150, rp = 70, rh = 26, gh = 26, top = 4;
+  const rows = [['i7', 'rmat18'], ['i7', 'lj'], ['i7', 'roadca']].flatMap(([m, g]) => ['p01', 'p50', 'p99'].map(p => ({g, p, pts: ['et', 'bids', 'balanced'].map(a => ({a, r: e1(m, g, p, a, 8)})).filter(o => o.r)})));
+  const dom = [0.3, 1000], X = logS(dom[0], dom[1], lw, W - rp);
+  let y = top, body = '', last = null;
+  rows.forEach(r => {
+    if (r.g !== last) { y += last ? 6 : 0; body += `<text class="g" x="0" y="${y + 18}">${G[r.g]}</text>`; y += gh; last = r.g; }
+    const cy = y + rh / 2, vs = r.pts.map(o => o.r.speedup_vs_sequential);
+    body += `<text x="18" y="${cy + 5}">${r.p === 'p01' ? 'nearby (p01)' : r.p === 'p50' ? 'median (p50)' : 'far (p99)'}</text>`;
+    body += `<line x1="${X(Math.min(...vs))}" x2="${X(Math.max(...vs))}" y1="${cy}" y2="${cy}" stroke="${C.axis}" stroke-width="2"/>`;
+    r.pts.forEach(o => { body += `<circle cx="${X(o.r.speedup_vs_sequential).toFixed(1)}" cy="${cy}" r="7.5" fill="${ALG[o.a].c}" stroke="#fff" stroke-width="2"><title>${ALG[o.a].s}: ${fX(o.r.speedup_vs_sequential)}</title></circle>`; });
+    const c1 = r.pts.find(o => o.a === 'balanced').r.speedup_vs_sequential;
+    body += `<text class="k" x="${X(Math.max(...vs)) + 13}" y="${cy + 5}">${c1 >= Math.max(...vs) ? '' : 'C1 '}${fX(c1)}</text>`;
+    y += rh;
+  });
+  const y0 = y + 4;
+  let grid = '';
+  logTicks(dom[0], dom[1], [1, 3]).forEach(t => { grid += `<line x1="${X(t)}" x2="${X(t)}" y1="${top}" y2="${y0}" stroke="${C.rule}"/><text x="${X(t)}" y="${y0 + 20}" text-anchor="middle">${tX(t)}</text>`; });
+  grid += `<line x1="${X(1)}" x2="${X(1)}" y1="${top}" y2="${y0}" stroke="${C.ref}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  grid += `<text x="${W - rp}" y="${y0 + 40}" text-anchor="end" style="font-size:13px">speedup, log scale →</text>`;
+  $('dots').setAttribute('viewBox', `0 0 ${W} ${y0 + 46}`); $('dots').setAttribute('height', y0 + 46);
+  $('dots').innerHTML = grid + body;
+}
+{
+  const W = 460, lw = 160, rp = 74, rh = 36;
+  const items = [['et', 8], ['bids', 8], ['bidijkstra', 1], ['balanced', 8]].map(([a, t]) => ({a, v: e1('i7', 'lj', 'p50', a, t).edges_scanned}));
+  const dom = [5e6, 1e10], X = logS(dom[0], dom[1], lw, W - rp);
+  let h = '';
+  [1e7, 1e8, 1e9, 1e10].forEach(t => { h += `<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${items.length * rh}" stroke="${C.rule}"/><text x="${X(t)}" y="${items.length * rh + 18}" text-anchor="middle">${fN(t).replace('.0 ', ' ').replace('.00 ', ' ')}</text>`; });
+  items.forEach((o, i) => {
+    const cy = i * rh + rh / 2;
+    h += `<text x="0" y="${cy + 5}" class="${o.a === 'balanced' ? 'b' : ''}">${o.a === 'bidijkstra' ? 'Sequential BiDijkstra' : ALG[o.a].s + (o.a === 'balanced' ? ' (ours)' : ' (paper)')}</text>`;
+    h += `<line x1="${lw}" x2="${X(o.v)}" y1="${cy}" y2="${cy}" stroke="${ALG[o.a].c}" stroke-width="2" stroke-opacity=".5"/>`;
+    h += `<circle cx="${X(o.v)}" cy="${cy}" r="7.5" fill="${ALG[o.a].c}" stroke="#fff" stroke-width="2"/>`;
+    h += `<text x="${X(o.v) + 13}" y="${cy + 5}" class="k">${fN(o.v)}</text>`;
+  });
+  $('work').setAttribute('viewBox', `0 0 ${W} ${items.length * rh + 24}`);
+  $('work').innerHTML = h;
+}
+{
+  const W = 460, H = 196, panels = [{m: 'i7', g: 'lj', xs: [1, 2, 4, 8]}, {m: 'i5', g: 'rmat18', xs: [1, 2, 4, 8, 16]}];
+  const pw = W / 2, mg = {l: 34, r: 44, t: 34, b: 30}, ymax = 5;
+  let h = '';
+  panels.forEach((p, i) => {
+    const ox = i * pw, x0 = ox + mg.l, x1 = ox + pw - mg.r, y0 = H - mg.b, y1 = mg.t;
+    const X = v => x0 + Math.log2(v) / Math.log2(p.xs[p.xs.length - 1]) * (x1 - x0), Y = v => y0 - v / ymax * (y0 - y1);
+    h += `<text class="b" x="${x0 - 30}" y="14" style="font-size:13.5px">${G[p.g]} · ${M[p.m]}</text>`;
+    [1, 2, 3, 4, 5].forEach(t => { h += `<line x1="${x0}" x2="${x1}" y1="${Y(t)}" y2="${Y(t)}" stroke="${C.rule}"/><text x="${x0 - 6}" y="${Y(t) + 5}" text-anchor="end" style="font-size:13px">${t}×</text>`; });
+    p.xs.forEach(t => { h += `<text x="${X(t)}" y="${y0 + 18}" text-anchor="middle" style="font-size:13px">${t}</text>`; });
+    const xi = Math.min(p.xs[p.xs.length - 1], ymax);
+    h += `<path d="M${X(1)},${Y(1)} L${X(xi)},${Y(xi)}" stroke="${C.axis}" stroke-dasharray="2 4" stroke-width="1.5" fill="none"/><text x="${X(xi) - 2}" y="${Y(xi) - 6}" text-anchor="end" style="font-size:12.5px">ideal</text>`;
+    const ends = [];
+    ['et', 'bids', 'balanced'].forEach(a => {
+      const pts = p.xs.map(t => e1(p.m, p.g, 'p50', a, t) ? [t, self(p.m, p.g, 'p50', a, t)] : null).filter(Boolean);
+      if (!pts.length) return;
+      h += `<path d="${pts.map((q, j) => (j ? 'L' : 'M') + X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join('')}" fill="none" stroke="${ALG[a].c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      pts.forEach(q => { h += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.6" fill="${ALG[a].c}" stroke="#fff" stroke-width="1.5"/>`; });
+      const q = pts[pts.length - 1]; ends.push({y: Y(q[1]), x: X(q[0]), t: ALG[a].s, v: q[1], c: ALG[a].c});
+    });
+    ends.sort((a, b) => a.y - b.y);
+    for (let j = 1; j < ends.length; j++) if (ends[j].y - ends[j - 1].y < 15) ends[j].y = ends[j - 1].y + 15;
+    ends.forEach(e => { h += `<text x="${e.x + 7}" y="${e.y + 5}" style="font-size:13px;fill:${e.c === C.other ? '#008a6e' : e.c};font-weight:700">${e.t}</text>`; });
+  });
+  h += `<text x="${W / 2}" y="${H - 1}" text-anchor="middle" style="font-size:13px">threads</text>`;
+  $('scale').setAttribute('viewBox', `0 0 ${W} ${H + 6}`);
+  $('scale').innerHTML = h;
+}
+
+/* ---------- slide 6 ---------- */
+$('orfind').innerHTML = `Their BiDS beats our BiDS by <b>${fX(origVsOurs[0])}–${fX(origVsOurs[1])}</b> (engineering). C1 beats their BiDS by <b>${range(...c1VsOrig)}</b> (algorithm). LiveJournal.`;
+{
+  const OR = [
+    {w: 'p50', a: 'orionet-bids', l: "Authors' BiDS", c: C.orig},
+    {w: 'p50', a: 'bids', l: 'Our BiDS', c: C.paper},
+    {w: 'p50', a: 'balanced', l: 'Our C1', c: C.ours},
+    {w: 'batch32', a: 'orionet-multi', l: "Authors' Multi-BiDS", c: C.orig},
+    {w: 'batch32', a: 'orionet-bids', l: "Authors' BiDS, per query", c: C.orig},
+    {w: 'batch32', a: 'adaptive', l: 'Our C3 (C1 kernel)', c: C.ours},
+    {w: 'batch32', a: 'inter', l: 'Our inter (C1 kernel)', c: C.ours}
+  ];
+  const W = 600, lw = 196, rp = 128, rh = 34, gh = 30;
+  const dom = [0.1, 300], X = logS(dom[0], dom[1], lw, W - rp);
+  let y = 2, body = '', last = null;
+  OR.forEach(o => {
+    if (o.w !== last) { y += last ? 8 : 0; body += `<text class="g" x="0" y="${y + 18}">${o.w === 'p50' ? '20 median-distance queries' : 'A batch of 32 queries'}</text>`; y += gh; last = o.w; }
+    const cy = y + rh / 2, t1 = orion(o.w, o.a, 1), t4 = orion(o.w, o.a, 4);
+    body += `<text x="14" y="${cy + 5}" class="k">${esc(o.l)}</text>`;
+    if (t1 && t4) body += `<line x1="${X(t4)}" x2="${X(t1)}" y1="${cy}" y2="${cy}" stroke="${o.c}" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>`;
+    if (t1) body += `<circle cx="${X(t1)}" cy="${cy}" r="7.5" fill="#fff" stroke="${o.c}" stroke-width="3"/>`;
+    if (t4) body += `<circle cx="${X(t4)}" cy="${cy}" r="7.5" fill="${o.c}" stroke="#fff" stroke-width="2"/>`;
+    body += `<text x="${X(Math.max(t1 || 0, t4 || 0)) + 14}" y="${cy + 5}">${t4 ? fS(t4) : ''}${t1 && t4 ? ' / ' : ''}${t1 ? fS(t1) : ''}</text>`;
+    y += rh;
+  });
+  const y0 = y + 4;
+  let grid = '';
+  [0.1, 1, 10, 100].forEach(t => { grid += `<line x1="${X(t)}" x2="${X(t)}" y1="2" y2="${y0}" stroke="${C.rule}"/><text x="${X(t)}" y="${y0 + 20}" text-anchor="middle">${t < 1 ? '0.1 s' : t + ' s'}</text>`; });
+  grid += `<text x="${W - rp}" y="${y0 + 40}" text-anchor="end">← faster · time, log scale (4 threads / 1 thread)</text>`;
+  $('orio').setAttribute('viewBox', `0 0 ${W} ${y0 + 46}`); $('orio').setAttribute('height', y0 + 46);
+  $('orio').innerHTML = grid + body;
+}
+$('c2find').innerHTML = `<b>${Math.round(c2lo)}–${Math.round(c2hi)}×</b> faster on low-diameter graphs; <b>${fX1(1 / c2road)} slower</b> on roads (≈700 levels, each sweeping every vertex). Best configuration.`;
+{
+  const rows = [['i7', 'rmat18'], ['i5', 'rmat18'], ['i7', 'lj'], ['i7', 'roadca']];
+  const W = 500, lw = 178, rp = 58, rh = 40, bh = 11;
+  const dom = [0.1, 300], X = logS(dom[0], dom[1], lw, W - rp), x1 = X(1);
+  let h = '';
+  [0.1, 1, 10, 100].forEach(t => { h += `<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${rows.length * rh}" stroke="${C.rule}"/><text x="${X(t)}" y="${rows.length * rh + 18}" text-anchor="middle">${t}×</text>`; });
+  rows.forEach(([m, g], i) => {
+    const y = i * rh + 7;
+    h += `<text x="0" y="${y + 12}" class="k">${G[g]}</text><text x="0" y="${y + 29}" style="font-size:13px">${M[m]}</text>`;
+    [['bitbfs', C.ours, 0], ['msbfs', C.other, bh + 3]].forEach(([a, c, dy]) => {
+      const v = e3best(m, g, a), xv = X(v);
+      const x = Math.min(xv, x1), w = Math.abs(xv - x1);
+      h += `<rect x="${x}" y="${y + dy}" width="${Math.max(w, 1)}" height="${bh}" rx="3" fill="${c}"/>`;
+      h += `<text x="${v >= 1 ? xv + 6 : xv - 6}" y="${y + dy + 10}" ${v >= 1 ? '' : 'text-anchor="end"'} style="font-size:13px" class="${a === 'bitbfs' ? 'k' : ''}">${fX1(v)}</text>`;
+    });
+  });
+  h += `<line x1="${x1}" x2="${x1}" y1="0" y2="${rows.length * rh}" stroke="${C.ref}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  $('c2').setAttribute('viewBox', `0 0 ${W} ${rows.length * rh + 24}`);
+  $('c2').innerHTML = h;
+}
+{
+  const pol = [['inter', 'Inter, 1 query per thread', C.other], ['intra', 'Intra, all threads per query', C.paper], ['adaptive', 'C3 adaptive (ours)', C.ours]].map(([p, l, c]) => ({p, l, c, r: bestQ(e4('lj', p, 8))}));
+  const seq = bestQ(e4('lj', 'bidijkstra', 1));
+  const max = Math.max(...pol.map(o => o.r.qps));
+  $('c3find').innerHTML = `All <b>${pol[2].r.deferred} of 64</b> queries hit the 20,000-edge cap, so C3 restarted every one: <b>no gain</b>.`;
+  $('c3').innerHTML = '<div class="bars">' + pol.map(o => `<div class="lab">${esc(o.l)}</div><div class="trk"><div style="width:${(o.r.qps / max * 100).toFixed(1)}%;background:${o.c}"></div></div><div class="val">${o.r.qps.toFixed(0)} q/s</div>`).join('') +
+    `<div class="lab">Sequential BiDijkstra</div><div class="trk"><div style="width:${Math.max(0.8, seq.qps / max * 100).toFixed(1)}%;background:${C.ref}"></div></div><div class="val">${seq.qps.toFixed(2)} q/s</div></div>`;
+}
+
+/* ---------- slide 7 ---------- */
+{
+  const c = D.e5.find(r => r.machine === 'i7' && r.graph === 'lj' && r.algorithm === 'balanced');
+  const road = ['p01', 'p50', 'p99'].map(p => e1('i7', 'roadca', p, 'balanced', 8).speedup_vs_sequential);
+  const ad = D.e4.filter(r => r.policy === 'adaptive');
+  $('lims').innerHTML = [
+    [fX(ljSelf), 'Threads add little', `All that 8 threads add to C1 on LiveJournal: only ${comma(c.parallel_rounds)} of ${comma(c.rounds)} rounds are big enough to run in parallel.`, 'Measure on a many-core server'],
+    [`${Math.min(...road).toFixed(1)}–${Math.max(...road).toFixed(1)}×`, 'Road networks', `C1's gain on roadNet-CA: no hubs to avoid. C2 is ${fX1(1 / c2road)} slower than BFS there.`, 'Sparse frontier for C2'],
+    [`${Math.min(...ad.map(r => r.deferred))} / 64`, "C3's cap was too small", 'Queries deferred in every C3 run, so each one was restarted. A useful cap is 20–200× larger.', 'Set the cap from sample queries'],
+    [`${origVsOurs[0].toFixed(1)}–${origVsOurs[1].toFixed(1)}×`, 'Their engineering is better', "How much faster the authors' BiDS is than ours: 32-bit distances, local queues, work stealing.", "Move C1's rule into their framework"]
+  ].map(([v, h, p, f]) => `<div class="lim"><div class="v">${esc(v)}</div><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="fix">Next: ${esc(f)}</div></div>`).join('');
+  $('concl').innerHTML = `<p>C1 is the fastest method on all three graphs, <em>${range(...c1VsOrig)}</em> faster than the authors' own BiDS on LiveJournal, with every answer verified.</p><div class="next"><b>Why:</b> it scans ${fX1(ljWork)} fewer edges than sequential BiDijkstra on LiveJournal; threads add the last ${fX(ljSelf)}.</div>`;
+}
+}
+</script>
+</body>
+</html>

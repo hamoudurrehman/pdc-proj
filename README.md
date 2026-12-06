@@ -11,7 +11,7 @@ We reimplement the paper's parallel early termination (ET) and bidirectional sea
 - **C2 `bitbfs`.** Bit-parallel bidirectional batch BFS. It packs 32 queries into each 64-bit word per vertex and uses a scalar or AVX2 commit.
 - **C3 `adaptive`.** Two-level batch scheduling. It first runs whole queries in parallel under a work cap, then reruns the queries that hit the cap with all threads.
 
-The report is [`docs/report/report.pdf`](docs/report/report.pdf). An interactive version is in [`docs/report/report.html`](docs/report/report.html); open it in a browser. Every figure and table in it is generated from `results/`.
+The report is [`docs/report/report.pdf`](docs/report/report.pdf). An interactive version is in [`docs/report/report.html`](docs/report/report.html); open it in a browser. The slides are [`docs/presentation/presentation.pdf`](docs/presentation/presentation.pdf). Every figure, table and number in both is generated from `results/`.
 
 ## Repository layout
 
@@ -23,7 +23,7 @@ The report is [`docs/report/report.pdf`](docs/report/report.pdf). An interactive
 | `scripts/` | Dataset download and preparation, experiment runner (E1–E5), Orionet comparison, plots, report builder |
 | `adapters/` | Thin adapter that calls the authors' unmodified Orionet kernels (comparison only) |
 | `results/` | Raw measurements (JSON/CSV/logs), one folder per machine and graph; `results/orionet/lj` is the comparison with the authors' code |
-| `docs/` | Report, proposal, course guidelines |
+| `docs/` | Report, slides, proposal, course guidelines |
 
 `src/` by algorithm:
 
@@ -156,10 +156,11 @@ python3 scripts/run_orionet_comparison.py --dataset ~/pdc-data/lj --output resul
     --workloads p50,batch32 --threads 1,4 --deltas 4096,32768 --timeout 1200
 ```
 
-**Report.** This rebuilds `docs/report/report.html` and `report.pdf` from `results/`:
+**Report and slides.** These rebuild `docs/report/report.html` and `report.pdf`, and `docs/presentation/presentation.html` and `presentation.pdf`, from `results/`:
 
 ```bash
 python3 scripts/build_report.py
+python3 scripts/build_slides.py
 ```
 
 Timing covers search, per-query resets and scheduling. It excludes graph loading, workspace allocation, verification and output. Each reported number is the median of 5 timed runs after 1 warm-up. The OpenMP environment is `OMP_DYNAMIC=FALSE OMP_PROC_BIND=spread OMP_PLACES=cores`.
