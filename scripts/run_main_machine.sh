@@ -32,10 +32,15 @@ cd "$(dirname "$0")/.."
 
 if [[ ${1:-} == --stop ]]; then
     # Everything the plan starts. The inhibitors run the script in separate
-    # process groups, so match by command; skip this shell and its parent.
-    pids=$(pgrep -f 'run_main_machine\.sh|scripts/(compare_orionet|run_orionet_comparison|run_experiments|benchmark|validate|fetch_datasets)\.py|build/ppsp(-native|-orionet)? |Parallel PPSP benchmarks' \
-        | grep -vx -e "$$" -e "$PPID")
-    if [[ -n $pids ]]; then kill $pids 2>/dev/null; echo "Stop signal sent"; else echo "Nothing running"; fi
+    # process groups, so match by command; never signal this shell or any of
+    # its ancestors (a calling shell may contain this script's name).
+    keep=" " pid=$$
+    while [[ $pid =~ ^[0-9]+$ ]] && (( pid > 1 )); do keep+="$pid "; pid=$(ps -o ppid= -p "$pid" | tr -d ' '); done
+    pids=()
+    for pid in $(pgrep -f 'run_main_machine\.sh|scripts/(compare_orionet|run_orionet_comparison|run_experiments|benchmark|validate|fetch_datasets)\.py|build/ppsp(-native|-orionet)? |Parallel PPSP benchmarks'); do
+        [[ $keep == *" $pid "* ]] || pids+=("$pid")
+    done
+    if (( ${#pids[@]} )); then kill "${pids[@]}" 2>/dev/null; echo "Stop signal sent"; else echo "Nothing running"; fi
     exit 0
 fi
 
