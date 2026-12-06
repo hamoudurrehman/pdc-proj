@@ -1,6 +1,6 @@
 # Parallel Point-to-Point Shortest Paths in OpenMP
 
-CS-3006 Parallel and Distributed Computing, Fall 2026 · Group DC X34, Section D
+CS-3006 Parallel and Distributed Computing, Fall 2026 · Group PDC X34, Section D
 Abdul Hadi (23i-0676), Abbas Raza (23i-0512), Hamoud Ur Rehman (23i-0607)
 
 **Base paper (catalogue no. 34).** Xiaojun Dong, Andy Li, Yan Gu, Yihan Sun. *Parallel Point-to-Point Shortest Paths and Batch Queries.* ACM SPAA 2025. arXiv:2506.16488.
