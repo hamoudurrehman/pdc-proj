@@ -1,0 +1,14 @@
+policy,threads,kernel,schedule,threshold,work_cap,queries_per_second
+inter,1,bids,dynamic,2048,20000,24.78
+inter,2,bids,dynamic,2048,20000,40.13
+inter,4,bids,dynamic,2048,20000,48.17
+inter,8,bids,dynamic,2048,20000,45.2
+intra,1,balanced,dynamic,2048,20000,7.59
+intra,2,balanced,dynamic,2048,20000,12.1
+intra,4,balanced,dynamic,2048,20000,17.21
+intra,8,balanced,dynamic,2048,20000,17.95
+adaptive,1,bids,dynamic,512,20000,5.24
+adaptive,2,bids,dynamic,512,20000,8.52
+adaptive,4,bids,static,512,20000,12.56
+adaptive,8,bids,static,8192,20000,13.82
+serial,1,bids,,,,24.7

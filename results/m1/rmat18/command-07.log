@@ -1,0 +1,19 @@
+bidijkstra  kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   2.599967s speedup_vs_bidijkstra=1.00x
+serial      kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   2.591361s speedup_vs_bidijkstra=1.00x
+inter       kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   2.582518s speedup_vs_bidijkstra=1.01x
+inter       kernel=balanced p=1  delta=32768 threshold=2048   cap=20000   8.450848s speedup_vs_bidijkstra=0.31x
+inter       kernel=bids     p=2  delta=32768 threshold=2048   cap=20000   1.594859s speedup_vs_bidijkstra=1.63x
+inter       kernel=balanced p=2  delta=32768 threshold=2048   cap=20000   5.200346s speedup_vs_bidijkstra=0.50x
+inter       kernel=bids     p=4  delta=32768 threshold=2048   cap=20000   1.328672s speedup_vs_bidijkstra=1.96x
+inter       kernel=balanced p=4  delta=32768 threshold=2048   cap=20000   3.936878s speedup_vs_bidijkstra=0.66x
+inter       kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   1.415948s speedup_vs_bidijkstra=1.84x
+inter       kernel=balanced p=8  delta=32768 threshold=2048   cap=20000   4.004749s speedup_vs_bidijkstra=0.65x
+intra       kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   12.234360s speedup_vs_bidijkstra=0.21x
+intra       kernel=balanced p=1  delta=32768 threshold=2048   cap=20000   8.431513s speedup_vs_bidijkstra=0.31x
+intra       kernel=bids     p=2  delta=32768 threshold=2048   cap=20000   7.459664s speedup_vs_bidijkstra=0.35x
+intra       kernel=balanced p=2  delta=32768 threshold=2048   cap=20000   5.288400s speedup_vs_bidijkstra=0.49x
+intra       kernel=bids     p=4  delta=32768 threshold=2048   cap=20000   5.093971s speedup_vs_bidijkstra=0.51x
+intra       kernel=balanced p=4  delta=32768 threshold=2048   cap=20000   3.718944s speedup_vs_bidijkstra=0.70x
+intra       kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   4.885457s speedup_vs_bidijkstra=0.53x
+intra       kernel=balanced p=8  delta=32768 threshold=2048   cap=20000   3.565099s speedup_vs_bidijkstra=0.73x
+Fastest measured: inter, kernel=bids, threads=4, median=1.328672s; raw runs: results/m1/rmat18/E4-fixed.csv

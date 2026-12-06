@@ -1,0 +1,26 @@
+bidijkstra  kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   0.978553s speedup_vs_bidijkstra=1.00x
+et          kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   4.656034s speedup_vs_bidijkstra=0.21x
+et          kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   5.345466s speedup_vs_bidijkstra=0.18x
+et          kernel=bids     p=2  delta=4096  threshold=2048   cap=20000   3.094699s speedup_vs_bidijkstra=0.32x
+et          kernel=bids     p=2  delta=32768 threshold=2048   cap=20000   3.298176s speedup_vs_bidijkstra=0.30x
+et          kernel=bids     p=4  delta=4096  threshold=2048   cap=20000   2.559927s speedup_vs_bidijkstra=0.38x
+et          kernel=bids     p=4  delta=32768 threshold=2048   cap=20000   2.248228s speedup_vs_bidijkstra=0.44x
+et          kernel=bids     p=8  delta=4096  threshold=2048   cap=20000   2.490778s speedup_vs_bidijkstra=0.39x
+et          kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   2.037070s speedup_vs_bidijkstra=0.48x
+bids        kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   4.217973s speedup_vs_bidijkstra=0.23x
+bids        kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   5.185086s speedup_vs_bidijkstra=0.19x
+bids        kernel=bids     p=2  delta=4096  threshold=2048   cap=20000   2.580174s speedup_vs_bidijkstra=0.38x
+bids        kernel=bids     p=2  delta=32768 threshold=2048   cap=20000   3.145271s speedup_vs_bidijkstra=0.31x
+bids        kernel=bids     p=4  delta=4096  threshold=2048   cap=20000   1.992174s speedup_vs_bidijkstra=0.49x
+bids        kernel=bids     p=4  delta=32768 threshold=2048   cap=20000   2.153391s speedup_vs_bidijkstra=0.45x
+bids        kernel=bids     p=8  delta=4096  threshold=2048   cap=20000   1.813107s speedup_vs_bidijkstra=0.54x
+bids        kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   1.923671s speedup_vs_bidijkstra=0.51x
+balanced    kernel=bids     p=1  delta=4096  threshold=2048   cap=20000   0.268014s speedup_vs_bidijkstra=3.65x
+balanced    kernel=bids     p=1  delta=32768 threshold=2048   cap=20000   3.590013s speedup_vs_bidijkstra=0.27x
+balanced    kernel=bids     p=2  delta=4096  threshold=2048   cap=20000   0.184760s speedup_vs_bidijkstra=5.30x
+balanced    kernel=bids     p=2  delta=32768 threshold=2048   cap=20000   2.143790s speedup_vs_bidijkstra=0.46x
+balanced    kernel=bids     p=4  delta=4096  threshold=2048   cap=20000   0.126372s speedup_vs_bidijkstra=7.74x
+balanced    kernel=bids     p=4  delta=32768 threshold=2048   cap=20000   1.536982s speedup_vs_bidijkstra=0.64x
+balanced    kernel=bids     p=8  delta=4096  threshold=2048   cap=20000   0.118076s speedup_vs_bidijkstra=8.29x
+balanced    kernel=bids     p=8  delta=32768 threshold=2048   cap=20000   1.387289s speedup_vs_bidijkstra=0.71x
+Fastest measured: balanced, kernel=bids, threads=8, median=0.118076s; raw runs: results/m1/rmat18/E1-E2-p99.csv
