@@ -1,0 +1,40 @@
+WARNING: Kernel address maps (/proc/{kallsyms,modules}) are restricted,
+check /proc/sys/kernel/kptr_restrict and /proc/sys/kernel/perf_event_paranoid.
+
+Samples in kernel functions may not be resolved if a suitable vmlinux
+file is not found in the buildid cache or in the vmlinux path.
+
+Samples in kernel modules won't be resolved at all.
+
+If some relocation was applied (e.g. kexec) symbols may be misresolved
+even with a suitable vmlinux or kallsyms file.
+
+Couldn't record kernel reference relocation symbol
+Symbol resolution may be skewed if relocation was used (e.g. kexec).
+Check /proc/kallsyms permission or run as root.
+Events disabled
+Events enabled
+source,target,distance
+3387505,702161,293539
+125686,4051868,118519
+3438586,2804147,121750
+2940333,1861267,350294
+3947289,32844,121738
+3586605,2720951,177656
+4184455,4037191,283543
+4481976,527109,350931
+4648401,3459392,167947
+1884879,1577709,114077
+2055904,3887585,156456
+1005837,3154381,84398
+565071,2785997,80020
+2404882,1920275,84292
+1547316,4318476,103603
+2594934,4261946,104551
+250129,3376865,107123
+3801368,3548662,143959
+4108874,521861,127431
+2270356,2039659,218130
+bidijkstra: median 23.375416 s for 20 queries; 1 runs; verification not requested
+[ perf record: Woken up 7 times to write data ]
+[ perf record: Captured and wrote 1.545 MB /tmp/claude-1000/s/856843016665/scratchpad/perf-bidijkstra.data (33704 samples) ]

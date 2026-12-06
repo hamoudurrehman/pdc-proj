@@ -146,7 +146,7 @@ figcaption{font-size:8.4pt;margin-top:3px;max-width:none}
 .note{font-size:9pt}
 .app{break-before:page}
 .app table.t{font-size:7pt}.app table.t th,.app table.t td{padding:1.2px 6px 1.2px 0}
-details>summary{display:none}
+details>summary{display:block;font-size:10pt;padding:6px 0 2px}
 footer{padding:10px 0 0;font-size:8pt}
 a{color:inherit;text-decoration:none}
 }
@@ -806,7 +806,7 @@ tables.f7 = () => table(['Graph, machine', 'Method', 'Rounds', 'Parallel', 'Medi
 {
   const f = (m, g, a) => D.e5.find(r => r.machine === m && r.graph === g && r.algorithm === a);
   const b = f('i7', 'lj', 'bids'), c = f('i7', 'lj', 'balanced'), x = f('i7', 'lj', 'bitbfs');
-  $('e5-text').innerHTML = `Weighted searches spend their time relaxing edges, with compare-and-swap updates to a distance array far larger than the cache, so four cores are bounded by memory traffic, not by the cheap merge. C1 on LiveJournal shows a second limit: its median frontier is ${comma(c.median_frontier_edges)} edges against ${comma(b.median_frontier_edges)} for BiDS, so only ${c.parallel_rounds} of its ${c.rounds} rounds reach the 2,048-edge threshold and run in parallel. The serial rest caps its thread speedup at ${fX(ljSelf)} (Amdahl's law), while its total relaxation time is ${fS(c.relaxation_seconds)} against ${fS(b.relaxation_seconds)}.`;
+  $('e5-text').innerHTML = `perf (Appendix A.6) shows BiDS at 8 threads spending 68% of cycles relaxing edges and 23% in OpenMP barriers; its cache misses move 20.5 GB/s, the bandwidth STREAM measures, so it sits on the Roofline memory roof. C1 on LiveJournal shows a second limit: its median frontier is ${comma(c.median_frontier_edges)} edges against ${comma(b.median_frontier_edges)} for BiDS, so only ${c.parallel_rounds} of its ${c.rounds} rounds reach the 2,048-edge threshold and run in parallel. The serial rest caps its thread speedup at ${fX(ljSelf)} (Amdahl's law), while its total relaxation time is ${fS(c.relaxation_seconds)} against ${fS(b.relaxation_seconds)}.`;
 }
 
 /* ---------- limitations & conclusion ---------- */
@@ -840,6 +840,10 @@ $('bits').innerHTML = Array.from({length: 64}, (_, i) => `<i class="${i >= 32 ? 
   sec('A.3 E4 every scheduling configuration (64 queries, i7-8650U)', table(['Graph', 'Policy', 'Kernel', 'Δ', 'Threads', 'Threshold', 'Schedule', 'Time', 'Queries/s', 'Edges', 'Deferred', 'Par. rounds'], D.e4.map(r => [G[r.graph], r.policy, r.kernel, '2^' + Math.log2(r.delta), r.threads, r.threshold, r.schedule, fS(r.seconds), r.qps.toFixed(1), fN(r.edges), r.deferred, r.parallel_rounds]), i => i >= 4 && i !== 6));
   sec('A.4 E5 profile', tables.f7());
   sec("A.5 Comparison with the authors' code (LiveJournal, i7-8650U)", table(['Workload', 'Program', 'Threads', 'Δ', 'Median time', 'Checked'], D.orionet.slice().sort((a, b) => a.workload.localeCompare(b.workload) || a.algorithm.localeCompare(b.algorithm) || a.threads - b.threads || a.delta - b.delta).map(r => [r.workload, r.algorithm, r.threads, '2^' + Math.log2(r.delta), fS(r.seconds), r.verified ? 'yes' : 'no']).concat(D.orionet_timeouts.map(t => [t.workload, t.algorithm, t.threads, '2^' + Math.log2(t.delta), 't.o. (>' + t.timeout_seconds + ' s)', '–'])), i => i >= 2 && i <= 4));
+  sec('A.6 perf profile and Roofline (LiveJournal, 20 median queries, Δ = 2^12, i7-8650U)', table(['Program', 'Hot functions (share of cycles)', 'IPC', 'LLC miss rate', 'DRAM traffic', 'Instr./byte', 'Achieved', 'Memory roof'], [
+    ['BiDijkstra, 1 thread', 'sequential_search 67.7%, heap pop 24.6%, heap push 6.3%', '0.57', '54.8%', '10.8 GB/s', '0.20', '2.1 G instr/s', '3.9 G instr/s'],
+    ['BiDS, 8 threads', 'relax_tasks 68.1%, libgomp barriers 23.3%, parallel_search 5.6%', '0.37', '52.3%', '20.5 GB/s', '0.32', '6.5 G instr/s', '6.3 G instr/s']], i => i >= 2) +
+    '<p>Measured with <code>perf record</code> (1,999 Hz) and <code>perf stat</code> on <code>build/ppsp</code>, starting 41 s in so the graph load is excluded; raw output in <code>results/m1/perf/</code>. DRAM traffic is LLC misses × 64 B over the measured time. A STREAM triad (<code>stream_triad.c</code>) gives 20 GB/s at 4–8 threads. The peak is 4 cores × 4 instructions per cycle × 2.17 GHz (the measured clock) ≈ 35 G instr/s, so the Roofline ridge is at 1.7 instructions per byte. Both programs sit far left of it, so they are memory-bound: BiDS at 8 threads reaches its memory roof, and one core running BiDijkstra reaches 54% of it, limited by miss latency and its binary heap, whose pop and push take 31% of cycles (the log n factor of O((n + m) log n) Dijkstra). More cores cannot raise this roof; only scanning fewer edges can, which is what C1 does.</p>');
   $('appendix').innerHTML = h;
 }
 

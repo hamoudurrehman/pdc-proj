@@ -1,0 +1,16 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 135K of event 'cycles:P'
+# Event count (approx.): 183180239300
+#
+# Overhead  Shared Object   
+# ........  ................
+#
+    75.37%  ppsp            
+    23.31%  libgomp.so.1.0.0
+     1.26%  [unknown]       
+#
+#

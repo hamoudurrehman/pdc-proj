@@ -1,0 +1,16 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 33K of event 'cycles:P'
+# Event count (approx.): 61447932571
+#
+# Overhead  Symbol                                                                                                                                                                             IPC   [IPC Coverage]
+# ........  .................................................................................................................................................................................  ....................
+#
+    67.69%  [.] pdc::sequential_search(pdc::Graph const&, pdc::Query, pdc::SequentialWorkspace&, bool, unsigned long)                                                                          -      -            
+    24.59%  [.] pdc::(anonymous namespace)::pop(std::vector<std::pair<unsigned long, unsigned int>, std::allocator<std::pair<unsigned long, unsigned int> > >&)                                -      -            
+     6.29%  [.] pdc::(anonymous namespace)::push(std::vector<std::pair<unsigned long, unsigned int>, std::allocator<std::pair<unsigned long, unsigned int> > >&, unsigned long, unsigned int)  -      -            
+#
+#

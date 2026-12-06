@@ -1,0 +1,18 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 135K of event 'cycles:P'
+# Event count (approx.): 183180239300
+#
+# Overhead  Symbol                                                                                                                                                                                                                                                                                                    IPC   [IPC Coverage]
+# ........  ........................................................................................................................................................................................................................................................................................................  ....................
+#
+    68.07%  [.] pdc::(anonymous namespace)::relax_tasks(pdc::Graph const&, pdc::Query, pdc::ParallelWorkspace&, pdc::Options const&, std::atomic<unsigned long>&, bool, bool, unsigned long const*, pdc::Stats&)::{lambda(unsigned long, pdc::ThreadBuffer&)#1}::operator()(unsigned long, pdc::ThreadBuffer&) const  -      -            
+    21.85%  [.] 0x00000000000256c0                                                                                                                                                                                                                                                                                    -      -            
+     5.58%  [.] pdc::parallel_search(pdc::Graph const&, pdc::Query, pdc::ParallelWorkspace&, pdc::Options const&, bool, bool, unsigned long)                                                                                                                                                                          -      -            
+     1.17%  [.] pdc::(anonymous namespace)::append_tasks(pdc::Graph const&, pdc::ParallelWorkspace&, unsigned long, unsigned long)                                                                                                                                                                                    -      -            
+     1.08%  [.] 0x00000000000258a0                                                                                                                                                                                                                                                                                    -      -            
+#
+#

@@ -1,0 +1,17 @@
+# started on Sun Dec  6 23:05:48 2026
+
+
+ Performance counter stats for './build/ppsp --graph /home/abdulhadi/pdc-data/lj/weighted/graph.txt --queries /home/abdulhadi/pdc-data/lj/weighted/p50.queries --algorithm bidijkstra --threads 1 --delta 4096 --repeat 1 --warmup 0':
+
+       73730765841      cycles                                                                
+       42283442069      instructions                     #    0.57  insn per cycle            
+        6128307878      cache-references                                                      
+        3360595272      cache-misses                     #   54.84% of all cache refs         
+         396530117      branch-misses                                                         
+
+      19.995990828 seconds time elapsed
+
+      57.299658000 seconds user
+       1.965655000 seconds sys
+
+

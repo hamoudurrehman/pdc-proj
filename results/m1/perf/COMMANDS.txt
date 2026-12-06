@@ -1,0 +1,13 @@
+# i7-8650U, LiveJournal weighted, 20 median-distance (p50) queries, Delta = 2^12.
+# Needs: sudo sysctl kernel.perf_event_paranoid=1
+# -D 41000 starts counting after the ~35-40 s graph load, so only queries are measured.
+export OMP_DYNAMIC=FALSE OMP_PROC_BIND=spread
+L=~/pdc-data/lj/weighted
+perf stat -D 41000 -e cycles,instructions,cache-references,cache-misses,branch-misses -o stat-bids-t8.txt \
+  ./build/ppsp --graph $L/graph.txt --queries $L/p50.queries --algorithm bids --threads 8 --delta 4096 --repeat 1 --warmup 0
+perf record -D 41000 -F 1999 -o perf-bids.data \
+  ./build/ppsp --graph $L/graph.txt --queries $L/p50.queries --algorithm bids --threads 8 --delta 4096 --repeat 1 --warmup 0
+perf report -i perf-bids.data --stdio --sort symbol      # report-bids-t8.txt
+perf report -i perf-bids.data --stdio --sort dso         # report-dso-bids.txt
+# Same with --algorithm bidijkstra --threads 1 for the sequential baseline.
+# Memory bandwidth: gcc -O3 -march=native -fopenmp stream_triad.c -o stream; OMP_NUM_THREADS=8 ./stream

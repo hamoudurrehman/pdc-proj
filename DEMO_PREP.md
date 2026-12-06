@@ -266,3 +266,11 @@ The slides are `docs/presentation/presentation.pdf` (7 slides, about 40 s each i
 7. Limitations and conclusion.
 
 Every number on them is generated from `results/` by `scripts/build_slides.py`.
+
+## perf demo (F3), about 1 minute
+Run `sudo sysctl kernel.perf_event_paranoid=1` first. On RMAT-18 (loads in seconds):
+```
+perf stat -e cycles,instructions,cache-misses ./build/ppsp --graph ~/pdc-data/rmat18/weighted/graph.txt --queries ~/pdc-data/rmat18/weighted/p50.queries --algorithm bids --threads 8 --repeat 1 --warmup 0
+perf record -F 1999 -o /tmp/p.data ./build/ppsp --graph ~/pdc-data/rmat18/weighted/graph.txt --queries ~/pdc-data/rmat18/weighted/p50.queries --algorithm bids --threads 8 --repeat 1 --warmup 0 && perf report -i /tmp/p.data --stdio --sort symbol | head -20
+```
+Say: relax_tasks (edge relaxation) is the hotspot, libgomp is threads waiting at barriers, IPC is low (~0.4) because most loads miss cache. On LiveJournal (report Appendix A.6) BiDS moves 20.5 GB/s, equal to the 20 GB/s STREAM bandwidth, so it is on the Roofline memory roof; more cores can't help, scanning fewer edges (C1) can.
