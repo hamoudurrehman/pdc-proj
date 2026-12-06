@@ -45,7 +45,9 @@ LIKE_FOR_LIKE = [
     ("early-termination", ["et"], ["orionet-et"]),
     ("bids", ["bids"], ["orionet-bids"]),
     ("c1-balanced-vs-bids", ["balanced"], ["orionet-bids"]),
-    ("batch", ["inter", "adaptive", "intra"], ["orionet-multi"]),
+    # Batch: our best batch method against the original's best way to answer the
+    # same batch (Multi-BiDS or its BiDS one query at a time, whichever is faster).
+    ("batch", ["inter", "adaptive", "intra"], ["orionet-multi", "orionet-bids"]),
     ("c2-batch-bfs", ["bitbfs"], ["orionet-multi", "orionet-bids"]),
 ]
 
